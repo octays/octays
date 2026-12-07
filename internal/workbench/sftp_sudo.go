@@ -1,0 +1,345 @@
+package workbench
+
+import (
+	"github.com/vivaui/viva/base"
+	"github.com/vivaui/viva/gfx"
+	"github.com/vivaui/viva/text"
+	"github.com/vivaui/viva/ui"
+	"motty/internal/sftpclient"
+	"motty/internal/sshconn"
+)
+
+var sudoSFTPHits = tree.Feature("sftp-sudo")
+
+var (
+	hitSudoSFTPPassword = tree.ID(sudoSFTPHits, "password")
+	hitSudoSFTPEnable   = tree.ID(sudoSFTPHits, "enable")
+	hitSudoSFTPCancel   = tree.ID(sudoSFTPHits, "cancel")
+	hitSudoSFTPDismiss  = tree.ID(sudoSFTPHits, "dismiss")
+)
+
+type sudoSFTPDialog struct {
+	sessionID   uint32
+	window      *sftpWindow
+	conn        Connection
+	password    text.Editor
+	field       ui.Field
+	row         ui.FormFieldState
+	bound       bool
+	commands    bool
+	logs        bool
+	dashboard   bool
+	returnTools bool
+}
+
+// sudoDialogBody is the body height of the refined sudo dialog: the labeled
+// password field plus the session-only memory security callout strip.
+func sudoDialogBody(theme *base.Theme) float32 { return dialogRowHeight(theme) + 48 }
+
+func sudoSFTPAvailable(session *Session, view *sftpView) bool {
+	return !view.localOnly && session.host.System != sshconn.SystemWindows && session.host.Transfer != transferSCP
+}
+
+func (state *State) toggleSudoSFTP(session *Session, view *sftpView) {
+	if !sudoSFTPAvailable(session, view) {
+		return
+	}
+	if view.localOnly || view.editPath != "" || view.busy || view.extracting {
+		state.showActionError(state.messages.SFTPSudoEnable, state.messages.SFTPSudoBusy)
+		return
+	}
+	if state.sftpPrivilegeDocumentBusy(view) {
+		state.showActionError(state.messages.SFTPSudoEnable, state.messages.SFTPSudoBusy)
+		return
+	}
+	state.refreshSFTPTransfers(view)
+	for _, transfer := range view.transfers {
+		switch transfer.State {
+		case sftpclient.TransferQueued, sftpclient.TransferRunning, sftpclient.TransferPaused:
+			state.showActionError(state.messages.SFTPSudoEnable, state.messages.SFTPSudoBusy)
+			return
+		}
+	}
+	if view.sudo {
+		state.switchSudoSFTP(session, view, "", false)
+		return
+	}
+	if _, ok := session.conn.(interface {
+		OpenSudoSFTP(string) (sftpclient.Remote, error)
+	}); !ok {
+		state.showActionError(state.messages.SFTPSudoEnable, state.messages.SFTPUnavailable)
+		return
+	}
+	if view.detached != nil && view.detached.window != nil {
+		w := view.detached
+		w.sudoSFTP = sudoSFTPDialog{sessionID: session.ID, window: w, conn: session.conn}
+		w.sudoSFTPOpen = true
+		w.cancelDrag()
+		w.invalidate()
+		return
+	}
+	state.sudoSFTP = sudoSFTPDialog{sessionID: session.ID, conn: session.conn}
+	if view.detached != nil {
+		state.sudoSFTP.window = view.detached
+	}
+	state.modal = modalSudoSFTP
+}
+
+func (state *State) submitSudoSFTP() {
+	sessionID := state.sudoSFTP.sessionID
+	session, ok := state.sessionByIDPointer(sessionID)
+	password := state.sudoSFTP.password.String()
+	commands, returnTools := state.sudoSFTP.commands, state.sudoSFTP.returnTools
+	dashboard, logs := state.sudoSFTP.dashboard, state.sudoSFTP.logs
+	window := state.sudoSFTP.window
+	conn := state.sudoSFTP.conn
+	state.closeModal()
+	if commands {
+		if dashboard {
+			for _, source := range state.dashboard.sources {
+				if source.session.ID == sessionID {
+					state.setSudoCommands(&source.session, password, true)
+					return
+				}
+			}
+			return
+		}
+		if logs {
+			if ok {
+				state.setSudoCommands(session, password, true)
+			}
+			return
+		}
+		if state.remoteWindow != nil {
+			if owner, source, found := state.remoteWindow.source(); found {
+				owner.setSudoCommands(source, password, true)
+				state.remoteWindow.bind(owner, source)
+			}
+		} else if ok {
+			state.setSudoCommands(session, password, true)
+		}
+		if returnTools {
+			state.modal = modalRemoteTools
+			state.refreshRemoteTools()
+		}
+		return
+	}
+	if window != nil {
+		if !window.closed && (conn == nil || window.session.conn == conn) {
+			state.toggleSudoSFTPWithPassword(&window.session, password)
+		}
+		return
+	}
+	if ok && session.files != nil && (conn == nil || session.conn == conn) {
+		state.toggleSudoSFTPWithPassword(session, password)
+	}
+}
+
+func (state *State) toggleSudoSFTPWithPassword(session *Session, password string) {
+	view := session.files
+	if view.sudo || view.busy || view.extracting || view.editPath != "" || state.sftpPrivilegeDocumentBusy(view) {
+		return
+	}
+	state.refreshSFTPTransfers(view)
+	for _, transfer := range view.transfers {
+		switch transfer.State {
+		case sftpclient.TransferQueued, sftpclient.TransferRunning, sftpclient.TransferPaused:
+			state.showActionError(state.messages.SFTPSudoEnable, state.messages.SFTPSudoBusy)
+			return
+		}
+	}
+	state.switchSudoSFTP(session, view, password, true)
+}
+
+func (state *State) sftpPrivilegeDocumentBusy(view *sftpView) bool {
+	for _, document := range state.fileWindows.documents {
+		if document.view == view && !document.local && !document.closed && (document.busy || document.comparison.active) {
+			return true
+		}
+	}
+	return false
+}
+
+func (state *State) switchSudoSFTP(session *Session, view *sftpView, password string, elevated bool) {
+	// A deletion running on the old worker would never report back to the
+	// view; it is stopped and settled before the worker goes.
+	state.abandonSFTPDelete(view, true)
+	// The transfer transport changes under the view; an upload or download that
+	// was under way continues from its partial once the new worker is usable.
+	view.worker.Interrupt()
+	view.worker.Close()
+	// Tree request IDs belong to the worker that just closed. Retire them
+	// before the replacement worker starts issuing fresh listings, and forget
+	// what the old worker read: elevation changes what this account may see, so
+	// children and their errors are no longer trustworthy.
+	if window := view.detached; window != nil {
+		window.clearDirectoryTreeRequests()
+		window.invalidateDirectoryTree(false)
+	}
+	state.refreshSFTPTransfers(view)
+	state.archiveTransfers(view)
+	// The new worker numbers its transfers from one again; the old source
+	// labels belong to ids that no longer exist. Their leases end first.
+	for id := range view.remoteCopies {
+		state.releaseRemoteCopySource(view, id)
+	}
+	view.remoteCopies = nil
+	view.sudo = elevated
+	connection, mode := session.conn, session.host.Transfer
+	if view.dedicated != nil && view.dedicated.ready {
+		// The panel opened a connection of its own when the server refused
+		// another channel on the session's transport (see sftp_connection.go).
+		connection = view.dedicated.conn
+	}
+	view.openFiles = func() (sftpclient.Remote, error) { return openRemoteFiles(connection, mode) }
+	if elevated {
+		opener := connection.(interface {
+			OpenSudoSFTP(string) (sftpclient.Remote, error)
+		})
+		view.openFiles = func() (sftpclient.Remote, error) { return opener.OpenSudoSFTP(password) }
+	}
+	view.worker = sftpclient.NewWorker(view.openFiles, state.notifyForView(session, view))
+	view.adoptSFTPFilenameEncoding(session.host.Encoding)
+	state.configureSFTPWorker(view)
+	// The tree prefetch must run on the replacement worker: the unelevated
+	// worker is closed, and prefetching there would mark every expanded node
+	// unavailable instead of rereading it under the new privileges.
+	if window := view.detached; window != nil {
+		window.loadExpandedDirectoryTree(false)
+	}
+	// The privileges this window reads under just changed: the documents must
+	// not keep a lease on the subsystem opened before the switch.
+	view.resetSharedFiles()
+	for _, document := range state.fileWindows.documents {
+		if document.view == view && !document.local && !document.closed && document.worker != nil {
+			document.worker.Close()
+			document.openRemoteWorker(view.acquireFiles())
+		}
+	}
+	view.listings = nil
+	view.listingBytes = 0
+	view.navigation = sftpNavigation{}
+	view.waitingNavigation = sftpNavigation{}
+	view.busy = false
+	state.listSFTP(view, view.sftpFolder.path)
+}
+
+func (state *State) clickSudoSFTP(id gfx.ID) {
+	switch id {
+	case hitSudoSFTPEnable:
+		state.submitSudoSFTP()
+	case hitSudoSFTPCancel, hitSudoSFTPDismiss:
+		returnTools := state.sudoSFTP.returnTools
+		state.closeModal()
+		if returnTools {
+			state.modal = modalRemoteTools
+			state.refreshRemoteTools()
+		}
+	}
+}
+
+// declareSudoSFTPDialog declares the open sudo password dialog as a dialog of
+// the workbench page. Its field and buttons are page controls; the editor they
+// bind is the one submit reads.
+func (state *State) declareSudoSFTPDialog(c ui.C) {
+	if state.modal != modalSudoSFTP {
+		return
+	}
+	state.declareStyledSudoDialog(c, &state.sudoSFTP)
+}
+
+func (w *sftpWindow) closeSudoSFTP() {
+	w.sudoSFTP = sudoSFTPDialog{}
+	w.sudoSFTPOpen = false
+}
+
+func (w *sftpWindow) clearPendingSudoSFTP() {
+	w.closeSudoSFTP()
+	if w.owner != nil && w.owner.modal == modalSudoSFTP && w.owner.sudoSFTP.window == w {
+		w.owner.closeModal()
+	}
+}
+
+func (w *sftpWindow) cancelSudoSFTP() {
+	if !w.sudoSFTPOpen {
+		return
+	}
+	w.closeSudoSFTP()
+	w.invalidate()
+}
+
+func (w *sftpWindow) submitSudoSFTP() {
+	if !w.sudoSFTPOpen {
+		return
+	}
+	password := w.sudoSFTP.password.String()
+	conn := w.sudoSFTP.conn
+	w.closeSudoSFTP()
+	if !w.closed && (conn == nil || w.session.conn == conn) {
+		w.owner.toggleSudoSFTPWithPassword(&w.session, password)
+	}
+	w.invalidate()
+}
+
+func (w *sftpWindow) clickSudoSFTP(id gfx.ID) {
+	switch id {
+	case hitSudoSFTPEnable:
+		w.submitSudoSFTP()
+	case hitSudoSFTPCancel, hitSudoSFTPDismiss:
+		w.cancelSudoSFTP()
+	}
+}
+
+func (state *State) declareStyledSudoDialog(c ui.C, dialogState *sudoSFTPDialog) {
+	state.declareStyledSudoDialogActions(c, dialogState, state.submitSudoSFTP, func() {
+		state.clickSudoSFTP(hitSudoSFTPCancel)
+	})
+}
+
+func (state *State) declareStyledSudoDialogActions(c ui.C, dialogState *sudoSFTPDialog, onSubmit, onCancel func()) {
+	m := state.messages
+	rp := state.remoteColors()
+	title, hint := m.SFTPSudoTitle, m.SFTPSudoHint
+	if dialogState.commands {
+		title, hint = m.SudoCommandsTitle, m.SudoCommandsHint
+		if dialogState.dashboard {
+			title, hint = m.DashboardSudoTitle, m.DashboardSudoHint
+		}
+	}
+	if !dialogState.bound {
+		dialogState.field.Bind(&dialogState.password)
+		dialogState.bound = true
+	}
+	dialog := ui.Dialog(c, ui.DialogSpec{
+		Title: title, Description: hint, Width: 460,
+		Layer: dialogLayer, Scope: dialogScope,
+		DismissID: hitSudoSFTPDismiss, CloseID: hitSudoSFTPCancel, InitialFocusID: hitSudoSFTPPassword,
+	})
+	dialog.Body(func() {
+		ui.Column(c).Height(sudoDialogBody(c.Theme())).Gap(10).PadSides(4, 4, 2, 4).Children(func() {
+			ui.FormField(c, &dialogState.row, m.SFTPSudoPassword).FillWidth().Height(dialogRowHeight(c.Theme())).Children(func() {
+				ui.TextField(c, &dialogState.field, m.SFTPSudoPassword, m.SudoPasswordPlaceholder, ui.WithID(hitSudoSFTPPassword)).
+					FillWidth().Icon(lucideIcons[iconLock]).Secure().AutoFocus()
+			})
+			ui.Row(c).Height(32).FillWidth().PadSides(0, 10, 0, 10).Radius(7).Items(ui.Center).Gap(7).Shrink(0).
+				Draw(func(d *ui.DrawContext) {
+					d.Canvas.RoundedBorder(d.Rect, 7, 1, rp.border, rp.recessed)
+				}).Children(func() {
+				ui.Icon(c, lucideIcons[iconShield]).Size(13, 13).Color(rp.amber).Shrink(0)
+				ui.Text(c, m.SudoSessionOnlyNote).FontSize(11.5).Color(rp.muted).Ellipsis().Grow(1).Shrink(1)
+			})
+		})
+	})
+	dialog.Footer(func() {
+		if ui.Button(c, m.Cancel).Outline().Small().Shrink(0).Clicked() {
+			c.After(onCancel)
+		}
+		if ui.Button(c, m.SudoConfirmEnable).Icon(lucideIcons[iconShield]).Small().Shrink(0).
+			Hit(hitSudoSFTPEnable, m.SudoConfirmEnable).Clicked() {
+			c.After(onSubmit)
+		}
+	})
+	if dialog.Dismissed() {
+		c.After(onCancel)
+	}
+}

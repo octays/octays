@@ -1,0 +1,228 @@
+package term
+
+import "testing"
+
+const inputMarkA, inputMarkB, inputMarkC = "\x1b]133;A;motty=t\a", "\x1b]133;B;motty=t\a", "\x1b]133;C;motty=t\a"
+
+func promptTerminal(cols int, typed string) *Terminal {
+	t := New(cols, 6, 100)
+	t.SetPromptToken("t")
+	t.Write([]byte(inputMarkA + "$ " + inputMarkB + typed))
+	return t
+}
+
+func TestInputMoveWithinLine(t *testing.T) {
+	term := promptTerminal(40, "echo hello") // cursor at column 12
+	for _, tc := range []struct {
+		column, want int
+	}{{2, -10}, {7, -5}, {12, 0}} {
+		got, ok := term.InputMove(Position{Row: 0, Column: tc.column})
+		if !ok || got != tc.want {
+			t.Errorf("column %d: got %d, %v; want %d", tc.column, got, ok, tc.want)
+		}
+	}
+	// Left of the input start is the prompt, and the shell cannot go there.
+	if _, ok := term.InputMove(Position{Row: 0, Column: 1}); ok {
+		t.Error("a click on the prompt moved the cursor")
+	}
+	// Cursor in the middle of the text: clicks right of it move right, and a
+	// click past the text means its end.
+	term.Write([]byte("\x1b[5D")) // cursor at column 7
+	if got, ok := term.InputMove(Position{Row: 0, Column: 10}); !ok || got != 3 {
+		t.Errorf("right: got %d, %v; want 3", got, ok)
+	}
+	if got, ok := term.InputMove(Position{Row: 0, Column: 39}); !ok || got != 5 {
+		t.Errorf("past end: got %d, %v; want 5", got, ok)
+	}
+}
+
+func TestInputMoveCountsWideCharactersOnce(t *testing.T) {
+	term := promptTerminal(40, "a你好b") // columns: a=2, 你=3-4, 好=5-6, b=7; cursor at 8
+	for _, tc := range []struct {
+		column, want int
+	}{{7, -1}, {5, -2}, {4, -3}, {3, -3}, {2, -4}} {
+		got, ok := term.InputMove(Position{Row: 0, Column: tc.column})
+		if !ok || got != tc.want {
+			t.Errorf("column %d: got %d, %v; want %d", tc.column, got, ok, tc.want)
+		}
+	}
+}
+
+func TestInputMoveAcrossSoftWrap(t *testing.T) {
+	term := promptTerminal(10, "abcdefghijklmno") // "$ " + 15 letters over rows 0-1, cursor at row 1 column 7
+	if got, ok := term.InputMove(Position{Row: 0, Column: 4}); !ok || got != -13 {
+		t.Errorf("up a row: got %d, %v; want -13", got, ok)
+	}
+	if got, ok := term.InputMove(Position{Row: 1, Column: 2}); !ok || got != -5 {
+		t.Errorf("same row: got %d, %v; want -5", got, ok)
+	}
+	term.Write([]byte("\x1b[A\x1b[5D")) // cursor at row 0, column 2 (the input start)
+	if got, ok := term.InputMove(Position{Row: 1, Column: 3}); !ok || got != 11 {
+		t.Errorf("down a row: got %d, %v; want 11", got, ok)
+	}
+}
+
+func TestInputMoveRefusesWhatItCannotPlace(t *testing.T) {
+	click := Position{Row: 0, Column: 4}
+	// A line that ends with a hard newline is not one editable line.
+	term := promptTerminal(40, "echo \\\r\n> more")
+	if _, ok := term.InputMove(click); ok {
+		t.Error("moved across a hard line break")
+	}
+	// A command is running.
+	term = promptTerminal(40, "sleep 9")
+	term.Write([]byte(inputMarkC))
+	if _, ok := term.InputMove(click); ok {
+		t.Error("moved while a command runs")
+	}
+	// A prompt drawn again is a new one.
+	term.Write([]byte(inputMarkA))
+	if _, ok := term.InputMove(click); ok {
+		t.Error("moved before the next prompt ended")
+	}
+	// The full-screen program's screen is not the shell's line.
+	term = promptTerminal(40, "vim")
+	term.Write([]byte("\x1b[?1049h"))
+	if _, ok := term.InputMove(click); ok {
+		t.Error("moved on the alternate screen")
+	}
+	// Markers without this shell's token, such as ones a program printed.
+	term = New(40, 6, 100)
+	term.Write([]byte("\x1b]133;A\a$ \x1b]133;B\ahello"))
+	if _, ok := term.InputMove(click); ok {
+		t.Error("moved on a prompt nobody vouched for")
+	}
+	// Reflow moves the line.
+	term = promptTerminal(40, "echo hello")
+	term.Resize(20, 6)
+	if _, ok := term.InputMove(click); ok {
+		t.Error("moved after a resize")
+	}
+}
+
+func TestInputEmptyTracksPromptInputIndependentlyOfScrollback(t *testing.T) {
+	// Empty token-bound prompt.
+	term := promptTerminal(40, "")
+	if !term.InputEmpty() {
+		t.Fatal("empty token-bound prompt reported InputEmpty=false")
+	}
+
+	// Scrolling up into scrollback must not hide the live empty prompt.
+	term.Write([]byte("\r\n"))
+	for i := 0; i < 15; i++ {
+		term.Write([]byte("history line\r\n"))
+	}
+	term.Write([]byte(inputMarkA + "❯ " + inputMarkB))
+	if !term.Scroll(10) || term.ViewOffset() == 0 {
+		t.Fatal("failed to scroll into scrollback")
+	}
+	if !term.InputEmpty() {
+		t.Fatal("empty prompt while viewing scrollback reported InputEmpty=false")
+	}
+
+	// Typed text moves cursor past InputStart.
+	term.Write([]byte("rm -rf"))
+	if term.InputEmpty() {
+		t.Fatal("partially typed line reported InputEmpty=true")
+	}
+
+	// Moving cursor back to InputStart while text remains must still be false.
+	term.Write([]byte("\x1b[6D"))
+	if term.InputEmpty() {
+		t.Fatal("cursor at InputStart with remaining text reported InputEmpty=true")
+	}
+
+	// Erasing the text back to empty restores InputEmpty.
+	term.Write([]byte("\x1b[K"))
+	if !term.InputEmpty() {
+		t.Fatal("erased prompt line reported InputEmpty=false")
+	}
+
+	// Running command (133;C) and alternate screen clear InputEmpty.
+	term.Write([]byte(inputMarkC))
+	if term.InputEmpty() {
+		t.Fatal("running command reported InputEmpty=true")
+	}
+	term = promptTerminal(40, "")
+	term.Write([]byte("\x1b[?1049h"))
+	if term.InputEmpty() {
+		t.Fatal("alt screen reported InputEmpty=true")
+	}
+
+	// Untokenized markers are never trusted.
+	untrusted := New(40, 6, 100)
+	untrusted.Write([]byte("\x1b]133;A\a$ \x1b]133;B\a"))
+	if untrusted.InputEmpty() {
+		t.Fatal("untokenized prompt reported InputEmpty=true")
+	}
+}
+
+func TestLiveCursorRowIgnoresScrollbackOffset(t *testing.T) {
+	term := New(40, 6, 100)
+	for i := 0; i < 15; i++ {
+		term.Write([]byte("output line\r\n"))
+	}
+	term.Write([]byte("root@box:/etc# "))
+	if !term.Scroll(10) || term.ViewOffset() == 0 {
+		t.Fatal("failed to scroll into scrollback")
+	}
+	before, full, ok := term.LiveCursorRow()
+	if !ok || before != "root@box:/etc# " || full != "root@box:/etc#" {
+		t.Fatalf("LiveCursorRow = %q, %q, %v; want root@box:/etc# ", before, full, ok)
+	}
+	// Cursor moved left over text distinguishes before from full.
+	term.Write([]byte("ls\x1b[2D"))
+	before, full, ok = term.LiveCursorRow()
+	if !ok || before != "root@box:/etc# " || full != "root@box:/etc# ls" {
+		t.Fatalf("LiveCursorRow after left move = %q, %q, %v", before, full, ok)
+	}
+	// Column zero returns ok=false.
+	term.Write([]byte("\r\n"))
+	if _, _, ok := term.LiveCursorRow(); ok {
+		t.Fatal("column zero reported ok=true")
+	}
+}
+
+func TestClearScreenPreservesMultiLineAndCtrlLPromptInputEmpty(t *testing.T) {
+	// Multi-line prompt: OSC 133;A begins on the line above OSC 133;B.
+	// ClearScreen keeps only the cursor's row at row 0 and must keep the
+	// prompt active so InputEmpty and InputMove continue to work (#2371).
+	term := New(40, 6, 100)
+	term.SetPromptToken("t")
+	term.Write([]byte("previous output\r\n" + inputMarkA + "┌──(user@host)-[~/proj]\r\n└─$ " + inputMarkB))
+	if !term.AtPrompt() || !term.InputEmpty() {
+		t.Fatalf("before ClearScreen: AtPrompt=%v InputEmpty=%v", term.AtPrompt(), term.InputEmpty())
+	}
+	if !term.ClearScreen() {
+		t.Fatal("ClearScreen returned false on main screen")
+	}
+	if !term.AtPrompt() || !term.InputEmpty() {
+		t.Fatalf("after ClearScreen on multi-line prompt: AtPrompt=%v InputEmpty=%v", term.AtPrompt(), term.InputEmpty())
+	}
+	term.Write([]byte("ls -la"))
+	if got, ok := term.InputMove(Position{Row: 0, Column: 4}); !ok || got != -6 {
+		t.Fatalf("InputMove after ClearScreen = %d, %v; want -6, true", got, ok)
+	}
+
+	// Ctrl+L redraw (\x1b[H\x1b[2J + PS1 + 133;B without 133;A) pushes the
+	// original promptLine into scrollback; a subsequent ClearScreen must still
+	// preserve AtPrompt and InputEmpty (#2371).
+	term = promptTerminal(40, "")
+	term.Write([]byte("\x1b[H\x1b[2J$ " + inputMarkB))
+	if !term.AtPrompt() || !term.InputEmpty() {
+		t.Fatalf("after CSI 2J + 133;B: AtPrompt=%v InputEmpty=%v", term.AtPrompt(), term.InputEmpty())
+	}
+	if !term.ClearScreen() {
+		t.Fatal("ClearScreen after CSI 2J returned false")
+	}
+	if !term.AtPrompt() || !term.InputEmpty() {
+		t.Fatalf("after CSI 2J + ClearScreen: AtPrompt=%v InputEmpty=%v", term.AtPrompt(), term.InputEmpty())
+	}
+
+	// Token-bound 133;B without a preceding 133;A after 133;C re-anchors
+	// promptActive on the current row.
+	term.Write([]byte(inputMarkC + "out\r\n$ " + inputMarkB))
+	if !term.AtPrompt() || !term.InputEmpty() {
+		t.Fatalf("after standalone token-bound 133;B: AtPrompt=%v InputEmpty=%v", term.AtPrompt(), term.InputEmpty())
+	}
+}

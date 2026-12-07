@@ -1,0 +1,56 @@
+---
+title: Serial, Telnet, ADB and local shell
+description: Other connection types, including Android devices over adb.
+---
+A terminal tab does not have to be SSH. Serial, Telnet, local shells and Android
+devices all use the same terminal.
+
+## Serial
+
+A serial tab opens a port with the line settings you choose, and lists the ports
+the machine has. For devices that move files with XMODEM or YMODEM, see
+[ZMODEM, XMODEM and YMODEM](/en/docs/files/zmodem-xmodem).
+
+## Telnet
+
+For devices that offer nothing else. The client negotiates the options a terminal
+needs: remote echo, suppress go-ahead, terminal type, window size and binary.
+
+<Callout type="warn">
+  Telnet is not encrypted and has no authentication of its own. Everything you
+  type travels in the clear.
+</Callout>
+
+## ADB
+
+An ADB host opens a tab for one Android device. The terminal runs `adb shell`,
+and the file panel browses the device's folders, downloads and uploads files.
+Motty runs the `adb` program installed on this computer, found on `PATH` or under
+`ANDROID_HOME`/`ANDROID_SDK_ROOT`. The device needs USB debugging enabled and
+must authorize this computer.
+
+Enter a USB serial number or a wireless `host:port` address, or choose **Detect**
+to list `adb devices`; a single connected device fills in without a choice. A
+wireless address is connected first.
+
+The file panel lists folders with `ls`, so the listing is approximate: names,
+sizes and times are what `ls` prints. Transfers stream through adb in both
+directions.
+
+## Local shell
+
+Runs your login shell on a pseudo-terminal of this machine: a pty on macOS and
+Linux, ConPTY on Windows.
+
+On Windows, PowerShell, CMD, Git Bash and every installed WSL distribution can
+be used side by side, one per tab. The new-tab list (the `+` in the title bar) has
+one "Local Terminal" row; its arrow expands the complete shell list under the
+same search field, which keeps filtering it. A right-click on Local Terminal in
+the sidebar, title bar or new-tab page opens the same list. The list starts
+collapsed, so saved hosts are not pushed below every shell. **Settings → Terminal →
+Default local shell** only decides what a plain click on Local Terminal starts.
+A tab keeps its own shell through reconnects, duplicates and restarts. A WSL
+distribution opens the terminal inside it, with the file panel following the
+terminal's folder through the distribution's `\\wsl.localhost` share. Typing `wsl` into a PowerShell terminal still works as a
+terminal, but the file panel cannot follow it: only a shell Motty starts itself
+reports its folder.
