@@ -4,10 +4,10 @@
       <stop offset="0" stop-color="#8df8b0"/><stop offset="0.45" stop-color="#32d99f"/><stop offset="1" stop-color="#0a9d84"/>
     </linearGradient>
   </defs>
-  <!-- The O of Octays: the upright ellipse with the terminal prompt in it. -->
-  <ellipse cx="500" cy="500" rx="380" ry="444" fill="none" stroke="url(#ring)" stroke-width="208"/>
+  <!-- The O of Octays: the perfect circle with the terminal prompt centered in it. -->
+  <circle cx="500" cy="500" r="444" fill="none" stroke="url(#ring)" stroke-width="208"/>
   <g fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round">
-    <polyline points="410,394 488,486 410,578" stroke-width="52"/>
-    <line x1="540" y1="586" x2="608" y2="586" stroke-width="56"/>
+    <polyline points="400,394 478,486 400,578" stroke-width="52"/>
+    <line x1="530" y1="586" x2="598" y2="586" stroke-width="56"/>
   </g>
 </svg>

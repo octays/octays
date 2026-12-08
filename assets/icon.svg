@@ -3,20 +3,20 @@
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1024" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#131824"/><stop offset="0.55" stop-color="#0d1220"/><stop offset="1" stop-color="#0a0e19"/>
     </linearGradient>
-    <linearGradient id="ring" x1="0" y1="240" x2="0" y2="720" gradientUnits="userSpaceOnUse">
+    <linearGradient id="ring" x1="0" y1="288" x2="0" y2="736" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#8df8b0"/><stop offset="0.45" stop-color="#32d99f"/><stop offset="1" stop-color="#0a9d84"/>
     </linearGradient>
-    <radialGradient id="glow" cx="0.5" cy="0.47" r="0.5">
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
       <stop offset="0" stop-color="#2fe0a0" stop-opacity="0.18"/><stop offset="1" stop-color="#2fe0a0" stop-opacity="0"/>
     </radialGradient>
   </defs>
   <rect width="1024" height="1024" fill="url(#bg)"/>
   <rect width="1024" height="1024" fill="url(#glow)"/>
-  <!-- The O of Octays: one upright ellipse, taller than wide, in the terminal green. -->
-  <ellipse cx="512" cy="480" rx="205" ry="240" fill="none" stroke="url(#ring)" stroke-width="112"/>
-  <!-- The terminal inside it: the prompt every session starts at. -->
+  <!-- The O of Octays: one perfect circle, in the terminal green. -->
+  <circle cx="512" cy="512" r="224" fill="none" stroke="url(#ring)" stroke-width="112"/>
+  <!-- The terminal inside it: the prompt every session starts at, centered in the O. -->
   <g fill="none" stroke="#f3f7fb" stroke-linecap="round" stroke-linejoin="round">
-    <polyline points="452,406 510,468 452,530" stroke-width="42"/>
-    <line x1="550" y1="536" x2="596" y2="536" stroke-width="46"/>
+    <polyline points="439,438 497,500 439,562" stroke-width="42"/>
+    <line x1="537" y1="568" x2="583" y2="568" stroke-width="46"/>
   </g>
 </svg>
