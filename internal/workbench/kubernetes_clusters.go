@@ -243,7 +243,6 @@ func (c *kubeCatalog) restoreProfiles(profiles map[string]savedKubeProfile) {
 			if !reflect.DeepEqual(before, p) {
 				k.stop()
 				k.clearList()
-				k.helm = kubeHelmView{}
 				k.nsPicker = kubeNamespacePicker{manual: k.nsPicker.manual}
 				if before.DefaultNamespace != p.DefaultNamespace || before.StartAll != p.StartAll {
 					k.namespace.SetText(p.DefaultNamespace)

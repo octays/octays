@@ -20,6 +20,7 @@ var (
 	hitKubeGet         = tree.ID(kubeHits, "get")
 	hitKubeFollow      = tree.ID(kubeHits, "follow-logs")
 	hitKubeStopFollow  = tree.ID(kubeHits, "stop-follow")
+	hitKubeRestartPod  = tree.ID(kubeHits, "restart-pod")
 	hitKubePrevious    = tree.ID(kubeHits, "previous")
 	hitKubeResource    = tree.Sub(kubeHits, tree.Name("resource"))
 	hitKubeCluster     = tree.Sub(kubeHits, tree.Name("cluster"))
@@ -32,7 +33,7 @@ var (
 
 var hitKubeSection = tree.Sub(kubeHits, tree.Name("section"))
 var kubeResources = func() []string {
-	resources := []string{"pods", "deployments", "services", "events", "workloads", "helm"}
+	resources := []string{"pods", "deployments", "services", "events", "workloads"}
 	for _, group := range kube.Catalog {
 		for _, r := range group {
 			if !slices.Contains(resources, r.Name) {
@@ -44,9 +45,6 @@ var kubeResources = func() []string {
 }()
 
 func kubeSection(resource string) int {
-	if resource == "helm" {
-		return len(kube.Catalog)
-	}
 	for i, group := range kube.Catalog {
 		for _, r := range group {
 			if r.Name == resource {
@@ -119,6 +117,7 @@ func startKubeJob[T any](j *kubeJob, invalidate func(), fetch func(context.Conte
 
 type kubeWorkspace struct {
 	writeNotice                string
+	restartJob                 kubeJob
 	groupScope                 kube.Row
 	branches                   map[string]*kubeBranch
 	childRows                  []kubeTreeItem
@@ -132,7 +131,6 @@ type kubeWorkspace struct {
 	namespace, name, container kubeInput
 	listJob, detailJob, logJob kubeJob
 	resourceChoice             string
-	helm                       kubeHelmView
 	nsPicker                   kubeNamespacePicker
 	allNamespaces              bool
 	transferJob                kubeJob
@@ -149,8 +147,7 @@ type kubeWorkspace struct {
 }
 
 func (k *kubeWorkspace) stop() {
-	k.helm.job.stop()
-	k.helm.action.stop()
+	k.restartJob.stop()
 	if k.transferJob.done != nil {
 		k.clearTransfer()
 	}
@@ -161,12 +158,6 @@ func (k *kubeWorkspace) stopReads() {
 		if b.job.done != nil {
 			b.job.stop()
 			delete(k.branches, uid)
-		}
-	}
-	if k.helm.job.done != nil {
-		k.helm.job.stop()
-		if k.resource == "helm" {
-			k.started = false
 		}
 	}
 	k.nsPicker.job.stop()
@@ -184,8 +175,7 @@ func (k *kubeWorkspace) stopReads() {
 	}
 }
 func (k *kubeWorkspace) pump() {
-	k.helm.job.pump()
-	k.helm.action.pump()
+	k.restartJob.pump()
 	for _, b := range k.branches {
 		b.job.pump()
 	}
@@ -213,7 +203,6 @@ func (k *kubeWorkspace) clearDetail() {
 func (k *kubeWorkspace) clearList() {
 	k.writeNotice = ""
 	k.clearBranches()
-	k.helm.job.stop()
 	k.started = false
 	k.listJob.stop()
 	k.page = kube.Page{}
@@ -225,10 +214,6 @@ func (k *kubeWorkspace) clearList() {
 func (state *State) readKubeResource(named, next bool) {
 	k := state.kubernetes.active
 	if k == nil {
-		return
-	}
-	if k.resource == "helm" {
-		state.loadKubeHelm(k)
 		return
 	}
 	store := state.secrets.vault
@@ -329,6 +314,8 @@ func (state *State) clickKubernetes(id gfx.ID) bool {
 		state.openKubeConnectionEditor(k)
 	case hitKubeMore:
 		catalog.menu = kubeMenu{open: !catalog.menu.open || !catalog.menu.anchored, anchored: true, cluster: k}
+	case hitKubeRestartPod:
+		state.confirmKubePodRestart(k)
 	case hitKubeTerminal:
 		state.openKubeTerminal(k)
 	case hitKubeUpload, hitKubeDownload:
@@ -364,7 +351,7 @@ func (state *State) clickKubernetes(id gfx.ID) bool {
 	case hitKubePrevious:
 		state.readKubeLog(kubeLogPrevious)
 	default:
-		if i, ok := id.In(hitKubeSection); ok && i >= 0 && i <= len(kube.Catalog) {
+		if i, ok := id.In(hitKubeSection); ok && i >= 0 && i < len(kube.Catalog) {
 			if i == kubeSection("nodes") {
 				k.clusterNavOpen = !k.clusterNavOpen
 				if !k.clusterNavOpen || kubeSection(k.resource) == i {
@@ -373,11 +360,9 @@ func (state *State) clickKubernetes(id gfx.ID) bool {
 			} else {
 				k.clusterNavOpen = false
 			}
-			resource := "helm"
+			resource := kube.Catalog[i][0].Name
 			if i == 0 {
 				resource = "workloads"
-			} else if i < len(kube.Catalog) {
-				resource = kube.Catalog[i][0].Name
 			}
 			state.switchKubeResource(k, resource)
 			return true
@@ -467,7 +452,7 @@ func (state *State) declareKubernetes(c ui.C) {
 								row.Background(state.pal.accentSoft)
 							}
 							row.Children(func() {
-								ui.Icon(c, lucideIcons[[...]uint8{iconDocker, iconGlobe, iconSliders, iconHardDrive, iconKey, iconHosts, iconGrid2x2}[i]]).Size(14, 14).Color(state.pal.muted)
+								ui.Icon(c, lucideIcons[[...]uint8{iconDocker, iconGlobe, iconSliders, iconHardDrive, iconKey, iconHosts}[i]]).Size(14, 14).Color(state.pal.muted)
 								ui.Text(c, title).FontSize(13).Grow(1).Ellipsis()
 								if i == kubeSection("nodes") && catalog.active != nil {
 									icon := iconChevronRight
@@ -530,28 +515,24 @@ func (state *State) declareKubeCluster(c ui.C, k *kubeWorkspace) {
 				ui.Text(c, m.Namespace).FontSize(12).Color(state.pal.muted)
 				state.declareKubeNamespaces(c, k)
 			}
-			if group < len(kube.Catalog) {
-				options := []string{}
-				if group == 0 {
-					options = append(options, "workloads")
-				}
-				for _, r := range kube.Catalog[group] {
-					options = append(options, r.Name)
-				}
-				k.resourceChoice = k.resource
-				box := ui.Combobox(c, &k.resourceChoice, options, func(v string) string {
-					if v == "workloads" {
-						return m.AllWorkloads
-					}
-					return kube.Label(v)
-				}, m.Resource).Grow(1)
-				if box.Changed() {
-					state.switchKubeResource(k, k.resourceChoice)
-				}
+			options := []string{}
+			if group == 0 {
+				options = append(options, "workloads")
 			}
-			if k.resource != "helm" {
-				ui.Button(c, m.NewObject).Small().Icon(lucideIcons[iconPlus]).Hit(hitKubeCreate, m.NewObject)
+			for _, r := range kube.Catalog[group] {
+				options = append(options, r.Name)
 			}
+			k.resourceChoice = k.resource
+			box := ui.Combobox(c, &k.resourceChoice, options, func(v string) string {
+				if v == "workloads" {
+					return m.AllWorkloads
+				}
+				return kube.Label(v)
+			}, m.Resource).Grow(1)
+			if box.Changed() {
+				state.switchKubeResource(k, k.resourceChoice)
+			}
+			ui.Button(c, m.NewObject).Small().Icon(lucideIcons[iconPlus]).Hit(hitKubeCreate, m.NewObject)
 			ui.Button(c, m.Load).Icon(lucideIcons[iconRefresh]).Ghost().IconOnly().Tooltip(m.Load).Hit(hitKubeList, m.Load)
 			if k.page.HasNext() {
 				ui.Button(c, m.Next).Small().Hit(hitKubeNext, m.Next)
@@ -564,13 +545,10 @@ func (state *State) declareKubeCluster(c ui.C, k *kubeWorkspace) {
 				state.kubeJobStatus(c, &k.nsPicker.job)
 			}
 		}
-		if k.resource == "helm" {
-			state.declareKubeHelm(c, k)
-			return
-		}
 		if k.writeNotice != "" {
 			ui.Text(c, k.writeNotice).FontSize(12).Color(state.pal.success)
 		}
+		state.kubeJobStatus(c, &k.restartJob)
 		state.kubeJobStatus(c, &k.listJob)
 		if !kube.ClusterScoped(k.resource) && apierrors.IsForbidden(k.listJob.err) && k.nsPicker.job.err == nil {
 			ui.Wrap(c, m.NamespaceLimited).FontSize(11).Color(state.pal.muted)
@@ -611,6 +589,9 @@ func (state *State) declareKubeCluster(c ui.C, k *kubeWorkspace) {
 				if k.selected.Name != "" {
 					ui.Row(c).Gap(6).Items(ui.Center).Children(func() {
 						ui.Wrap(c, k.selected.Detail).Grow(1)
+						if k.selected.CanRestartPod() {
+							ui.Button(c, m.RestartPod).Small().Ghost().Hit(hitKubeRestartPod, m.RestartPod).Disabled(k.restartJob.done != nil)
+						}
 						ui.Button(c, m.EditObject).Small().Ghost().Icon(lucideIcons[iconPencil]).Hit(hitKubeEdit, m.EditObject)
 					})
 				}

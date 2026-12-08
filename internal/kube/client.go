@@ -218,6 +218,7 @@ func newClient(cfg *rest.Config) (*Client, error) {
 }
 
 type Pod struct {
+	restartVersion         string
 	Name, Status           string
 	Ready, Total, Restarts int
 	Containers             []string
@@ -370,7 +371,7 @@ func resourceRow(obj runtime.Object) (Row, error) {
 }
 
 func summarize(p *core.Pod) Pod {
-	row := Pod{Name: p.Name, Status: string(p.Status.Phase), Total: len(p.Spec.Containers)}
+	row := Pod{restartVersion: podRestartVersion(p), Name: p.Name, Status: string(p.Status.Phase), Total: len(p.Spec.Containers)}
 	for _, c := range p.Spec.Containers {
 		row.Containers = append(row.Containers, c.Name)
 	}

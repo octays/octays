@@ -72,6 +72,9 @@ func (s *State) declareKubeMenu(c ui.C, anchor ui.Box) {
 			})
 		}
 	}
+	if target.pod.CanRestartPod() {
+		rows.add(components.ContextMenuItem{ID: hitKubeRestartPod, Label: m.RestartPod, Icon: lucideIcons[iconRefresh], Disabled: k.restartJob.done != nil})
+	}
 	if target.pod.Name != "" {
 		rows.add(components.ContextMenuItem{ID: hitKubeEdit, Label: m.EditObject, Icon: lucideIcons[iconPencil]})
 	}

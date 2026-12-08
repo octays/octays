@@ -1,6 +1,6 @@
 module e2esshd
 
-go 1.26.11
+go 1.27
 
 require (
 	github.com/creack/pty v1.1.24

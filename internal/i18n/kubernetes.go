@@ -1,26 +1,26 @@
 package i18n
 
 type KubernetesMessages struct {
-	EditConnection, KeepToken, ConnectionChanged, DuplicateConnection, AliasHint, ContextNames, PasteConfig, EnterConfig                                                                                            string
-	CommitCreate, CommitEdit, WriteSuccess                                                                                                                                                                          string
-	NewObject, EditObject, Review, BackEdit, ImportYAML, PartialCreate, ManifestTooLarge, ConflictHint                                                                                                              string
-	LogSnapshot, FollowLogs, StopFollow, FollowEnded, NoWorkloadPods                                                                                                                                                string
-	Repositories, PickChart, NoCharts, NoReleases                                                                                                                                                                   string
-	AllNamespaces, UseNamespace, QualifiedName, EmptyScope, LimitedScope, NamespaceLimited, AllWorkloads                                                                                                            string
-	Sections                                                                                                                                                                                                        [7]string
-	HelmReleases, ChartCatalog, InstallChart, UpgradeChart, ReleaseName, ChartVersion, Chart, ValuesFile, SelectScope, HelmMissing, HelmSuccess, RepositoryName, RepositoryURL, AddRepo, RefreshRepo, HelmRepoScope string
-	ClusterActions                                                                                                                                                                                                  string
-	NewCluster, FirstCluster, EmptyHint, Import, ConfigSource, DefaultSource, Browse, FilesCount, CustomCA                                                                                                          string
-	ClusterName, Server, CAFile, ChooseCA, ChooseToken, PasteToken, AddCluster                                                                                                                                      string
-	NeedName, NeedHTTPS, NeedNamespace, NeedToken, NeedCAPath                                                                                                                                                       string
-	Terminal, FilePath, Upload, Download, CancelTransfer, Transferred                                                                                                                                               string
-	Clusters, Remove, Alias, Rename, SaveAlias                                                                                                                                                                      string
-	Resource, Name, Get, Forbidden                                                                                                                                                                                  string
-	Default, Open, Trust, Context, Namespace, Load, Next, Empty, Loading                                                                                                                                            string
-	Pod, Status, Ready, Restarts, Container, Previous, NoLogs, PickPod                                                                                                                                              string
+	RestartPod, ConfirmRestartPod, RestartRequested, RestartTargetChanged                                                string
+	EditConnection, KeepToken, ConnectionChanged, DuplicateConnection, AliasHint, ContextNames, PasteConfig, EnterConfig string
+	CommitCreate, CommitEdit, WriteSuccess                                                                               string
+	NewObject, EditObject, Review, BackEdit, ImportYAML, PartialCreate, ManifestTooLarge, ConflictHint                   string
+	LogSnapshot, FollowLogs, StopFollow, FollowEnded, NoWorkloadPods                                                     string
+	AllNamespaces, UseNamespace, QualifiedName, EmptyScope, LimitedScope, NamespaceLimited, AllWorkloads                 string
+	Sections                                                                                                             [6]string
+	ClusterActions                                                                                                       string
+	NewCluster, FirstCluster, EmptyHint, Import, ConfigSource, DefaultSource, Browse, FilesCount, CustomCA               string
+	ClusterName, Server, CAFile, ChooseCA, ChooseToken, PasteToken, AddCluster                                           string
+	NeedName, NeedHTTPS, NeedNamespace, NeedToken, NeedCAPath                                                            string
+	Terminal, FilePath, Upload, Download, CancelTransfer, Transferred                                                    string
+	Clusters, Remove, Alias, Rename, SaveAlias                                                                           string
+	Resource, Name, Get, Forbidden                                                                                       string
+	Default, Open, Trust, Context, Namespace, Load, Next, Empty, Loading                                                 string
+	Pod, Status, Ready, Restarts, Container, Previous, NoLogs, PickPod                                                   string
 }
 
 var englishKubernetes = KubernetesMessages{
+	RestartPod: "Restart Pod", RestartTargetChanged: "Select the Pod again to restart it.", ConfirmRestartPod: "Restart %s in cluster %s? Kubernetes will evict this Pod. Traffic may be interrupted until its replacement is ready.", RestartRequested: "Restart requested for %s. Refresh the list to see its replacement.",
 	EditConnection: "Edit connection", KeepToken: "Leave empty to keep the saved token", ConnectionChanged: "This connection changed. Reopen it to edit the latest version.", DuplicateConnection: "This connection already belongs to another cluster entry.",
 	AliasHint: "Optional", ContextNames: "Name contexts…",
 	PasteConfig: "Enter kubeconfig", EnterConfig: "Enter kubeconfig YAML to import contexts.",
@@ -34,7 +34,6 @@ var englishKubernetes = KubernetesMessages{
 	ManifestTooLarge: "The manifest file exceeds 4 MiB.",
 	ConflictHint:     "The object changed. Reopen it to edit the latest version.",
 	LogSnapshot:      "Snapshot", FollowLogs: "Follow logs", StopFollow: "Stop following", FollowEnded: "Log stream ended", NoWorkloadPods: "No Pods owned by this workload.",
-	Repositories: "Repositories", PickChart: "Choose a chart to configure its release.", NoCharts: "Add a Helm repository to browse its charts.", NoReleases: "No installed releases in this scope.",
 	AllNamespaces:    "All namespaces",
 	UseNamespace:     "Use namespace ",
 	QualifiedName:    "namespace/name",
@@ -42,23 +41,7 @@ var englishKubernetes = KubernetesMessages{
 	LimitedScope:     "Showing resources available to this account in known namespaces.",
 	NamespaceLimited: "Type a known namespace to open it.",
 	AllWorkloads:     "All workloads",
-	HelmReleases:     "Installed releases",
-	ChartCatalog:     "Chart catalog",
-	InstallChart:     "Install chart",
-	UpgradeChart:     "Upgrade release",
-	ReleaseName:      "Release name",
-	ChartVersion:     "Chart version",
-	Chart:            "Chart",
-	ValuesFile:       "Values file",
-	SelectScope:      "Select one namespace to deploy a chart.",
-	HelmMissing:      "Install Helm and make it available on PATH.",
-	HelmSuccess:      "Completed.",
-	RepositoryName:   "Repository name",
-	RepositoryURL:    "Repository HTTPS URL",
-	AddRepo:          "Add repository",
-	RefreshRepo:      "Refresh chart index",
-	HelmRepoScope:    "Repositories use the local Helm configuration.",
-	Sections:         [7]string{"Workloads", "Networking", "Configuration", "Storage", "Access control", "Cluster", "Helm apps"},
+	Sections:         [6]string{"Workloads", "Networking", "Configuration", "Storage", "Access control", "Cluster"},
 	ClusterActions:   "Cluster actions",
 	NewCluster:       "Add cluster", FirstCluster: "Connect your first cluster", EmptyHint: "Use a local kubeconfig or an API server token.", Import: "Import clusters", ConfigSource: "Configuration file", DefaultSource: "Default kubeconfig", Browse: "Choose files…", FilesCount: "%d files selected", CustomCA: "Custom CA certificate",
 	ClusterName: "Cluster name", Server: "API server", CAFile: "CA certificate path (optional)", ChooseCA: "Choose CA file", ChooseToken: "Choose token file", PasteToken: "Enter token", AddCluster: "Save cluster", NeedName: "Enter a cluster name.", NeedHTTPS: "Enter an HTTPS API server URL without credentials, query or fragment.", NeedNamespace: "Enter a valid namespace.", NeedToken: "Enter the token value or select a local token file.", NeedCAPath: "Choose a CA certificate or enter its absolute path.",
@@ -70,6 +53,7 @@ var englishKubernetes = KubernetesMessages{
 	NoLogs: "The container returned no log output.", PickPod: "Select a Pod or enter its name to access a container.",
 }
 var chineseKubernetes = KubernetesMessages{
+	RestartPod: "重启 Pod", RestartTargetChanged: "请重新选择要重启的 Pod。", ConfirmRestartPod: "重启集群 %[2]s 中的 %[1]s？Kubernetes 将驱逐此 Pod。新 Pod 就绪前，服务可能暂时中断。", RestartRequested: "已提交 %s 的重启请求。可刷新列表查看替代 Pod。",
 	EditConnection: "编辑连接", KeepToken: "留空沿用已保存的令牌", ConnectionChanged: "连接已变更，请重新打开编辑。", DuplicateConnection: "此连接已属于另一个集群条目。",
 	AliasHint: "可选", ContextNames: "按 context 命名…",
 	PasteConfig: "填写 kubeconfig", EnterConfig: "请填写要导入的 kubeconfig YAML。",
@@ -83,7 +67,6 @@ var chineseKubernetes = KubernetesMessages{
 	ManifestTooLarge: "清单文件超过 4 MiB。",
 	ConflictHint:     "对象已被修改，请重新打开以编辑最新版本。",
 	LogSnapshot:      "快照", FollowLogs: "实时日志", StopFollow: "停止跟随", FollowEnded: "实时日志已停止", NoWorkloadPods: "此工作负载下没有 Pod。",
-	Repositories: "Chart 仓库", PickChart: "请选择 Chart 以配置应用。", NoCharts: "添加 Helm 仓库后即可浏览其中的 Chart。", NoReleases: "当前范围内没有已安装的应用。",
 	AllNamespaces:    "全部命名空间",
 	UseNamespace:     "使用命名空间 ",
 	QualifiedName:    "命名空间/资源名称",
@@ -91,23 +74,7 @@ var chineseKubernetes = KubernetesMessages{
 	LimitedScope:     "仅展示已知命名空间中当前账号可读取的资源。",
 	NamespaceLimited: "可输入已知命名空间名称访问。",
 	AllWorkloads:     "全部工作负载",
-	HelmReleases:     "已安装应用",
-	ChartCatalog:     "Chart 目录",
-	InstallChart:     "安装 Chart",
-	UpgradeChart:     "升级应用",
-	ReleaseName:      "Release 名称",
-	ChartVersion:     "Chart 版本",
-	Chart:            "Chart",
-	ValuesFile:       "Values 文件",
-	SelectScope:      "请选择一个命名空间来部署应用。",
-	HelmMissing:      "请安装 Helm 并将其加入 PATH。",
-	HelmSuccess:      "操作完成。",
-	RepositoryName:   "仓库名称",
-	RepositoryURL:    "仓库 HTTPS 地址",
-	AddRepo:          "添加仓库",
-	RefreshRepo:      "刷新仓库索引",
-	HelmRepoScope:    "仓库使用本机 Helm 配置。",
-	Sections:         [7]string{"工作负载", "网络", "配置", "存储", "访问控制", "集群资源", "Helm 应用中心"},
+	Sections:         [6]string{"工作负载", "网络", "配置", "存储", "访问控制", "集群资源"},
 	ClusterActions:   "集群操作",
 	NewCluster:       "添加集群", FirstCluster: "连接第一个集群", EmptyHint: "使用本地 kubeconfig 或 API Server 的访问令牌连接。", Import: "导入集群", ConfigSource: "配置文件", DefaultSource: "默认 kubeconfig", Browse: "选择文件…", FilesCount: "已选 %d 个文件", CustomCA: "自定义 CA 证书",
 	ClusterName: "集群名称", Server: "API Server 地址", CAFile: "CA 证书路径（可选）", ChooseCA: "选择 CA 文件", ChooseToken: "选择 Token 文件", PasteToken: "输入 Token", AddCluster: "保存集群", NeedName: "请输入集群名称。", NeedHTTPS: "请输入 HTTPS API Server 地址，地址中不能包含凭据、查询参数或片段。", NeedNamespace: "请输入有效的命名空间。", NeedToken: "请输入 Token 值或选择本地 Token 文件。", NeedCAPath: "请选择 CA 证书或输入其绝对路径。",
@@ -119,6 +86,7 @@ var chineseKubernetes = KubernetesMessages{
 	NoLogs: "容器没有返回日志。", PickPod: "选择 Pod 或输入其名称以访问容器。",
 }
 var traditionalKubernetes = KubernetesMessages{
+	RestartPod: "重新啟動 Pod", RestartTargetChanged: "請重新選取要重新啟動的 Pod。", ConfirmRestartPod: "重新啟動叢集 %[2]s 中的 %[1]s？Kubernetes 將驅逐此 Pod。新 Pod 就緒前，服務可能暫時中斷。", RestartRequested: "已提交 %s 的重新啟動請求。可重新整理清單查看替代 Pod。",
 	EditConnection: "編輯連線", KeepToken: "留空沿用已儲存的權杖", ConnectionChanged: "連線已變更，請重新開啟編輯。", DuplicateConnection: "此連線已屬於另一個叢集項目。",
 	AliasHint: "選填", ContextNames: "依 context 命名…",
 	PasteConfig: "填寫 kubeconfig", EnterConfig: "請填寫要匯入的 kubeconfig YAML。",
@@ -132,7 +100,6 @@ var traditionalKubernetes = KubernetesMessages{
 	ManifestTooLarge: "清單檔案超過 4 MiB。",
 	ConflictHint:     "物件已被修改，請重新開啟以編輯最新版本。",
 	LogSnapshot:      "快照", FollowLogs: "即時日誌", StopFollow: "停止跟隨", FollowEnded: "即時日誌已停止", NoWorkloadPods: "此工作負載下沒有 Pod。",
-	Repositories: "Chart 儲存庫", PickChart: "請選擇 Chart 以設定應用程式。", NoCharts: "新增 Helm 儲存庫後即可瀏覽其中的 Chart。", NoReleases: "目前範圍內沒有已安裝的應用程式。",
 	AllNamespaces:    "所有命名空間",
 	UseNamespace:     "使用命名空間 ",
 	QualifiedName:    "命名空間/資源名稱",
@@ -140,23 +107,7 @@ var traditionalKubernetes = KubernetesMessages{
 	LimitedScope:     "僅顯示已知命名空間中目前帳號可讀取的資源。",
 	NamespaceLimited: "可輸入已知命名空間名稱存取。",
 	AllWorkloads:     "所有工作負載",
-	HelmReleases:     "已安裝應用程式",
-	ChartCatalog:     "Chart 目錄",
-	InstallChart:     "安裝 Chart",
-	UpgradeChart:     "升級應用程式",
-	ReleaseName:      "Release 名稱",
-	ChartVersion:     "Chart 版本",
-	Chart:            "Chart",
-	ValuesFile:       "Values 檔案",
-	SelectScope:      "請選擇一個命名空間來部署應用程式。",
-	HelmMissing:      "請安裝 Helm 並將其加入 PATH。",
-	HelmSuccess:      "操作完成。",
-	RepositoryName:   "儲存庫名稱",
-	RepositoryURL:    "儲存庫 HTTPS 位址",
-	AddRepo:          "新增儲存庫",
-	RefreshRepo:      "重新整理索引",
-	HelmRepoScope:    "儲存庫使用本機 Helm 設定。",
-	Sections:         [7]string{"工作負載", "網路", "設定", "儲存", "存取控制", "叢集資源", "Helm 應用中心"},
+	Sections:         [6]string{"工作負載", "網路", "設定", "儲存", "存取控制", "叢集資源"},
 	ClusterActions:   "叢集操作",
 	NewCluster:       "加入叢集", FirstCluster: "連接第一個叢集", EmptyHint: "使用本機 kubeconfig 或 API Server 的存取權杖連線。", Import: "匯入叢集", ConfigSource: "設定檔", DefaultSource: "預設 kubeconfig", Browse: "選擇檔案…", FilesCount: "已選 %d 個檔案", CustomCA: "自訂 CA 憑證",
 	ClusterName: "叢集名稱", Server: "API Server 位址", CAFile: "CA 憑證路徑（選填）", ChooseCA: "選擇 CA 檔案", ChooseToken: "選擇 Token 檔案", PasteToken: "輸入 Token", AddCluster: "儲存叢集", NeedName: "請輸入叢集名稱。", NeedHTTPS: "請輸入 HTTPS API Server 位址，位址中不能包含憑證、查詢參數或片段。", NeedNamespace: "請輸入有效的命名空間。", NeedToken: "請輸入 Token 值或選擇本機 Token 檔案。", NeedCAPath: "請選擇 CA 憑證或輸入其絕對路徑。",

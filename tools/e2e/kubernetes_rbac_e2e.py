@@ -100,6 +100,18 @@ class Cluster(BaseHTTPRequestHandler):
 
 
 class Staging(BaseHTTPRequestHandler):
+    def do_POST(self):
+        if urlsplit(self.path).path != "/api/v1/namespaces/team-b/pods/staging-worker/eviction":
+            self.send_error(404)
+            return
+        obj = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        assert obj["kind"] == "Eviction" and obj["apiVersion"] == "policy/v1"
+        assert obj["deleteOptions"]["preconditions"] == {"uid": "team-b-pod", "resourceVersion": "8"}
+        self.send_response(201)
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
+        self.wfile.write(b'{"apiVersion":"v1","kind":"Status","status":"Success"}')
+
     def do_GET(self):
         url = urlsplit(self.path)
         if url.path == "/api/v1/namespaces/team-b/pods/staging-worker/log" and parse_qs(url.query).get("container") == ["sidecar"]:
@@ -156,7 +168,7 @@ class Staging(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(json.dumps({
             "apiVersion": "v1", "kind": "PodList",
-            "items": [{"metadata": {"name": "staging-worker", "namespace": ns, "uid":ns+"-pod", "ownerReferences":[{"apiVersion":"apps/v1", "kind":"ReplicaSet", "name":"worker-rs","uid":"rs-b" if ns=="team-b" else "rs-a","controller":True}]}, "spec": {"containers": [{"name": "app"}, {"name": "sidecar"}]}, "status": {"phase": "Running"}} for ns in (("team-a","team-b") if url.path == "/api/v1/pods" else [url.path.split("/")[4]])],
+            "items": [{"metadata": {"name": "staging-worker", "namespace": ns, "uid":ns+"-pod", "resourceVersion":"8", "ownerReferences":[{"apiVersion":"apps/v1", "kind":"ReplicaSet", "name":"worker-rs","uid":"rs-b" if ns=="team-b" else "rs-a","controller":True}]}, "spec": {"containers": [{"name": "app"}, {"name": "sidecar"}]}, "status": {"phase": "Running"}} for ns in (("team-a","team-b") if url.path == "/api/v1/pods" else [url.path.split("/")[4]])],
         }).encode())
 
 
@@ -281,8 +293,13 @@ waitfor "live sidecar output" 5000
 click "Stop following"
 expect text "Log stream ended"
 expect text "live sidecar output"
+rightclick "staging-worker"
+click "Restart Pod"
+waitfor "evict" 3000
+click "Restart Pod"
+waitfor "Restart requested for team-b/staging-worker." 5000
 click "worker"
-expect no-text "staging-worker"
+expect absent button:staging-worker
 click "Resource"
 click "Pods"
 waitfor "staging-worker" 5000
@@ -303,7 +320,8 @@ expect text "Download"
 expect no-text "Current logs"
 click "QA operations"
 waitfor "billing-api" 5000
-expect no-text "staging-worker"
+expect absent button:team-a/staging-worker
+expect absent button:team-b/staging-worker
 expect text "1/2"
 click "Namespace"
 click "All namespaces"
@@ -318,52 +336,11 @@ click "Resource"
 click "Pods"
 waitfor "pod list denied" 5000
 expect text "Get by name"
-click "Helm apps"
-waitfor "qa/test-release" 5000
-click "Chart catalog"
-click "Chart"
-waitfor "fixture/demo" 5000
-click "fixture/demo"
-click "Release name"
-type {"r" * 54}
-expect editor "{"r" * 53}"
-key cmd+a
-type demo-release
-click "Install chart"
-waitfor "qa/demo-release · Completed." 5000
-click "Upgrade release"
-waitfor "qa/demo-release · Completed." 5000
-click "Repositories"
-waitfor "https://fixture.invalid/charts" 5000
-click "Refresh chart index"
-waitfor "Refresh chart index · Completed." 5000
+expect no-text "Helm apps"
 click "Workloads"
 waitfor "Deployment · billing-api" 5000
 """, encoding="utf-8")
-        # Verify Helm commands at the process boundary without deploying a chart.
-        helm = root / "helm"
-        helm.write_text("""#!/usr/bin/env python3
-import json, os, sys
-from pathlib import Path
-args = sys.argv[1:]
-if args[:2] == ["search", "repo"]:
-    print(json.dumps([{"name":"fixture/demo","version":"1.2.3","description":"Demo chart"}]))
-elif args[0] == "list":
-    assert "current-context: limited" in Path(os.environ["KUBECONFIG"]).read_text()
-    assert args[-2:] == ["--namespace","qa"]
-    print(json.dumps([{"name":"test-release","namespace":"qa","chart":"demo-1.2.3","status":"deployed"}]))
-elif args[:2] == ["repo","list"]:
-    print(json.dumps([{"name":"fixture","url":"https://fixture.invalid/charts"}]))
-elif args == ["repo","update"]:
-    pass
-elif args[0] in ("install","upgrade") and args[1:] == ["demo-release","fixture/demo","--version","1.2.3","--namespace","qa"]:
-    assert "current-context: limited" in Path(os.environ["KUBECONFIG"]).read_text()
-else:
-    sys.exit("unexpected arguments: " + repr(args))
-""", encoding="utf-8")
-        helm.chmod(0o700)
-        env = dict(os.environ, KUBECONFIG=str(config), OCTAYS_LANG="en",
-                   PATH=str(root) + os.pathsep + os.environ["PATH"])
+        env = dict(os.environ, KUBECONFIG=str(config), OCTAYS_LANG="en")
         try:
             command = [sys.executable, driver, "--fail-fast", root / "home", scenario]
             result = subprocess.run(command, env=env)

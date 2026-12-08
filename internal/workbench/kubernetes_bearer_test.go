@@ -214,7 +214,11 @@ func TestKubernetesPastedConfigSurvivesRestart(t *testing.T) {
 	if p == nil {
 		t.Fatal("database did not restore pasted profile")
 	}
-	raw, _, err := p.profile.helmConfig(s.secrets.vault)
+	cfg, err := p.profile.loadConfig(s.secrets.vault)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := cfg.ContextConfig(p.profile.Context)
 	if err != nil || raw.AuthInfos["u"].Token != "fixture-paste-token" {
 		t.Fatalf("reload: %v", err)
 	}

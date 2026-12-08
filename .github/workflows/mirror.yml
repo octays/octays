@@ -34,7 +34,7 @@ jobs:
           node-version: 22
       - uses: actions/setup-go@v7
         with:
-          go-version: stable
+          go-version-file: go.mod
       - name: Mirror
         env:
           GH_TOKEN: ${{ github.token }}
