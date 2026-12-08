@@ -7,8 +7,8 @@ import (
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/i18n"
-	"motty/internal/workbench/icons"
+	"octays/internal/i18n"
+	"octays/internal/workbench/icons"
 )
 
 var hitNoteGroupSelect = tree.Sub(notesHits, tree.Name("host-picker-group-select"))

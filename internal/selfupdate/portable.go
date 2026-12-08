@@ -24,9 +24,9 @@ func extractPortable(archive, dest string) error {
 			return errors.New("selfupdate: the portable package contains a non-file")
 		}
 		switch {
-		case entry.Name == "motty.exe":
+		case entry.Name == "octays.exe":
 			program = entry.UncompressedSize64 > 0
-		case entry.Name == "motty-data/README.txt":
+		case entry.Name == "octays-data/README.txt":
 			note = true
 		case strings.HasPrefix(entry.Name, "conpty/"):
 			// Native terminal files the program loads at runtime. Their paths

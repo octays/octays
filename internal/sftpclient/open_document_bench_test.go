@@ -15,17 +15,17 @@ import (
 // when a server is named:
 //
 //	cd tools/e2esshd && go build -o /tmp/e2esshd . && /tmp/e2esshd 2395 &
-//	MOTTY_E2E_SSHD=127.0.0.1:2395 MOTTY_E2E_DELAY=25ms MOTTY_E2E_SIZE=4 \
+//	OCTAYS_E2E_SSHD=127.0.0.1:2395 OCTAYS_E2E_DELAY=25ms OCTAYS_E2E_SIZE=4 \
 //	    go test ./internal/sftpclient -run '^$' -bench OpenDocument -benchtime 3x
 //
-// MOTTY_E2E_DELAY is the one-way delay and MOTTY_E2E_SIZE the file size in MiB.
+// OCTAYS_E2E_DELAY is the one-way delay and OCTAYS_E2E_SIZE the file size in MiB.
 func BenchmarkOpenDocumentOverDelayedSSH(b *testing.B) {
-	target := os.Getenv("MOTTY_E2E_SSHD")
+	target := os.Getenv("OCTAYS_E2E_SSHD")
 	if target == "" {
-		b.Skip("MOTTY_E2E_SSHD is not set")
+		b.Skip("OCTAYS_E2E_SSHD is not set")
 	}
 	delay := 25 * time.Millisecond
-	if text := os.Getenv("MOTTY_E2E_DELAY"); text != "" {
+	if text := os.Getenv("OCTAYS_E2E_DELAY"); text != "" {
 		parsed, err := time.ParseDuration(text)
 		if err != nil {
 			b.Fatal(err)
@@ -33,7 +33,7 @@ func BenchmarkOpenDocumentOverDelayedSSH(b *testing.B) {
 		delay = parsed
 	}
 	sizeMiB := 4
-	if text := os.Getenv("MOTTY_E2E_SIZE"); text != "" {
+	if text := os.Getenv("OCTAYS_E2E_SIZE"); text != "" {
 		parsed, err := strconv.Atoi(text)
 		if err != nil {
 			b.Fatal(err)

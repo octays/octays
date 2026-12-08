@@ -10,11 +10,11 @@ import (
 
 	"golang.org/x/crypto/ssh"
 
-	"motty/internal/ai/store"
+	"octays/internal/ai/store"
 )
 
 // TestServeAgentMCPFollowsTheAccessLevelWhileRunning covers #2200: a client
-// keeps `motty mcp-serve` running, so a level changed in Motty must reach the
+// keeps `octays mcp-serve` running, so a level changed in Octays must reach the
 // running server. Raising it offers the new tools without a restart, and the
 // client is told so before it makes another call; lowering it takes them away
 // at once and stops the background command the higher level started.
@@ -103,7 +103,7 @@ func TestServeAgentMCPFollowsTheAccessLevelWhileRunning(t *testing.T) {
 		t.Fatalf("the read-only list offers commands: %s", reply)
 	}
 
-	// Raised in Motty: the client hears of it without calling anything.
+	// Raised in Octays: the client hears of it without calling anything.
 	setMode(AgentModeCommands)
 	next(changed)
 	send(`{"jsonrpc":"2.0","id":3,"method":"tools/list"}`)
@@ -124,7 +124,7 @@ func TestServeAgentMCPFollowsTheAccessLevelWhileRunning(t *testing.T) {
 		t.Fatal("the background command never started")
 	}
 
-	// Lowered in Motty: the tools go, and so does what they started.
+	// Lowered in Octays: the tools go, and so does what they started.
 	setMode(AgentModeReadOnly)
 	next(changed)
 	select {

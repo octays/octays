@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-// The user's arguments reach the program, after the ones Motty starts it with.
+// The user's arguments reach the program, after the ones Octays starts it with.
 func TestUserArgsFollowTheProgramsOwnArguments(t *testing.T) {
 	shell, err := Start(Config{Shell: "/bin/sh", UserArgs: []string{"-c", `printf 'args=%s,%s' "$0" "$1"`, "zero", "one"}, Cols: 80, Rows: 24})
 	if err != nil {

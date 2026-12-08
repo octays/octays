@@ -13,8 +13,8 @@ import (
 	"strings"
 	"time"
 
-	"motty/internal/trzsz"
-	"motty/internal/zmodem"
+	"octays/internal/trzsz"
+	"octays/internal/zmodem"
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/components"
@@ -193,12 +193,22 @@ func (state *State) scanTransfer(session *Session, rx []byte) []byte {
 	if transfer.phase != transferNone {
 		return state.feedTransfer(session, rx)
 	}
+	// An explicitly requested rz/sz job also needs its handshake.
+	detectZmodem := state.detectZmodem || session.rzsz != nil
+	if !state.detectTrzsz && !detectZmodem {
+		t.zmodemTail = t.zmodemTail[:0]
+		return rx
+	}
+	if t.lastDetectTrzsz != state.detectTrzsz || t.lastDetectZmodem != detectZmodem {
+		t.zmodemTail = t.zmodemTail[:0]
+		t.lastDetectTrzsz, t.lastDetectZmodem = state.detectTrzsz, detectZmodem
+	}
 	// TRZSZ announces itself in text before it sends a protocol byte, and the
 	// announcement can be cut between two reads like a header. Its one word is
 	// checked before the buffer is joined, so ordinary output keeps its fast
 	// path. The announcement is looked for first: its bytes must not reach the
 	// screen, and its line must not be mistaken for a shell prompt.
-	if trzszCandidate(t.zmodemTail, rx) {
+	if state.detectTrzsz && trzszCandidate(t.zmodemTail, rx) {
 		tailLen := len(t.zmodemTail)
 		combined := make([]byte, 0, tailLen+len(rx))
 		combined = append(append(combined, t.zmodemTail...), rx...)
@@ -247,7 +257,7 @@ func (state *State) scanTransfer(session *Session, rx []byte) []byte {
 	// of it) costs one scan and nothing else. Another tab's transfer does not
 	// hide a header on this one: each shell has its own stream.
 	index, receiving := -1, false
-	if bytes.IndexByte(rx, 0x18) >= 0 || bytes.IndexByte(t.zmodemTail, 0x18) >= 0 {
+	if detectZmodem && (bytes.IndexByte(rx, 0x18) >= 0 || bytes.IndexByte(t.zmodemTail, 0x18) >= 0) {
 		index, receiving = splitTransferStart(t.zmodemTail, rx)
 	}
 	if index < 0 {
@@ -290,7 +300,7 @@ func (state *State) feedTransfer(session *Session, rx []byte) []byte {
 		return nil
 	case transferRunning, transferClosing:
 		if zmodemDetailEnabled() && len(rx) > 0 {
-			log.Printf("motty: zmodem: session %d %s read %d bytes %s", session.ID, time.Now().Format("15:04:05.000"), len(rx), zmodemHexPrefix(rx))
+			log.Printf("octays: zmodem: session %d %s read %d bytes %s", session.ID, time.Now().Format("15:04:05.000"), len(rx), zmodemHexPrefix(rx))
 		}
 		transfer.lastActive = state.now()
 		transfer.engine.Feed(rx)
@@ -312,13 +322,13 @@ func (state *State) afterTransferFeed(session *Session) {
 	engine := transfer.engine
 	if out := engine.TakeOutput(nil); len(out) > 0 {
 		if zmodemDetailEnabled() {
-			log.Printf("motty: zmodem: session %d %s write %d bytes %s", session.ID, time.Now().Format("15:04:05.000"), len(out), zmodemHexPrefix(out))
+			log.Printf("octays: zmodem: session %d %s write %d bytes %s", session.ID, time.Now().Format("15:04:05.000"), len(out), zmodemHexPrefix(out))
 		}
 		if session.term.shell == nil || !session.term.shell.Write(out) {
 			// The engine has already counted these bytes as sent. Going on would
 			// only drift away from a peer that never receives them, until it
 			// gives up: the transfer fails here instead.
-			log.Printf("motty: zmodem: session %d: the shell refused %d bytes", session.ID, len(out))
+			log.Printf("octays: zmodem: session %d: the shell refused %d bytes", session.ID, len(out))
 			engine.Abort(errTransferOutputRefused)
 		}
 	}
@@ -385,7 +395,7 @@ func (state *State) reportTransfer(session *Session) {
 	}
 	session.term.say(sgrMuted, "\r\n"+line)
 	state.status = line
-	log.Printf("motty: zmodem: session %d: %s", session.ID, line)
+	log.Printf("octays: zmodem: session %d: %s", session.ID, line)
 	// The engine keeps the last frames in memory for the connection log. A
 	// failed transfer writes them here too, because that log is the record
 	// left after the window is gone.
@@ -402,13 +412,13 @@ func (state *State) logTransferTrace(session *Session) {
 		return
 	}
 	progress := engine.Progress()
-	log.Printf("motty: zmodem: session %d file %q size=%d done=%d", session.ID, progress.Name, progress.Size, progress.Done)
+	log.Printf("octays: zmodem: session %d file %q size=%d done=%d", session.ID, progress.Name, progress.Size, progress.Done)
 	tracer, ok := engine.(zmodem.Tracer)
 	if !ok {
 		return
 	}
 	for _, line := range tracer.Trace() {
-		log.Printf("motty: zmodem: session %d: %s", session.ID, line)
+		log.Printf("octays: zmodem: session %d: %s", session.ID, line)
 	}
 }
 
@@ -551,7 +561,7 @@ func (state *State) startTransfer(session *Session, engine zmodem.Engine) {
 	transfer.engine, transfer.phase = engine, transferRunning
 	transfer.sessionID = session.ID
 	transfer.lastActive = state.now()
-	log.Printf("motty: zmodem: session %d started, sending=%v", session.ID, transfer.sending)
+	log.Printf("octays: zmodem: session %d started, sending=%v", session.ID, transfer.sending)
 	state.attachZmodemDetail(session, engine)
 	if session.term != nil {
 		session.term.transferHoldsInput = true
@@ -575,7 +585,7 @@ func (state *State) startTransfer(session *Session, engine zmodem.Engine) {
 	// followed the announcement, and the engine starts with its own answer to it.
 	if session.term == nil || session.term.shell == nil {
 		if zmodemDetailEnabled() && len(fed) > 0 {
-			log.Printf("motty: zmodem: session %d %s read %d held bytes %s", session.ID, time.Now().Format("15:04:05.000"), len(fed), zmodemHexPrefix(fed))
+			log.Printf("octays: zmodem: session %d %s read %d held bytes %s", session.ID, time.Now().Format("15:04:05.000"), len(fed), zmodemHexPrefix(fed))
 		}
 		engine.Feed(fed)
 		state.afterTransferFeed(session)
@@ -608,14 +618,14 @@ func (state *State) zmodemDetail(session *Session) func(string) {
 	}
 	id := session.ID
 	return func(msg string) {
-		log.Printf("motty: zmodem: session %d %s %s", id, time.Now().Format("15:04:05.000"), msg)
+		log.Printf("octays: zmodem: session %d %s %s", id, time.Now().Format("15:04:05.000"), msg)
 	}
 }
 
-// zmodemDetailEnabled is MOTTY_ZMODEM_TRACE. The lines are for a transfer that
+// zmodemDetailEnabled is OCTAYS_ZMODEM_TRACE. The lines are for a transfer that
 // misbehaves; they are not a setting.
 func zmodemDetailEnabled() bool {
-	switch strings.ToLower(strings.TrimSpace(os.Getenv("MOTTY_ZMODEM_TRACE"))) {
+	switch strings.ToLower(strings.TrimSpace(os.Getenv("OCTAYS_ZMODEM_TRACE"))) {
 	case "1", "true", "on", "yes":
 		return true
 	default:

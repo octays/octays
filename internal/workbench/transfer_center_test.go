@@ -13,8 +13,8 @@ import (
 	"time"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/i18n"
-	"motty/internal/sftpclient"
+	"octays/internal/i18n"
+	"octays/internal/sftpclient"
 )
 
 func transferPreviewState(t testing.TB) *State {
@@ -29,8 +29,8 @@ func populateTransferPreview(state *State) {
 	state.setLanguage(i18n.Chinese)
 	when := time.Date(2026, 10, 27, 10, 30, 0, 0, time.Local)
 	for index, phase := range []sftpclient.TransferState{sftpclient.TransferCompleted, sftpclient.TransferFailed, sftpclient.TransferPaused, sftpclient.TransferRunning} {
-		entry := transferEntry{id: index + 1, server: "docker-ubuntu", address: "motty@127.0.0.1:2222", snapshot: sftpclient.TransferSnapshot{
-			ID: 1, Operation: sftpclient.OperationDownload, State: phase, Source: fmt.Sprintf("/home/motty/测试文件-%d.zip", index), Destination: `E:\Downloads\备份.zip`,
+		entry := transferEntry{id: index + 1, server: "docker-ubuntu", address: "octays@127.0.0.1:2222", snapshot: sftpclient.TransferSnapshot{
+			ID: 1, Operation: sftpclient.OperationDownload, State: phase, Source: fmt.Sprintf("/home/octays/测试文件-%d.zip", index), Destination: `E:\Downloads\备份.zip`,
 			BytesDone: 384 << 20, BytesTotal: 1 << 30, BytesPerSecond: 12 << 20, FilesDone: 1, FilesTotal: 1,
 			QueuedAt: when, StartedAt: when, FinishedAt: when.Add(32 * time.Second),
 		}}

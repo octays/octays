@@ -7,7 +7,7 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/desktop"
+	"octays/internal/desktop"
 )
 
 // lockKeyDesktop is a remote desktop that records what it is told about this
@@ -34,7 +34,7 @@ func (s *lockKeyDesktop) told() []desktop.LockKeys {
 // The remote desktop that holds the keyboard is told which of this computer's
 // lock keys are on when the window regains focus: another application may have
 // toggled Caps Lock while the remote, which never saw the key, still types the
-// other case. A desktop whose keyboard was handed back to Motty is left alone,
+// other case. A desktop whose keyboard was handed back to Octays is left alone,
 // and told again once it has the keyboard.
 func TestWindowRegainingFocusTellsTheRemoteDesktopTheLockKeys(t *testing.T) {
 	remote := &lockKeyDesktop{fileDesktop: newFileDesktop()}
@@ -47,7 +47,7 @@ func TestWindowRegainingFocusTellsTheRemoteDesktopTheLockKeys(t *testing.T) {
 		t.Fatalf("after the window regained focus the remote was told %+v, want %+v", got, want)
 	}
 
-	// The keyboard goes back to Motty: the remote has none to tell.
+	// The keyboard goes back to Octays: the remote has none to tell.
 	state.toggleCapture(session.desk)
 	state.options.LockKeys = func() gfx.LockKeys { return gfx.LockKeys{NumLock: true} }
 	state.WindowConfig(app.Config{}).OnActivate()

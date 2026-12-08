@@ -40,6 +40,7 @@ const formTextareaHeight = 190
 // for one.
 type formField struct {
 	label, placeholder string
+	maxRunes           int
 	secure             bool
 	multiline          bool
 	editor             text.Editor
@@ -399,7 +400,7 @@ func (state *State) declareFormField(c ui.C, i int) {
 	}
 	field.pageField.Secure = field.secure && !field.shown
 	ui.FormField(c, &field.row, field.label).FillWidth().Height(dialogRowHeight(c.Theme())).Children(func() {
-		box := ui.TextField(c, &field.pageField, field.label, field.placeholder, ui.WithID(hitFormFieldList.At(i)))
+		box := ui.TextField(c, &field.pageField, field.label, field.placeholder, ui.WithID(hitFormFieldList.At(i)), ui.MaxLength(field.maxRunes))
 		if field.secure {
 			icon, name := lucideIcons[iconEye], m.ShowSecret
 			if field.shown {

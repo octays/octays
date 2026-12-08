@@ -8,7 +8,7 @@ import (
 	"runtime"
 	"strings"
 
-	"motty/internal/datadir"
+	"octays/internal/datadir"
 )
 
 // replaceWindowsExecutable retires the installed image on the same volume before
@@ -27,7 +27,7 @@ func replaceWindowsExecutable(root, name string, install func() error) error {
 	exe, previous := filepath.Join(root, name), filepath.Join(dir, "previous.exe")
 	if err := os.Rename(exe, previous); err != nil {
 		os.Remove(dir)
-		return fmt.Errorf("setting the previous executable aside (close other Motty processes and retry): %w", err)
+		return fmt.Errorf("setting the previous executable aside (close other Octays processes and retry): %w", err)
 	}
 	err = install()
 	if err == nil {
@@ -53,8 +53,8 @@ func replaceWindowsExecutable(root, name string, install func() error) error {
 }
 
 func (job Job) applyPortable() error {
-	if !strings.EqualFold(filepath.Base(job.Exe), "motty.exe") || !strings.EqualFold(filepath.Clean(filepath.Dir(job.Exe)), filepath.Clean(job.Root)) ||
-		filepath.Base(job.Staged) != "motty.exe" || !isDir(filepath.Join(job.Root, datadir.PortableName)) ||
+	if !strings.EqualFold(filepath.Base(job.Exe), "octays.exe") || !strings.EqualFold(filepath.Clean(filepath.Dir(job.Exe)), filepath.Clean(job.Root)) ||
+		filepath.Base(job.Staged) != "octays.exe" || !isDir(filepath.Join(job.Root, datadir.PortableName)) ||
 		exists(filepath.Join(job.Root, "Uninstall.exe")) ||
 		exists(filepath.Join(job.Root, "install.json")) || exists(filepath.Join(job.Root, "manifest.json")) {
 		return ErrUnsupported
@@ -65,12 +65,12 @@ func (job Job) applyPortable() error {
 			return ErrUnsupported
 		}
 	}
-	stage, err := os.MkdirTemp(job.Root, ".motty-portable-stage-")
+	stage, err := os.MkdirTemp(job.Root, ".octays-portable-stage-")
 	if err != nil {
 		return err
 	}
 	defer os.RemoveAll(stage)
-	ready := filepath.Join(stage, "motty.exe")
+	ready := filepath.Join(stage, "octays.exe")
 	if err := copyExecutable(job.Staged, ready); err != nil {
 		return err
 	}
@@ -80,7 +80,7 @@ func (job Job) applyPortable() error {
 	var rollbackConpty func() error
 	keepConptyBackup := false
 	if isDir(stagedConpty) {
-		work, err := os.MkdirTemp(job.Root, ".motty-conpty-stage-")
+		work, err := os.MkdirTemp(job.Root, ".octays-conpty-stage-")
 		if err != nil {
 			return err
 		}
@@ -128,7 +128,7 @@ func (job Job) applyPortable() error {
 		}
 	}
 
-	if err := replaceWindowsExecutable(job.Root, "motty.exe", func() error {
+	if err := replaceWindowsExecutable(job.Root, "octays.exe", func() error {
 		return os.Rename(ready, job.Exe)
 	}); err != nil {
 		if rollbackConpty != nil {
@@ -141,7 +141,7 @@ func (job Job) applyPortable() error {
 	}
 	// The portable folder's note now describes the payload it arrived with.
 	// Failing to refresh documentation must not fail an installed update.
-	if note, err := os.ReadFile(filepath.Join(stagedRoot, "motty-data", "README.txt")); err == nil {
+	if note, err := os.ReadFile(filepath.Join(stagedRoot, "octays-data", "README.txt")); err == nil {
 		_ = os.WriteFile(filepath.Join(job.Root, datadir.PortableName, "README.txt"), note, 0o644)
 	}
 	return nil

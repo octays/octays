@@ -7,10 +7,10 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/app"
-	"motty/internal/buildinfo"
-	"motty/internal/i18n"
-	"motty/internal/update"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/buildinfo"
+	"octays/internal/i18n"
+	"octays/internal/update"
+	layoutcore "octays/internal/workspace"
 )
 
 type fakeTrayWindow struct {
@@ -581,7 +581,7 @@ func TestClosingAWindowWithSessionsAsksFirst(t *testing.T) {
 }
 
 // Closing one window while another stays open names the window, not the
-// application: Motty is not quitting, only that window is.
+// application: Octays is not quitting, only that window is.
 func TestClosingOneOfSeveralWindowsNamesTheWindow(t *testing.T) {
 	state, _, _, _ := liveSession(t)
 	closed := 0

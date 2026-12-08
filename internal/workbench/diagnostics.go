@@ -11,10 +11,10 @@ import (
 	"time"
 
 	"github.com/vivaui/viva/app"
-	"motty/internal/crashlog"
-	"motty/internal/diag"
-	"motty/internal/sshconn"
-	"motty/internal/update"
+	"octays/internal/crashlog"
+	"octays/internal/diag"
+	"octays/internal/sshconn"
+	"octays/internal/update"
 )
 
 // The diagnostics report is what a user attaches to a bug report: the build, the
@@ -117,7 +117,7 @@ func (state *State) diagnosticReport() string {
 	report := diag.NewReport(redactor)
 	now := state.options.WallNow()
 
-	report.Section("Motty diagnostics")
+	report.Section("Octays diagnostics")
 	report.Fact("created", now.UTC().Format(time.RFC3339))
 	report.Fact("version", update.Current)
 	if info, ok := debug.ReadBuildInfo(); ok {
@@ -259,7 +259,7 @@ func (state *State) openExportDiagnostics() {
 	m := state.messages.Tools
 	path, err := state.options.SaveFile(app.SaveFileOptions{
 		Title:            m.DiagnosticsSaveTitle,
-		SuggestedName:    "motty-diagnostics-" + state.options.WallNow().Format("20060102-1504") + ".txt",
+		SuggestedName:    "octays-diagnostics-" + state.options.WallNow().Format("20060102-1504") + ".txt",
 		DefaultExtension: "txt",
 		Filters:          []app.FileFilter{{Name: "Text", Pattern: "*.txt"}},
 	})

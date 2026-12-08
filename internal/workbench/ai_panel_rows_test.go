@@ -6,8 +6,8 @@ import (
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/ai/llm"
-	"motty/internal/ai/risk"
+	"octays/internal/ai/llm"
+	"octays/internal/ai/risk"
 )
 
 func TestApprovalExtrasTinyBudget(t *testing.T) {

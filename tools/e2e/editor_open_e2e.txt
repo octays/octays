@@ -2,8 +2,8 @@
 # URL scheme, against the loopback SSH fixture on port 2246
 # (cd tools/e2esshd && go build -o /tmp/e2esshd . && /tmp/e2esshd 2246).
 #
-#   go build -tags vivahead,dev -o /tmp/motty-head ./cmd/motty
-#   MOTTY_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/editor_open_e2e.txt
+#   go build -tags vivahead,dev -o /tmp/octays-head ./cmd/octays
+#   OCTAYS_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/editor_open_e2e.txt
 #
 # The headless run has no installed editors, so schemehandlers declares both. The
 # setting lists them, Zed carries the fixture's non-default port in its link, and

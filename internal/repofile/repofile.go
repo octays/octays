@@ -21,8 +21,8 @@ import (
 	"strings"
 	"sync"
 
-	"motty/internal/cloudsync"
-	"motty/internal/gitsmart"
+	"octays/internal/cloudsync"
+	"octays/internal/gitsmart"
 )
 
 // Provider is the service that holds the repository.
@@ -75,10 +75,10 @@ type Config struct {
 }
 
 // DefaultPath is the file in the repository used when the user gives none.
-const DefaultPath = "motty/backup.mottybak"
+const DefaultPath = "octays/backup.octaysbak"
 
 // CommitMessage is the message of the commit every upload makes.
-const CommitMessage = "Motty encrypted backup"
+const CommitMessage = "Octays encrypted backup"
 
 // maxRawBytes bounds what one download may hold in memory.
 const maxRawBytes = 100 << 20
@@ -152,7 +152,7 @@ func New(config Config, client *http.Client) (*Client, error) {
 	if config.Provider == CNB {
 		address := *base
 		address.Path = strings.TrimRight(address.Path, "/") + "/" + config.Repository
-		repo.smart = &gitsmart.Repo{URL: &address, User: cnbUser, Token: config.Token, HTTP: repo.http, Agent: "motty"}
+		repo.smart = &gitsmart.Repo{URL: &address, User: cnbUser, Token: config.Token, HTTP: repo.http, Agent: "octays"}
 	}
 	return repo, nil
 }
@@ -230,7 +230,7 @@ func (client *Client) do(ctx context.Context, method, route string, body any) (*
 		request.Header.Set("Authorization", "token "+client.config.Token)
 	}
 	request.Header.Set("Accept", "application/json")
-	request.Header.Set("User-Agent", "motty")
+	request.Header.Set("User-Agent", "octays")
 	if body != nil {
 		request.Header.Set("Content-Type", "application/json")
 	}
@@ -411,7 +411,7 @@ func (client *Client) Get(ctx context.Context) (data []byte, tag string, err err
 		}
 	}
 	if data, err = base64.StdEncoding.DecodeString(strings.TrimSpace(f.Content)); err != nil {
-		return nil, "", errors.New("repofile: the file is not a Motty backup")
+		return nil, "", errors.New("repofile: the file is not a Octays backup")
 	}
 	if f.Size > 0 && int64(len(data)) != f.Size {
 		return nil, "", fmt.Errorf("repofile: the file came back %d bytes, the service says %d", len(data), f.Size)

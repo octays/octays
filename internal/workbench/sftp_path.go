@@ -9,8 +9,8 @@ import (
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
-	"motty/internal/sftpclient"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/sftpclient"
+	layoutcore "octays/internal/workspace"
 )
 
 var (

@@ -8,7 +8,7 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/sessionlog"
+	"octays/internal/sessionlog"
 )
 
 // The session-log page's interactions. Everything that changes what the page

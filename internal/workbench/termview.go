@@ -5,8 +5,8 @@ import (
 	"unicode/utf8"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/highlight"
-	"motty/internal/term"
+	"octays/internal/highlight"
+	"octays/internal/term"
 )
 
 // The terminal's fixed-pitch font size and the margins around its grid.

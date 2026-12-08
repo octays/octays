@@ -3,7 +3,7 @@ package workbench
 import (
 	"context"
 
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 // sudoCommandsAvailable reports whether the session's connection can run

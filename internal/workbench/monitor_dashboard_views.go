@@ -7,10 +7,10 @@ import (
 
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/monitoring"
-	"motty/internal/remotestats"
-	"motty/internal/sshconn"
-	"motty/internal/workbench/icons"
+	"octays/internal/monitoring"
+	"octays/internal/remotestats"
+	"octays/internal/sshconn"
+	"octays/internal/workbench/icons"
 )
 
 func (s *State) dashboardLiveColor(running bool) gfx.Color {

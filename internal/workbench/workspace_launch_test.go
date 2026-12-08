@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/sshconn"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/sshconn"
+	layoutcore "octays/internal/workspace"
 )
 
 func TestLaunchFillsOneWorkspaceAndDialsEveryHost(t *testing.T) {

@@ -7,8 +7,8 @@ import (
 
 	"github.com/vivaui/viva/gfx"
 
-	"motty/internal/remotestats"
-	"motty/internal/sshconn"
+	"octays/internal/remotestats"
+	"octays/internal/sshconn"
 )
 
 type remoteStatsState uint8

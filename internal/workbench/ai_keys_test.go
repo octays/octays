@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"motty/internal/ai/store"
+	"octays/internal/ai/store"
 
 	_ "modernc.org/sqlite"
 )

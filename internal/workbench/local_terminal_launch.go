@@ -5,7 +5,7 @@ import (
 	"runtime"
 	"strings"
 
-	"motty/internal/localshell"
+	"octays/internal/localshell"
 )
 
 // openInitialLocalTerminal consumes the request in its destination window, after

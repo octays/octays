@@ -11,11 +11,11 @@ import (
 	"strings"
 	"time"
 
-	"motty/internal/buildinfo"
-	"motty/internal/et"
-	"motty/internal/i18n"
-	"motty/internal/sshconn"
-	"motty/internal/termsize"
+	"octays/internal/buildinfo"
+	"octays/internal/et"
+	"octays/internal/i18n"
+	"octays/internal/sshconn"
+	"octays/internal/termsize"
 )
 
 // An Eternal Terminal host is an SSH host whose terminal runs over Eternal
@@ -49,7 +49,7 @@ func etRandom(n int) (string, error) {
 }
 
 // etTerm is the TERM etterminal is told. It splits its input line on '_', so the
-// value cannot contain one; xterm-256color is the terminal Motty emulates.
+// value cannot contain one; xterm-256color is the terminal Octays emulates.
 const etTerm = "xterm-256color"
 
 // etBootstrapCommand is the command that starts etterminal. The id begins with

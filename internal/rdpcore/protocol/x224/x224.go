@@ -19,7 +19,7 @@ import (
 	"log/slog"
 	"strings"
 
-	"motty/internal/rdpcore/util"
+	"octays/internal/rdpcore/util"
 )
 
 // TPDU type codes (X.224 section 13)

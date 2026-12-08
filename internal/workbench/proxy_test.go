@@ -7,7 +7,7 @@ import (
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 func addTestProxyRoute(t testing.TB, state *State) proxyRecord {

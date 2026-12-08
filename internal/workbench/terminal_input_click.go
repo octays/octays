@@ -4,7 +4,7 @@ import (
 	"bytes"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/term"
+	"octays/internal/term"
 )
 
 // A click on the line being typed moves the shell's cursor there, as Warp and

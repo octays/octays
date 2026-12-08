@@ -10,8 +10,8 @@ import (
 	"strings"
 	"sync"
 
-	"motty/internal/charset"
-	"motty/internal/sftpclient"
+	"octays/internal/charset"
+	"octays/internal/sftpclient"
 )
 
 // Searching by name through the folders below the one on show (#323). With the

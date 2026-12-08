@@ -15,15 +15,15 @@ import (
 // This opt-in check executes the actual product commands through OpenSSH.
 // Test content, archives, comparisons and cleanup all stay on the server.
 func TestArchiveCommandsOverSSH(t *testing.T) {
-	endpoints := os.Getenv("MOTTY_TEST_SSH_ENDPOINTS")
+	endpoints := os.Getenv("OCTAYS_TEST_SSH_ENDPOINTS")
 	if endpoints == "" {
-		t.Skip("set MOTTY_TEST_SSH_ENDPOINTS, MOTTY_TEST_SSH_USER, MOTTY_TEST_SSH_KEY and MOTTY_TEST_SSH_KNOWN_HOSTS")
+		t.Skip("set OCTAYS_TEST_SSH_ENDPOINTS, OCTAYS_TEST_SSH_USER, OCTAYS_TEST_SSH_KEY and OCTAYS_TEST_SSH_KNOWN_HOSTS")
 	}
 	sshPath := os.Getenv("CODEX_SSH_PATH")
 	if sshPath == "" {
 		sshPath = "ssh"
 	}
-	user, key, knownHosts := os.Getenv("MOTTY_TEST_SSH_USER"), os.Getenv("MOTTY_TEST_SSH_KEY"), os.Getenv("MOTTY_TEST_SSH_KNOWN_HOSTS")
+	user, key, knownHosts := os.Getenv("OCTAYS_TEST_SSH_USER"), os.Getenv("OCTAYS_TEST_SSH_KEY"), os.Getenv("OCTAYS_TEST_SSH_KNOWN_HOSTS")
 	if user == "" || key == "" || knownHosts == "" {
 		t.Fatal("all SSH test credentials and known hosts must be explicitly configured")
 	}
@@ -33,7 +33,7 @@ func TestArchiveCommandsOverSSH(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			root := fmt.Sprintf("/tmp/motty-archive-%d-%d", time.Now().UnixNano(), index)
+			root := fmt.Sprintf("/tmp/octays-archive-%d-%d", time.Now().UnixNano(), index)
 			source := path.Join(root, "-目录 it's here; $literal")
 			target, zipTarget := path.Join(root, "tar output.tar.gz"), path.Join(root, "中文 output.zip")
 			extracted, zipExtracted := path.Join(root, "tar unpacked"), path.Join(root, "zip unpacked")
@@ -63,7 +63,7 @@ func TestArchiveCommandsOverSSH(t *testing.T) {
 			script.WriteString("printf '%s' not-a-zip > " + shellQuote(badZip) + "\nset +e\noutput=$( " + extractCommand(archiveZip, badZip, badTarget) + ")\nresult=$?\nset -e\ntest \"$result\" -ne 0\ntest ! -e " + shellQuote(badTarget) + "\necho 'ZIP roundtrip and corrupt-archive check passed'\n")
 			script.WriteString("else\nif ! command -v unzip >/dev/null 2>&1; then\nset +e\noutput=$( " + extractCommand(archiveZip, zipTarget, zipExtracted) + ")\nresult=$?\nset -e\ntest \"$result\" -eq 127\ncase \"$output\" in *" + archiveMissingTool + "unzip*) :;; *) exit 91;; esac\ntest ! -e " + shellQuote(zipExtracted) + "\nfi\n")
 			script.WriteString("if ! command -v zip >/dev/null 2>&1; then\nset +e\noutput=$( " + compressCommand(path.Dir(source), []string{path.Base(source)}, zipTarget) + ")\nresult=$?\nset -e\ntest \"$result\" -eq 127\ncase \"$output\" in *" + archiveMissingTool + "zip*) :;; *) exit 92;; esac\ntest ! -e " + shellQuote(zipTarget) + "\nfi\necho 'Missing ZIP tools rejected without creating output'\nfi\n")
-			script.WriteString("test -z \"$(find " + shellQuote(root) + " -maxdepth 1 -name '.motty-compress.*' -print)\"\necho 'Server-only archive checks passed'\n")
+			script.WriteString("test -z \"$(find " + shellQuote(root) + " -maxdepth 1 -name '.octays-compress.*' -print)\"\necho 'Server-only archive checks passed'\n")
 			ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 			defer cancel()
 			command := exec.CommandContext(ctx, sshPath, "-T", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5", "-o", "UserKnownHostsFile="+knownHosts, "-i", key, "-p", port, user+"@"+host, "sh", "-s")

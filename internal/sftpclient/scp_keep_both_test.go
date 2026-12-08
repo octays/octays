@@ -11,7 +11,7 @@ import (
 	"sync"
 	"testing"
 
-	"motty/internal/scpclient"
+	"octays/internal/scpclient"
 )
 
 // Run the commands that normally go over SSH in a temporary directory. Both

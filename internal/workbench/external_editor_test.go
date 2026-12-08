@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/i18n"
+	"octays/internal/i18n"
 )
 
 // localEditorFolder is a folder on this computer, and the URL VS Code gets for it.
@@ -76,7 +76,7 @@ func TestResolveEditorAuthority(t *testing.T) {
 	ipv6 := editorTestRequest(editorZed, 22)
 	ipv6.host.address = "2001:db8::1"
 	jump := editorTestRequest(editorZed, 22)
-	jump.host.mottyJump = true
+	jump.host.octaysJump = true
 	hostile := editorTestRequest(editorZed, 22)
 	hostile.host.user = "a/b"
 	chinese := editorTestRequest(editorZed, 22)
@@ -93,7 +93,7 @@ func TestResolveEditorAuthority(t *testing.T) {
 		{"an IPv6 endpoint", ipv6, "deploy@[2001:db8::1]", false},
 		{"a folder on this computer", editorRequest{editor: editorVSCode, local: true}, "", false},
 		{"a port VS Code cannot carry", editorTestRequest(editorVSCode, 2222), "", true},
-		{"a jump host only Motty keeps", jump, "", true},
+		{"a jump host only Octays keeps", jump, "", true},
 		{"a user that would change the URL", hostile, "", true},
 		{"a user outside ASCII is escaped", chinese, "%E5%BC%A0%E4%B8%89@prod.example.com", false},
 		{"a server with no address", noAddress, "", true},
@@ -286,7 +286,7 @@ func TestSFTPEditorUsesTheAliasTheSSHConfigNamesByLabel(t *testing.T) {
 	waitSFTP(t, state, session, func(view *sftpView) bool { return view.editorResults == nil })
 }
 
-func TestSFTPEditorWontOpenAHostBehindAJumpHostOnlyMottyKnows(t *testing.T) {
+func TestSFTPEditorWontOpenAHostBehindAJumpHostOnlyOctaysKnows(t *testing.T) {
 	state, session, _, _ := openTestSFTP(t)
 	state.defaultEditor = editorZed
 	state.proxies = []proxyRecord{{ID: 1, TargetID: session.host.ID, JumpID: session.host.ID + 1}}

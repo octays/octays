@@ -1,4 +1,4 @@
-// Package updatesign checks that a release package was signed by the key Motty
+// Package updatesign checks that a release package was signed by the key Octays
 // publishes its updates with. The release feed carries one signature per
 // package, made over the package's bytes with a signed comment naming the
 // version and the file; the comment is what stops a changed feed from passing
@@ -19,7 +19,7 @@ import (
 )
 
 // releaseKeyText is the public half of the release signing key. The private
-// half lives in the release workflow (MOTTY_UPDATE_SIGNING_KEY) and in the
+// half lives in the release workflow (OCTAYS_UPDATE_SIGNING_KEY) and in the
 // owner's offline backup, never in this repository.
 const releaseKeyText = `untrusted comment: minisign public key: C4B1B4A98B79DE2D
 RWQt3nmLqbSxxNUcSrHSz1RYgkrnE2U6eioEHTy355AsjTQhIypdhNkj`
@@ -29,12 +29,12 @@ var ErrUnsigned = errors.New("updatesign: the release has no signature")
 
 // ErrSignature means the signature is not one this key made for this package,
 // version and file.
-var ErrSignature = errors.New("updatesign: the package is not signed by Motty")
+var ErrSignature = errors.New("updatesign: the package is not signed by Octays")
 
 // unsignedComment is the unauthenticated line above the signature. It is
 // cosmetic: nothing reads it, and it is only here so a person opening the file
 // sees what made it.
-const unsignedComment = "signature from the Motty release key"
+const unsignedComment = "signature from the Octays release key"
 
 // ReleaseKey returns the key release signatures are checked against.
 func ReleaseKey() minisign.PublicKey {

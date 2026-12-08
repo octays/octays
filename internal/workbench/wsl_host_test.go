@@ -11,10 +11,10 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/i18n"
-	"motty/internal/localshell"
-	"motty/internal/remotestats"
-	"motty/internal/sshconn"
+	"octays/internal/i18n"
+	"octays/internal/localshell"
+	"octays/internal/remotestats"
+	"octays/internal/sshconn"
 )
 
 func TestSavedWSLHostKeepsItsCatalogIdentityAndSettings(t *testing.T) {

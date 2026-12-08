@@ -12,7 +12,7 @@ import (
 	"github.com/creack/pty"
 	"golang.org/x/sys/unix"
 
-	"motty/internal/termsize"
+	"octays/internal/termsize"
 )
 
 // defaultShell is the user's login shell, else sh.

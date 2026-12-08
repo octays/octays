@@ -1,5 +1,5 @@
 // Package adb drives the Android Debug Bridge installed on the user's
-// computer. It owns no UI and no file semantics: Motty saves a device selector
+// computer. It owns no UI and no file semantics: Octays saves a device selector
 // as a host, opens a shell over adb, and asks Runner for the commands and
 // streams its file backend needs.
 package adb
@@ -77,7 +77,7 @@ func NormalizeSelector(value string) (string, bool) {
 }
 
 // Launch opens scrcpy in its own window for selector. The child is reaped when
-// it exits and is deliberately not tied to a connection: closing Motty must not
+// it exits and is deliberately not tied to a connection: closing Octays must not
 // kill a mirror window already open.
 func (client Client) Launch(selector string) error {
 	selector, ok := NormalizeSelector(selector)
@@ -133,7 +133,7 @@ func scrcpyCommand(executable, selector string) *exec.Cmd {
 	return exec.Command(executable, "--serial", selector)
 }
 
-// envWithADB lets scrcpy find the same adb executable Motty resolved, including
+// envWithADB lets scrcpy find the same adb executable Octays resolved, including
 // when it came from ANDROID_HOME rather than the GUI process's PATH.
 func envWithADB(executable string) []string {
 	directory := filepath.Dir(executable)

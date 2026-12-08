@@ -12,12 +12,12 @@ import (
 	"path/filepath"
 	"sync"
 
-	"motty/internal/buildinfo"
+	"octays/internal/buildinfo"
 )
 
 // Variable names the environment variable that moves everything the application
 // keeps to another directory.
-const Variable = "MOTTY_DATA_DIR"
+const Variable = "OCTAYS_DATA_DIR"
 
 // PortableName is the folder beside the executable that makes a copy portable.
 // The name is specific on purpose: a program unpacked into Downloads or Desktop

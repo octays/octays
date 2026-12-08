@@ -21,7 +21,7 @@ import (
 )
 
 const (
-	logName        = "motty.log"
+	logName        = "octays.log"
 	crashName      = "crash.log"
 	crashPrefix    = "crash-"
 	crashSuffix    = ".log"

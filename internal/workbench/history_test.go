@@ -10,8 +10,8 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/cmdhistory"
-	"motty/internal/sshconn"
+	"octays/internal/cmdhistory"
+	"octays/internal/sshconn"
 )
 
 // historyWorld is a live SSH session whose shell echoes what is typed unless

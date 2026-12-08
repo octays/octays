@@ -10,8 +10,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"motty/internal/highlight"
-	"motty/internal/workbench/icons"
+	"octays/internal/highlight"
+	"octays/internal/workbench/icons"
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/components"
@@ -610,7 +610,7 @@ func (state *State) declareHighlightDialogBody(c ui.C) {
 			namePlaceholder = name
 		}
 		ui.FormField(c, &form.nameForm, m.HighlightName).FillWidth().Height(dialogRowHeight(c.Theme())).MarginTop(12).Children(func() {
-			ui.TextField(c, &form.nameText, m.HighlightName, namePlaceholder, ui.WithID(hitHighlightName))
+			ui.TextField(c, &form.nameText, m.HighlightName, namePlaceholder, ui.WithID(hitHighlightName), ui.MaxLength(maxHighlightName))
 		})
 		state.declareDialogCheck(c, hitHighlightRegex, m.HighlightRegex, form.regex, 11, 0)
 		state.declareDialogCheck(c, hitHighlightCase, m.HighlightCase, form.folded, 12, 0)

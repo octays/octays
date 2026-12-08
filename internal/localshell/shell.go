@@ -10,8 +10,8 @@ import (
 	"fmt"
 	"github.com/vivaui/viva/leaks"
 	"io"
-	"motty/internal/shellkind"
-	"motty/internal/termsize"
+	"octays/internal/shellkind"
+	"octays/internal/termsize"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -63,7 +63,7 @@ type Config struct {
 	Args []string
 	// UserArgs are arguments the user chose for this program. They follow the
 	// program's own startup arguments (Args, or a login shell's -l on Unix); a
-	// PowerShell that stays interactive keeps Motty's directory reports.
+	// PowerShell that stays interactive keeps Octays's directory reports.
 	UserArgs []string
 	// Dir is the working directory. Empty means the user's home directory.
 	Dir string

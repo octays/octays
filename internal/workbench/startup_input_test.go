@@ -8,7 +8,7 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 func startupInputSession(t *testing.T) (*State, *Session) {

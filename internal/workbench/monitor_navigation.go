@@ -2,7 +2,7 @@ package workbench
 
 import (
 	"github.com/vivaui/viva/components"
-	"motty/internal/workbench/icons"
+	"octays/internal/workbench/icons"
 )
 
 func (s *State) monitorPageOptions() [4]components.TabOption {

@@ -7,7 +7,7 @@ import (
 )
 
 // ParseDirectoryLaunch 判断参数是否为单个已存在的本地目录路径。
-// 支持 macOS 通过 `open -a Motty <目录>` / `NSWorkspace.open([dirURL], withApplicationAt:)`
+// 支持 macOS 通过 `open -a Octays <目录>` / `NSWorkspace.open([dirURL], withApplicationAt:)`
 // 或命令行直接传入目录路径，将其转换为在已有窗口中打开该目录本地终端的请求。
 func ParseDirectoryLaunch(args []string) (LocalTerminalLaunch, bool) {
 	dirs, ok := directoryLaunchPaths(args)

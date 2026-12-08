@@ -8,7 +8,7 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/headless"
 
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 func openTwoLiveTabSession(t *testing.T) (*State, *fakeShell, *fakeShell, *headless.Session) {

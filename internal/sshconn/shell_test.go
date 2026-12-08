@@ -13,8 +13,8 @@ import (
 
 	"golang.org/x/crypto/ssh"
 
-	"motty/internal/buildinfo"
-	"motty/internal/termsize"
+	"octays/internal/buildinfo"
+	"octays/internal/termsize"
 )
 
 // connect dials a test server and waits for the connection to be usable.

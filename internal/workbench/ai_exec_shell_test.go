@@ -6,14 +6,14 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/ai/agent"
-	"motty/internal/ai/capture"
-	"motty/internal/ai/gate"
-	"motty/internal/ai/llm"
-	"motty/internal/ai/tools"
-	"motty/internal/shellkind"
-	"motty/internal/sshconn"
-	"motty/internal/term"
+	"octays/internal/ai/agent"
+	"octays/internal/ai/capture"
+	"octays/internal/ai/gate"
+	"octays/internal/ai/llm"
+	"octays/internal/ai/tools"
+	"octays/internal/shellkind"
+	"octays/internal/sshconn"
+	"octays/internal/term"
 )
 
 // kindShell is a shell that says which family it is, as real shells do.
@@ -195,7 +195,7 @@ func TestAssistantExecWaitsForACleanPromptBeforeTyping(t *testing.T) {
 	term.promptDirty = false
 	term.inputLine = false
 	token := term.folderToken
-	term.screen.Write([]byte("\x1b]133;A;motty=" + token + "\x07"))
+	term.screen.Write([]byte("\x1b]133;A;octays=" + token + "\x07"))
 	if !term.promptStarted {
 		t.Fatal("PromptStart did not run")
 	}
@@ -212,7 +212,7 @@ func TestAssistantExecWaitsForACleanPromptBeforeTyping(t *testing.T) {
 		t.Fatalf("the command was typed before PromptReady: %q", typed)
 	}
 
-	term.screen.Write([]byte("\r\n$ \x1b]133;B;motty=" + token + "\x07"))
+	term.screen.Write([]byte("\r\n$ \x1b]133;B;octays=" + token + "\x07"))
 	if exec.pending != nil || !exec.sent {
 		t.Fatalf("the command was not sent at PromptReady: sent=%v pending=%q", exec.sent, exec.pending)
 	}
@@ -654,7 +654,7 @@ func TestAssistantExecDoesNotMarkTheUsersOutputWhileItWaits(t *testing.T) {
 	term.promptDirty = false
 	term.inputLine = false
 	token := term.folderToken
-	term.screen.Write([]byte("\x1b]133;A;motty=" + token + "\x07"))
+	term.screen.Write([]byte("\x1b]133;A;octays=" + token + "\x07"))
 
 	// An earlier assistant command left its block behind: the mark's front sits
 	// where that command ended, above everything the user does from here on.
@@ -693,11 +693,11 @@ func TestASecondAssistantCommandCanFollowTheFirst(t *testing.T) {
 	if err != nil || first == nil || !first.sent {
 		t.Fatalf("first beginExec = %v, %v; want it sent", first, err)
 	}
-	term.screen.Write([]byte("\x1b]133;C;motty=" + token + "\x07"))
+	term.screen.Write([]byte("\x1b]133;C;octays=" + token + "\x07"))
 	term.finishExec(endMarker)
-	term.screen.Write([]byte("\x1b]133;D;0;motty=" + token + "\x07"))
-	term.screen.Write([]byte("\x1b]133;A;motty=" + token + "\x07$ "))
-	term.screen.Write([]byte("\x1b]133;B;motty=" + token + "\x07"))
+	term.screen.Write([]byte("\x1b]133;D;0;octays=" + token + "\x07"))
+	term.screen.Write([]byte("\x1b]133;A;octays=" + token + "\x07$ "))
+	term.screen.Write([]byte("\x1b]133;B;octays=" + token + "\x07"))
 	if !term.promptIdle() {
 		t.Fatalf("the shell is not idle after the first command: submitted=%d dirty=%v ready=%v", term.submittedLines, term.promptDirty, term.promptReady)
 	}
@@ -838,8 +838,8 @@ func TestAssistantExecReleasesSubmittedLineWhenCommandStartIsMissing(t *testing.
 		t.Fatalf("first beginExec = %v, %v; want it sent", first, err)
 	}
 	term.finishExec(endMarker)
-	term.screen.Write([]byte("\x1b]133;A;motty=" + token + "\x07$ "))
-	term.screen.Write([]byte("\x1b]133;B;motty=" + token + "\x07"))
+	term.screen.Write([]byte("\x1b]133;A;octays=" + token + "\x07$ "))
+	term.screen.Write([]byte("\x1b]133;B;octays=" + token + "\x07"))
 	if !term.promptIdle() {
 		t.Fatalf("shell is not idle after first command without 133;C: submitted=%d ready=%v", term.submittedLines, term.promptReady)
 	}
@@ -960,7 +960,7 @@ func TestAssistantExecDoesNotDoubleDecrementAfterCommandStart(t *testing.T) {
 	if err != nil || first == nil || !first.sent {
 		t.Fatalf("first beginExec = %v, %v; want it sent", first, err)
 	}
-	term.screen.Write([]byte("\x1b]133;C;motty=" + token + "\x07"))
+	term.screen.Write([]byte("\x1b]133;C;octays=" + token + "\x07"))
 	state.typed(&state.sessions[0], []byte("ls\r"))
 	term.finishExec(endMarker)
 	if term.submittedLines != 1 {
@@ -1091,7 +1091,7 @@ func (w *integratedExecWorld) tick(d time.Duration) { w.now += d }
 
 func (w *integratedExecWorld) finishToPrompt() {
 	session := &w.state.sessions[0]
-	w.shell.say("\x1b]133;D;0;motty=" + w.term.folderToken + "\x07" +
+	w.shell.say("\x1b]133;D;0;octays=" + w.term.folderToken + "\x07" +
 		folderSyncMarker(session, "A") + w.prompt + folderSyncMarker(session, "B"))
 	w.state.Wake()
 }

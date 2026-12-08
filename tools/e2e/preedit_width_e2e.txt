@@ -2,7 +2,7 @@
 # Against the loopback SSH fixture on port 2222
 # (cd tools/e2esshd && go build -o /tmp/e2esshd . && /tmp/e2esshd 2222).
 #
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
 #   python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/preedit_width_e2e.txt
 #
 # width-compose.png and width-commit.png show the same text, first as a composition (underlined)

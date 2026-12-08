@@ -11,10 +11,10 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"golang.org/x/crypto/ssh"
-	"motty/internal/i18n"
-	"motty/internal/keyidentity"
-	"motty/internal/sshconn"
-	"motty/internal/vault"
+	"octays/internal/i18n"
+	"octays/internal/keyidentity"
+	"octays/internal/sshconn"
+	"octays/internal/vault"
 )
 
 // keyTableSource reads the keychain page's table cells when the table asks for
@@ -396,7 +396,7 @@ func companionCertificate(identity, publicKey string) (string, error) {
 
 // chooseCertificate attaches the OpenSSH user certificate of the selected key,
 // or replaces the one it has. Certificates are short-lived, so this is how a key
-// that stays in Motty keeps signing in after its old certificate expired.
+// that stays in Octays keeps signing in after its old certificate expired.
 func (state *State) chooseCertificate() {
 	identity, ok := state.identityByID(state.selectedIdentityID)
 	if !ok || identity.Error != "" || !identity.Stored {
@@ -639,7 +639,7 @@ func (state *State) openPasteKeyForm() {
 		},
 	},
 		formField{label: m.KeyTextLabel, placeholder: m.KeyTextPlaceholder, multiline: true},
-		formField{label: m.KeyNameLabel, placeholder: m.KeyNamePlaceholder},
+		formField{label: m.KeyNameLabel, maxRunes: displayNameMaxRunes, placeholder: m.KeyNamePlaceholder},
 	)
 }
 
@@ -656,8 +656,8 @@ func (state *State) pasteKey(name, text string) string {
 	})
 }
 
-// editSelectedKey opens the edit form of the selected key: only a key Motty
-// keeps itself is Motty's to rewrite. One that is a file is its owner's to edit,
+// editSelectedKey opens the edit form of the selected key: only a key Octays
+// keeps itself is Octays's to rewrite. One that is a file is its owner's to edit,
 // and a security key's file is only a handle for the device.
 func (state *State) editSelectedKey() {
 	identity, ok := state.identityByID(state.selectedIdentityID)
@@ -701,7 +701,7 @@ func (state *State) openEditKeyForm(identity identityRecord) {
 			return message
 		},
 	},
-		formField{label: m.KeyNameLabel, placeholder: m.KeyNamePlaceholder},
+		formField{label: m.KeyNameLabel, maxRunes: displayNameMaxRunes, placeholder: m.KeyNamePlaceholder},
 		formField{label: m.KeyTextLabel, placeholder: m.KeyTextPlaceholder, multiline: true, reveal: secretWords{show: m.KeyShow, hide: m.KeyHide}},
 	)
 	form.set(0, key.Name)
@@ -855,7 +855,7 @@ func (state *State) openGenerateKeyForm() {
 			return state.generateKey(form.value(0), form.value(1))
 		},
 	},
-		formField{label: m.KeyNameLabel, placeholder: m.KeyGenerateNamePlaceholder},
+		formField{label: m.KeyNameLabel, maxRunes: displayNameMaxRunes, placeholder: m.KeyGenerateNamePlaceholder},
 		formField{label: m.KeyGeneratePassphraseLabel, secure: true},
 	)
 }
@@ -929,7 +929,7 @@ func (state *State) copySelectedPrivateKey() {
 
 // exportSelectedKey saves the selected private key to a file the user chooses,
 // exactly as it is kept: a passphrase-protected key stays protected. It is the
-// way back out for a key that exists only in Motty, and the plain way to move a
+// way back out for a key that exists only in Octays, and the plain way to move a
 // key to another tool or computer.
 func (state *State) exportSelectedKey() {
 	identity, ok := state.identityByID(state.selectedIdentityID)
@@ -984,7 +984,7 @@ func keyExportName(name string) string {
 		return r
 	}, name))
 	if name = strings.Trim(name, "."); name == "" {
-		return "id_motty"
+		return "id_octays"
 	}
 	return name
 }

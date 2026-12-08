@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/rdpcore/protocol/mcs"
-	"motty/internal/rdpcore/protocol/sec"
-	"motty/internal/rdpcore/protocol/tpkt"
-	"motty/internal/rdpcore/protocol/x224"
+	"octays/internal/rdpcore/protocol/mcs"
+	"octays/internal/rdpcore/protocol/sec"
+	"octays/internal/rdpcore/protocol/tpkt"
+	"octays/internal/rdpcore/protocol/x224"
 )
 
 func autoRequest(kind uint16, body ...uint32) []byte {

@@ -28,8 +28,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"motty/internal/ai/gate"
-	"motty/internal/ai/tools"
+	"octays/internal/ai/gate"
+	"octays/internal/ai/tools"
 )
 
 // Path is the single endpoint the server answers on.
@@ -66,10 +66,10 @@ const (
 	codeSessionNotFound = -32001
 )
 
-const instructions = "Tools to inspect and operate the terminal sessions the user has open in Motty. " +
+const instructions = "Tools to inspect and operate the terminal sessions the user has open in Octays. " +
 	"Call list_sessions first to get a session id. list_hosts lists saved SSH hosts explicitly opened to agents, " +
 	"including hosts without a session; its host ids are not terminal session ids. Commands and file changes may need the user's approval " +
-	"in the Motty window; such a call waits for the answer and is refused if the user declines. " +
+	"in the Octays window; such a call waits for the answer and is refused if the user declines. " +
 	"When this shell was reached by ssh from a jump host, SFTP is not that shell: use rzsz_upload and rzsz_download. The remote needs rz and sz. " +
 	"Those calls report how many bytes have moved. The remote screen stays at rz waiting to receive until the end, which is also what it shows when the sender has not connected; call rzsz_status to tell those apart. A client timeout does not mean the transfer failed."
 
@@ -153,7 +153,7 @@ func New(cfg Config) (*Server, error) {
 		s.guidance = instructions
 	}
 	if s.name == "" {
-		s.name = "motty"
+		s.name = "octays"
 	}
 	if s.ver == "" {
 		s.ver = "0"
@@ -299,7 +299,7 @@ func (s *Server) serveHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !s.authorized(r.Header.Get("Authorization")) {
-		w.Header().Set("WWW-Authenticate", `Bearer realm="motty-mcp"`)
+		w.Header().Set("WWW-Authenticate", `Bearer realm="octays-mcp"`)
 		http.Error(w, "unauthorized", http.StatusUnauthorized)
 		return
 	}

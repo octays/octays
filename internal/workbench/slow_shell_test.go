@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 // slowConn is a connection whose shell takes as long as the test says, as one

@@ -23,9 +23,9 @@ waitfor "密码" 5000
 type secret
 key enter
 settle 2500
-type rm -rf /tmp/motty-path-e2e && mkdir -p /tmp/motty-path-e2e && cd /tmp/motty-path-e2e && printf 'alpha\n' > alpha-e2e.txt && mkdir -p docs-e2e
+type rm -rf /tmp/octays-path-e2e && mkdir -p /tmp/octays-path-e2e && cd /tmp/octays-path-e2e && printf 'alpha\n' > alpha-e2e.txt && mkdir -p docs-e2e
 key enter
-waitfor "motty-path-e2e" 4000
+waitfor "octays-path-e2e" 4000
 settle 600
 type clear
 key enter
@@ -44,4 +44,4 @@ key enter
 settle 700
 type pwd
 key enter
-waitfor "/tmp/motty-path-e2e/docs-e2e" 4000
+waitfor "/tmp/octays-path-e2e/docs-e2e" 4000

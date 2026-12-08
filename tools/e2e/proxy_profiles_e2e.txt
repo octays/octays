@@ -1,7 +1,7 @@
 # End to end: a saved outbound proxy profile carries a host, the settings page
 # shows how many hosts use it, and deleting it says what happens to them.
 #
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
 #   python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/proxy_profiles_e2e.txt
 #
 # The profile row and the confirmation are named by identity: the page has

@@ -5,9 +5,9 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"motty/internal/cmdhistory"
-	"motty/internal/completion"
-	"motty/internal/pathcomp"
+	"octays/internal/cmdhistory"
+	"octays/internal/completion"
+	"octays/internal/pathcomp"
 )
 
 // A suggestion is proof about one echoed line, not permission to type into a

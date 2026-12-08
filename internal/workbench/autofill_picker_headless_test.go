@@ -12,8 +12,8 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/i18n"
-	"motty/internal/sshconn"
+	"octays/internal/i18n"
+	"octays/internal/sshconn"
 )
 
 // headlessAutofillWorld is liveAutofillSession with the window's invalidator
@@ -75,7 +75,7 @@ func pickerRowsInView(t *testing.T, view *headless.Session) {
 // TestPasswordPromptOfferNative drives the offer through a real headless
 // window: the prompt opens it without any rule, the rows are where the pointer
 // can reach them, and only the chosen password reaches the shell. Set
-// MOTTY_PASSWORD_PROMPT_SCREENSHOTS to a directory to keep the pictures.
+// OCTAYS_PASSWORD_PROMPT_SCREENSHOTS to a directory to keep the pictures.
 func TestPasswordPromptOfferNative(t *testing.T) {
 	w, invalidator := headlessAutofillWorld(t)
 	state := w.state
@@ -105,7 +105,7 @@ func TestPasswordPromptOfferNative(t *testing.T) {
 	}
 	pickerRowsInView(t, view)
 
-	if dir := os.Getenv("MOTTY_PASSWORD_PROMPT_SCREENSHOTS"); dir != "" {
+	if dir := os.Getenv("OCTAYS_PASSWORD_PROMPT_SCREENSHOTS"); dir != "" {
 		if err := os.MkdirAll(dir, 0700); err != nil {
 			t.Fatal(err)
 		}
@@ -208,7 +208,7 @@ func TestSudoAndNestedSSHPasswordOfferNative(t *testing.T) {
 			if !ok || row.Description != "deploy" {
 				t.Fatalf("identity row missing its username: %+v, %v", row, ok)
 			}
-			if dir := os.Getenv("MOTTY_PASSWORD_PROMPT_SCREENSHOTS"); dir != "" {
+			if dir := os.Getenv("OCTAYS_PASSWORD_PROMPT_SCREENSHOTS"); dir != "" {
 				if err := os.MkdirAll(dir, 0700); err != nil {
 					t.Fatal(err)
 				}

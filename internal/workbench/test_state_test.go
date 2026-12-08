@@ -10,8 +10,8 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/linkwatch"
-	"motty/internal/localshell"
+	"octays/internal/linkwatch"
+	"octays/internal/localshell"
 )
 
 // newTestState is New for a test that may open the assistant's database: the
@@ -19,7 +19,7 @@ import (
 func newTestState(t testing.TB, options Options) *State {
 	t.Helper()
 	if options.KnownHostsPath == "" {
-		// Left empty, it and an empty StatePath default to the user's own Motty
+		// Left empty, it and an empty StatePath default to the user's own Octays
 		// folder: a test would open the real config.db and stamp it with this
 		// build's format.
 		options.KnownHostsPath = filepath.Join(t.TempDir(), "known_hosts")

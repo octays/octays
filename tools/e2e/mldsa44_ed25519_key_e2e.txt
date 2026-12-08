@@ -4,13 +4,13 @@
 # accepts and which password authentication alone cannot pass.
 #
 #   cp internal/keyidentity/testdata/mldsa44_ed25519 /tmp/mldsa44_ed25519
-#   cd tools/e2esshd && go build -o /tmp/motty-e2esshd .
+#   cd tools/e2esshd && go build -o /tmp/octays-e2esshd .
 #   cd ../..
 #   E2E_EXTRA_PUBKEY=$PWD/internal/keyidentity/testdata/mldsa44_ed25519.pub \
-#     /tmp/motty-e2esshd 2251
+#     /tmp/octays-e2esshd 2251
 #
-#   go build -tags vivahead,dev -o /tmp/motty-head ./cmd/motty
-#   MOTTY_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" \
+#   go build -tags vivahead,dev -o /tmp/octays-head ./cmd/octays
+#   OCTAYS_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" \
 #     tools/e2e/mldsa44_ed25519_key_e2e.txt
 
 # lang: en

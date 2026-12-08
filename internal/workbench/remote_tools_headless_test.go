@@ -11,14 +11,14 @@ import (
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/i18n"
-	"motty/internal/remotetools"
+	"octays/internal/i18n"
+	"octays/internal/remotetools"
 )
 
 func TestRemoteToolsPrototypeHeadlessScreenshots(t *testing.T) {
-	dir := os.Getenv("MOTTY_REMOTE_TOOLS_SCREENSHOTS")
+	dir := os.Getenv("OCTAYS_REMOTE_TOOLS_SCREENSHOTS")
 	if dir == "" {
-		t.Skip("set MOTTY_REMOTE_TOOLS_SCREENSHOTS to generate visual comparison PNGs")
+		t.Skip("set OCTAYS_REMOTE_TOOLS_SCREENSHOTS to generate visual comparison PNGs")
 	}
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)

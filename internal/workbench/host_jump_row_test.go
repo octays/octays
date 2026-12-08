@@ -47,7 +47,7 @@ func TestJumpRouteHostPickersFilterAndChoose(t *testing.T) {
 
 // The jump picker's dropdown scrollbar drags through the pointer event pass: a
 // press on the bar follows the pointer down the list and reaches the hosts at
-// its end. The wiring is Viva's (vivaui/viva#500); this walks motty's real
+// its end. The wiring is Viva's (vivaui/viva#500); this walks octays's real
 // paint.
 func TestJumpRouteDropdownScrollbarDragsThroughThePointerEventPass(t *testing.T) {
 	state := newTestState(t, testOptions(t))

@@ -11,7 +11,7 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/desktop"
+	"octays/internal/desktop"
 )
 
 func desktopTooltipState(t *testing.T, label string, protocol hostProtocol) (*State, *Session) {

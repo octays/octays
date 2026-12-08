@@ -7,7 +7,7 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/sftpclient"
+	"octays/internal/sftpclient"
 )
 
 func TestSFTPPanelAutomaticCardIgnoresHistoryFilters(t *testing.T) {

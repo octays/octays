@@ -7,7 +7,7 @@ import (
 	"time"
 	"weak"
 
-	"motty/internal/sftpclient"
+	"octays/internal/sftpclient"
 )
 
 // collected reports whether ref became unreachable. Collection needs more than

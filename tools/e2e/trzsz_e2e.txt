@@ -15,8 +15,8 @@
 #   printf 'a\n' > /tmp/trzsz-e2e-local/tree/a.txt
 #   printf 'b\n' > /tmp/trzsz-e2e-local/tree/child/b.txt
 #   (cd tools/e2esshd && go build -o /tmp/e2esshd .) && /tmp/e2esshd 2222 &
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
-#   HOME=/tmp/trzsz-home MOTTY_LANG=en python3 tools/headless_drive.py /tmp/trzsz-home tools/e2e/trzsz_e2e.txt
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
+#   HOME=/tmp/trzsz-home OCTAYS_LANG=en python3 tools/headless_drive.py /tmp/trzsz-home tools/e2e/trzsz_e2e.txt
 #
 # tsz and trz run in e2esshd's shell, whose working directory is the system's
 # temp directory, so the fixtures are absolute paths. trz requires its save

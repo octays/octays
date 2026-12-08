@@ -15,8 +15,8 @@ import (
 
 var ErrSudoPasswordRequired = errors.New("sshconn: sudo requires a password")
 
-const sudoPrompt = "motty-sudo-password:"
-const sudoReady = "motty-sudo-ready:"
+const sudoPrompt = "octays-sudo-password:"
+const sudoReady = "octays-sudo-ready:"
 
 type SudoSession struct {
 	Session *ssh.Session

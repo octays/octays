@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"motty/internal/backup"
+	"octays/internal/backup"
 )
 
 func TestEverySharedRecordKindHasASyncCategory(t *testing.T) {

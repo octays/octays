@@ -6,8 +6,8 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/ai/cli"
-	"motty/internal/ai/store"
+	"octays/internal/ai/cli"
+	"octays/internal/ai/store"
 )
 
 // aiFormRoot names the provider form's controls in the page it is declared in.
@@ -122,7 +122,7 @@ func (state *State) declareAIProviderForm(c ui.C, height float32) {
 		if cfg.editID == "" {
 			state.declareAIPresetField(c)
 		}
-		state.aiFormField(c, hitAISetFormName, &cfg.formName, m.FormName, m.FormNamePH, "", 60, aiFormFocusName)
+		state.aiFormField(c, hitAISetFormName, &cfg.formName, m.FormName, m.FormNamePH, "", 60, aiFormFocusName, ui.MaxLength(displayNameMaxRunes))
 		if cli {
 			hint := ""
 			if cfg.cliAutoPath != "" && cfg.cliPath.String() == cfg.cliAutoPath {
@@ -209,13 +209,13 @@ func (state *State) declareAIPresetField(c ui.C) {
 
 // aiFormField declares one labelled text field of the form: the title row, the
 // control, and the hint under it, in the form's rhythm.
-func (state *State) aiFormField(c ui.C, id gfx.ID, field *ui.Field, title, placeholder, hint string, height float32, focus aiFormFocus) {
+func (state *State) aiFormField(c ui.C, id gfx.ID, field *ui.Field, title, placeholder, hint string, height float32, focus aiFormFocus, opts ...ui.Option) {
 	theme := c.Theme()
 	m := theme.Metrics
 	gap := m.GapItem / 2
 	ui.Column(c).Height(height).Children(func() {
 		ui.Text(c, title).FontSize(m.FontSizeM).Weight(gfx.WeightMedium).Color(theme.Foreground).LineHeight(m.FontSizeM + 4).Ellipsis()
-		box := ui.TextField(c, field, title, placeholder, ui.WithID(id)).Height(m.ControlHeight).MarginSides(gap, 0, 0, 0)
+		box := ui.TextField(c, field, title, placeholder, append(opts, ui.WithID(id))...).Height(m.ControlHeight).MarginSides(gap, 0, 0, 0)
 		ui.FocusBind(box, &state.ai.cfg.formFocus, focus)
 		if hint != "" {
 			ui.Text(c, hint).FontSize(m.FontSizeM).Color(theme.MutedForeground).LineHeight(m.FontSizeM+7).MarginSides(gap, 0, 0, 0)

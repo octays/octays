@@ -8,8 +8,8 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/sshconn"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/sshconn"
+	layoutcore "octays/internal/workspace"
 )
 
 func TestClosingSplitRestoresPopulatedTerminal(t *testing.T) {
@@ -1179,7 +1179,7 @@ func TestWorkspacePaneSplitterResizesWithKeyboard(t *testing.T) {
 			advance := slowLink(state)
 			var invalidator app.Invalidator
 			view, err := headless.Open(state.WindowConfig(app.Config{
-				Title: "Motty", Width: int(size.Width), Height: int(size.Height), Tree: Tree(),
+				Title: "Octays", Width: int(size.Width), Height: int(size.Height), Tree: Tree(),
 				Paint: state.Paint, OnKey: state.Key, OnPointer: state.Pointer, OnScroll: state.Scroll, OnResize: state.Resize,
 				Invalidator: &invalidator,
 			}), nil, headless.Options{Scale: 1})

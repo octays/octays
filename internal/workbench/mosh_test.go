@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"motty/internal/buildinfo"
-	"motty/internal/sshconn"
+	"octays/internal/buildinfo"
+	"octays/internal/sshconn"
 )
 
 // A mosh host's remote shell is this terminal: mosh-server receives the same

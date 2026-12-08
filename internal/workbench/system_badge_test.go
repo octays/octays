@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 // TestBadgesAndTheIconListAgree keeps the badges and the dialog's list together:

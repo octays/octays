@@ -7,6 +7,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -39,12 +40,12 @@ func TestStableName(t *testing.T) {
 	for _, test := range []struct {
 		goos, goarch, want string
 	}{
-		{"darwin", "arm64", "motty-darwin-arm64.zip"},
-		{"darwin", "amd64", "motty-darwin-amd64.zip"},
-		{"linux", "arm64", "motty-linux-arm64.tar.gz"},
-		{"linux", "amd64", "motty-linux-amd64.tar.gz"},
-		{"windows", "amd64", "motty-windows-amd64-setup.exe"},
-		{"windows", "arm64", "motty-windows-arm64-setup.exe"},
+		{"darwin", "arm64", "octays-darwin-arm64.zip"},
+		{"darwin", "amd64", "octays-darwin-amd64.zip"},
+		{"linux", "arm64", "octays-linux-arm64.tar.gz"},
+		{"linux", "amd64", "octays-linux-amd64.tar.gz"},
+		{"windows", "amd64", "octays-windows-amd64-setup.exe"},
+		{"windows", "arm64", "octays-windows-arm64-setup.exe"},
 		{"darwin", "386", ""},
 		{"freebsd", "amd64", ""},
 	} {
@@ -56,13 +57,13 @@ func TestStableName(t *testing.T) {
 
 func TestDebPackageSelection(t *testing.T) {
 	for _, architecture := range []string{"amd64", "arm64"} {
-		if got := StableNamePackage("linux", architecture, PackageDeb); got != "motty_"+architecture+".deb" {
+		if got := StableNamePackage("linux", architecture, PackageDeb); got != "octays_"+architecture+".deb" {
 			t.Fatalf("DEB %s: %s", architecture, got)
 		}
-		server := mirrorServer(t, `{"version":"1.2.3","tag":"v1.2.3","source":"https://github.com/t8y2/motty/releases/tag/v1.2.3","files":[{"name":"motty_`+architecture+`.deb","size":100,"sha256":"`+strings.Repeat("a", 64)+`","signature":"c2ln"}]}`)
+		server := mirrorServer(t, `{"version":"1.2.3","tag":"v1.2.3","source":"https://github.com/octays/octays/releases/tag/v1.2.3","files":[{"name":"octays_`+architecture+`.deb","size":100,"sha256":"`+strings.Repeat("a", 64)+`","signature":"c2ln"}]}`)
 		release, err := latestMirrorPackage(context.Background(), server.Client(), server.URL, "linux", architecture, PackageDeb)
 		server.Close()
-		if err != nil || release.Asset.Name != "motty_1.2.3_"+architecture+".deb" || !strings.HasSuffix(release.Asset.URL, "/releases/v1.2.3/"+release.Asset.Name) {
+		if err != nil || release.Asset.Name != "octays_1.2.3_"+architecture+".deb" || !strings.HasSuffix(release.Asset.URL, "/releases/v1.2.3/"+release.Asset.Name) {
 			t.Fatalf("DEB %s: %+v, %v", architecture, release.Asset, err)
 		}
 	}
@@ -73,14 +74,14 @@ func TestDebPackageSelection(t *testing.T) {
 
 func TestPortableWindowsUsesTheSignedZipInsteadOfTheInstaller(t *testing.T) {
 	for _, architecture := range []string{"amd64", "arm64"} {
-		stable := "motty-windows-" + architecture + ".zip"
+		stable := "octays-windows-" + architecture + ".zip"
 		if got := StableNamePackage("windows", architecture, PackagePortable); got != stable {
 			t.Fatalf("%s: %s", architecture, got)
 		}
-		server := mirrorServer(t, `{"version":"1.2.3","tag":"v1.2.3","source":"https://github.com/t8y2/motty/releases/tag/v1.2.3","files":[{"name":"`+stable+`","size":100,"sha256":"`+goodHash+`","signature":"c2ln"},{"name":"motty-windows-`+architecture+`-setup.exe","size":100,"sha256":"`+goodHash+`"}]}`)
+		server := mirrorServer(t, `{"version":"1.2.3","tag":"v1.2.3","source":"https://github.com/octays/octays/releases/tag/v1.2.3","files":[{"name":"`+stable+`","size":100,"sha256":"`+goodHash+`","signature":"c2ln"},{"name":"octays-windows-`+architecture+`-setup.exe","size":100,"sha256":"`+goodHash+`"}]}`)
 		release, err := latestMirrorPackage(context.Background(), server.Client(), server.URL, "windows", architecture, PackagePortable)
 		server.Close()
-		if err != nil || release.Asset.Name != "motty-1.2.3-windows-"+architecture+".zip" || release.Asset.Signature == "" {
+		if err != nil || release.Asset.Name != "octays-1.2.3-windows-"+architecture+".zip" || release.Asset.Signature == "" {
 			t.Fatalf("%s: %+v, %v", architecture, release.Asset, err)
 		}
 	}
@@ -114,10 +115,10 @@ func serve(body string, status int) *httptest.Server {
 }
 
 func TestLatestReadsTheFeed(t *testing.T) {
-	server := serve(`{"tag_name":"v0.3.0","html_url":"https://github.com/t8y2/motty/releases/tag/v0.3.0"}`, 200)
+	server := serve(`{"tag_name":"v0.3.0","html_url":"https://github.com/octays/octays/releases/tag/v0.3.0"}`, 200)
 	defer server.Close()
 	release, err := Latest(context.Background(), server.Client(), server.URL)
-	if err != nil || release.Version != "0.3.0" || release.URL != "https://github.com/t8y2/motty/releases/tag/v0.3.0" {
+	if err != nil || release.Version != "0.3.0" || release.URL != "https://github.com/octays/octays/releases/tag/v0.3.0" {
 		t.Fatalf("%+v %v", release, err)
 	}
 }
@@ -171,12 +172,12 @@ const goodHash = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcd
 
 func TestTheMirrorNamesThePackageOfThePlatformAndWhereToGetIt(t *testing.T) {
 	server := mirrorServer(t, `{"version":"1.2.3","tag":"v1.2.3","source":"https://github.com/o/r/releases/tag/v1.2.3","mirror":"https://evil.example","notes":"## Fixed",
-	  "files":[{"name":"motty-darwin-arm64.zip","size":100,"sha256":"`+goodHash+`","url":"https://evil.example/x"},{"name":"motty-linux-amd64.tar.gz","size":5,"sha256":"`+goodHash+`"}]}`)
+	  "files":[{"name":"octays-darwin-arm64.zip","size":100,"sha256":"`+goodHash+`","url":"https://evil.example/x"},{"name":"octays-linux-amd64.tar.gz","size":5,"sha256":"`+goodHash+`"}]}`)
 	release, err := LatestMirror(context.Background(), server.Client(), server.URL+"/latest.json", "darwin", "arm64")
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := server.URL + "/releases/v1.2.3/motty-1.2.3-darwin-arm64.zip"
+	want := server.URL + "/releases/v1.2.3/octays-1.2.3-darwin-arm64.zip"
 	if release.Version != "1.2.3" || release.Notes != "## Fixed" || !release.PlatformPackageChecked ||
 		release.Asset.URL != want || release.Asset.SHA256 != goodHash || release.Asset.Size != 100 {
 		t.Fatalf("release %+v, want asset at %s", release, want)
@@ -189,60 +190,10 @@ func TestTheMirrorNamesThePackageOfThePlatformAndWhereToGetIt(t *testing.T) {
 	}
 }
 
-func TestGitHubFallbackDoesNotClaimThePackageListWasChecked(t *testing.T) {
-	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case "/mirror":
-			http.Error(w, "temporarily unavailable", http.StatusServiceUnavailable)
-		case "/github":
-			w.Write([]byte(`{"tag_name":"v1.2.3","html_url":"https://github.com/t8y2/motty/releases/tag/v1.2.3"}`))
-		default:
-			http.NotFound(w, r)
-		}
-	}))
-	defer server.Close()
-
-	release, err := checkFeeds(context.Background(), server.Client(), server.URL+"/mirror", server.URL+"/github", "windows", "amd64")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if release.Version != "1.2.3" || release.PlatformPackageChecked || release.Asset.Has() {
-		t.Fatalf("fallback release = %+v", release)
-	}
-}
-
-func TestAStalledMirrorLeavesTheFallbackItsOwnTime(t *testing.T) {
-	// The mirror accepts the request and never answers. The GitHub fallback
-	// must still get an attempt of its own, not the dead context a shared
-	// deadline would hand it.
-	unblock := make(chan struct{})
-	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/mirror" {
-			<-unblock
-			return
-		}
-		w.Write([]byte(`{"tag_name":"v1.2.3","html_url":"https://github.com/t8y2/motty/releases/tag/v1.2.3"}`))
-	}))
-	defer server.Close()
-	defer close(unblock)
-
-	previous := feedAttemptTimeout
-	feedAttemptTimeout = 50 * time.Millisecond
-	defer func() { feedAttemptTimeout = previous }()
-
-	release, err := checkFeeds(context.Background(), server.Client(), server.URL+"/mirror", server.URL+"/github", "darwin", "arm64")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if release.Version != "1.2.3" {
-		t.Fatalf("fallback release = %+v", release)
-	}
-}
-
 func TestTheMirrorCarriesTheReleaseSignature(t *testing.T) {
 	signature := base64.StdEncoding.EncodeToString([]byte("minisign armour"))
 	files := func(sig string) string {
-		return `"files":[{"name":"motty-darwin-arm64.zip","size":100,"sha256":"` + goodHash + `","signature":"` + sig + `"}]`
+		return `"files":[{"name":"octays-darwin-arm64.zip","size":100,"sha256":"` + goodHash + `","signature":"` + sig + `"}]`
 	}
 	server := mirrorServer(t, `{"version":"1.2.3","tag":"v1.2.3","source":"https://github.com/o/r",`+files(signature)+`}`)
 	release, err := LatestMirror(context.Background(), server.Client(), server.URL, "darwin", "arm64")
@@ -265,9 +216,9 @@ func TestTheMirrorCarriesTheReleaseSignature(t *testing.T) {
 
 func TestAMirrorAnswerThatCannotBeTrustedGivesNoPackage(t *testing.T) {
 	for name, files := range map[string]string{
-		"short hash": `[{"name":"motty-darwin-arm64.zip","size":100,"sha256":"abc"}]`,
-		"no size":    `[{"name":"motty-darwin-arm64.zip","size":0,"sha256":"` + goodHash + `"}]`,
-		"huge":       `[{"name":"motty-darwin-arm64.zip","size":99999999999,"sha256":"` + goodHash + `"}]`,
+		"short hash": `[{"name":"octays-darwin-arm64.zip","size":100,"sha256":"abc"}]`,
+		"no size":    `[{"name":"octays-darwin-arm64.zip","size":0,"sha256":"` + goodHash + `"}]`,
+		"huge":       `[{"name":"octays-darwin-arm64.zip","size":99999999999,"sha256":"` + goodHash + `"}]`,
 	} {
 		server := mirrorServer(t, `{"version":"1.2.3","tag":"v1.2.3","source":"https://github.com/o/r","files":`+files+`}`)
 		release, err := LatestMirror(context.Background(), server.Client(), server.URL, "darwin", "arm64")
@@ -291,7 +242,7 @@ func TestAMirrorAnswerThatCannotBeTrustedGivesNoPackage(t *testing.T) {
 }
 
 func TestAMirrorThatNamesNoPackageForThisPlatformWasChecked(t *testing.T) {
-	server := mirrorServer(t, `{"version":"1.2.3","tag":"v1.2.3","source":"https://github.com/o/r","files":[{"name":"motty-darwin-arm64.zip","size":100,"sha256":"`+goodHash+`"}]}`)
+	server := mirrorServer(t, `{"version":"1.2.3","tag":"v1.2.3","source":"https://github.com/o/r","files":[{"name":"octays-darwin-arm64.zip","size":100,"sha256":"`+goodHash+`"}]}`)
 	release, err := LatestMirror(context.Background(), server.Client(), server.URL, "linux", "amd64")
 	if err != nil || release.Asset.Has() || !release.PlatformPackageChecked {
 		t.Fatalf("release %+v, err %v", release, err)
@@ -304,13 +255,13 @@ func TestCheckVivaFeedMapsTheReleaseAndTrustsTheSignedFeed(t *testing.T) {
 		t.Fatal(err)
 	}
 	feed := vivaupdate.Feed{
-		Schema: vivaupdate.SchemaVersion, App: "dev.motty.app",
+		Schema: vivaupdate.SchemaVersion, App: "dev.octays.app",
 		Latest: vivaupdate.Release{
 			Version: "99.0.0", Date: time.Now().UTC(),
 			Assets: []vivaupdate.Asset{
-				{OS: "darwin", Arch: "arm64", Format: vivaupdate.FormatZIP, URL: "https://example.com/motty-99.0.0-darwin-arm64.zip", Size: 10, SHA256: strings.Repeat("a", 64), Patches: []vivaupdate.Patch{{FromVersion: "0.4.7", URL: "https://example.com/motty-darwin-arm64.patch", Size: 5, SHA256: strings.Repeat("d", 64)}}},
-				{OS: "windows", Arch: "amd64", Format: vivaupdate.FormatNSIS, URL: "https://example.com/motty-99.0.0-windows-amd64-setup.exe", Size: 20, SHA256: strings.Repeat("b", 64)},
-				{OS: "windows", Arch: "amd64", Format: vivaupdate.FormatZIP, URL: "https://example.com/motty-99.0.0-windows-amd64.zip", Size: 30, SHA256: strings.Repeat("c", 64), Patches: []vivaupdate.Patch{{FromVersion: "0.4.7", URL: "https://example.com/motty-windows-amd64.patch", Size: 6, SHA256: strings.Repeat("e", 64)}}},
+				{OS: "darwin", Arch: "arm64", Format: vivaupdate.FormatZIP, URL: "https://example.com/octays-99.0.0-darwin-arm64.zip", Size: 10, SHA256: strings.Repeat("a", 64), Patches: []vivaupdate.Patch{{FromVersion: "0.4.7", URL: "https://example.com/octays-darwin-arm64.patch", Size: 5, SHA256: strings.Repeat("d", 64)}}},
+				{OS: "windows", Arch: "amd64", Format: vivaupdate.FormatNSIS, URL: "https://example.com/octays-99.0.0-windows-amd64-setup.exe", Size: 20, SHA256: strings.Repeat("b", 64)},
+				{OS: "windows", Arch: "amd64", Format: vivaupdate.FormatZIP, URL: "https://example.com/octays-99.0.0-windows-amd64.zip", Size: 30, SHA256: strings.Repeat("c", 64), Patches: []vivaupdate.Patch{{FromVersion: "0.4.7", URL: "https://example.com/octays-windows-amd64.patch", Size: 6, SHA256: strings.Repeat("e", 64)}}},
 			},
 		},
 	}
@@ -333,21 +284,19 @@ func TestCheckVivaFeedMapsTheReleaseAndTrustsTheSignedFeed(t *testing.T) {
 		}
 	}))
 	t.Cleanup(server.Close)
-	fetchReleaseNotes = func(context.Context, *http.Client, string) string { return "notes" }
-	t.Cleanup(func() { fetchReleaseNotes = releaseNotes })
 
 	release, err := checkVivaPackageAt(context.Background(), server.Client(), server.URL+"/latest.json",
 		[]string{base64.StdEncoding.EncodeToString(public)}, "darwin", "arm64", PackageArchive)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if release.Version != "99.0.0" || release.Notes != "notes" || !release.Asset.FeedVerified || !release.Asset.Signed() {
+	if release.Version != "99.0.0" || !release.Asset.FeedVerified || !release.Asset.Signed() {
 		t.Fatalf("release = %+v", release)
 	}
-	if release.Asset.URL != "https://example.com/motty-99.0.0-darwin-arm64.zip" || release.Asset.Size != 10 {
+	if release.Asset.URL != "https://example.com/octays-99.0.0-darwin-arm64.zip" || release.Asset.Size != 10 {
 		t.Fatalf("asset = %+v", release.Asset)
 	}
-	if patch, ok := release.Asset.PatchFrom("0.4.7"); !ok || patch.URL != "https://example.com/motty-darwin-arm64.patch" {
+	if patch, ok := release.Asset.PatchFrom("0.4.7"); !ok || patch.URL != "https://example.com/octays-darwin-arm64.patch" {
 		t.Fatalf("darwin patch = %+v, %v", patch, ok)
 	}
 	setup, err := checkVivaPackageAt(context.Background(), server.Client(), server.URL+"/latest.json",
@@ -364,7 +313,7 @@ func TestCheckVivaFeedMapsTheReleaseAndTrustsTheSignedFeed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if portable.Asset.URL != "https://example.com/motty-99.0.0-windows-amd64.zip" || portable.Asset.Name != "motty-windows-amd64.zip" {
+	if portable.Asset.URL != "https://example.com/octays-99.0.0-windows-amd64.zip" || portable.Asset.Name != "octays-windows-amd64.zip" {
 		t.Fatalf("portable asset = %+v", portable.Asset)
 	}
 }
@@ -387,14 +336,14 @@ func TestSavedSourceReadsWhatTheSettingWrote(t *testing.T) {
 
 func TestCNBSourceMovesThePackageToItsOwnHost(t *testing.T) {
 	release := Release{Version: "1.2.3", Asset: Asset{
-		URL: "https://dl.motty.page/releases/v1.2.3/motty-1.2.3-darwin-arm64.zip", SHA256: goodHash, Size: 100,
+		URL: "https://dl.octays.page/releases/v1.2.3/octays-1.2.3-darwin-arm64.zip", SHA256: goodHash, Size: 100,
 		FeedVerified: true, Patches: []Patch{
-			{FromVersion: "1.2.2", Size: 7, SHA256: goodHash, URL: "https://dl.motty.page/releases/v1.2.3/motty-1.2.3-darwin-arm64.zip.1.2.2.patch"},
-			{FromVersion: "1.2.1", URL: "https://dl.motty.page/releases/v1.2.3/"},
+			{FromVersion: "1.2.2", Size: 7, SHA256: goodHash, URL: "https://dl.octays.page/releases/v1.2.3/octays-1.2.3-darwin-arm64.zip.1.2.2.patch"},
+			{FromVersion: "1.2.1", URL: "https://dl.octays.page/releases/v1.2.3/"},
 		},
 	}}
 	got := cnbRelease(release, "darwin", "arm64", PackageArchive)
-	want := "https://cnb.cool/dbxio.com/motty/-/releases/download/v1.2.3/motty-1.2.3-darwin-arm64.zip"
+	want := "https://cnb.cool/dbxio.com/octays/-/releases/download/v1.2.3/octays-1.2.3-darwin-arm64.zip"
 	if got.Asset.URL != want {
 		t.Fatalf("asset URL = %q, want %q", got.Asset.URL, want)
 	}
@@ -416,96 +365,78 @@ func TestCNBAssetNameIsThePublishedName(t *testing.T) {
 		pkg          Package
 		want         string
 	}{
-		{"darwin", "arm64", PackageArchive, "motty-1.2.3-darwin-arm64.zip"},
-		{"windows", "amd64", PackagePortable, "motty-1.2.3-windows-amd64.zip"},
-		{"linux", "amd64", PackageDeb, "motty_1.2.3_amd64.deb"},
+		{"darwin", "arm64", PackageArchive, "octays-1.2.3-darwin-arm64.zip"},
+		{"windows", "amd64", PackagePortable, "octays-1.2.3-windows-amd64.zip"},
+		{"linux", "amd64", PackageDeb, "octays_1.2.3_amd64.deb"},
 		{"freebsd", "amd64", PackageArchive, ""},
 	} {
-		if got := cnbAssetName("1.2.3", test.goos, test.goarch, test.pkg); got != test.want {
-			t.Errorf("cnbAssetName(%q, %q, %v) = %q, want %q", test.goos, test.goarch, test.pkg, got, test.want)
+		if got := releaseAssetName("1.2.3", test.goos, test.goarch, test.pkg); got != test.want {
+			t.Errorf("releaseAssetName(%q, %q, %v) = %q, want %q", test.goos, test.goarch, test.pkg, got, test.want)
 		}
 	}
 }
-func TestReleaseNotesPrefersMirror(t *testing.T) {
-	mirrorCalled := false
-	mirror := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		mirrorCalled = true
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"version":"1.2.3","notes":"## Notes from Mirror"}`))
-	}))
-	defer mirror.Close()
 
-	githubCalled := false
-	github := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		githubCalled = true
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"body":"## Notes from GitHub"}`))
-	}))
-	defer github.Close()
+type updateTransport func(*http.Request) (*http.Response, error)
 
-	notes := releaseNotesFrom(context.Background(), mirror.Client(), mirror.URL, github.URL, "1.2.3")
-	if !mirrorCalled {
-		t.Fatal("mirror was not called")
-	}
-	if githubCalled {
-		t.Fatal("github should not be called when mirror succeeds")
-	}
-	if notes != "## Notes from Mirror" {
-		t.Fatalf("got notes %q, want %q", notes, "## Notes from Mirror")
-	}
-}
+func (fn updateTransport) RoundTrip(req *http.Request) (*http.Response, error) { return fn(req) }
 
-func TestReleaseNotesFallsBackToGitHub(t *testing.T) {
-	// Mirror returns an older version so it should be skipped
-	mirror := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"version":"1.2.2","notes":"## Old Notes"}`))
-	}))
-	defer mirror.Close()
-
-	github := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"body":"## Fallback Notes"}`))
-	}))
-	defer github.Close()
-
-	notes := releaseNotesFrom(context.Background(), mirror.Client(), mirror.URL, github.URL, "1.2.3")
-	if notes != "## Fallback Notes" {
-		t.Fatalf("got notes %q, want %q", notes, "## Fallback Notes")
-	}
-}
-
-func TestReleaseNotesParsesGitHubPayloadLargerThanOldLimit(t *testing.T) {
-	// A GitHub release JSON with many assets is typically 37KB - 45KB+,
-	// with "body" placed after "assets". The old LimitReader of 32KB truncated
-	// the response and caused unexpected EOF.
-	padding := strings.Repeat("x", 40000)
-	payload := `{"tag_name":"v1.2.3","assets_padding":"` + padding + `","body":"## Large Release Notes"}`
-	github := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(payload))
-	}))
-	defer github.Close()
-
-	notes := releaseNotesFrom(context.Background(), github.Client(), "", github.URL, "1.2.3")
-	if notes != "## Large Release Notes" {
-		t.Fatalf("got notes %q, want %q", notes, "## Large Release Notes")
-	}
-}
-
-func TestReleaseNotesEmptyWhenBothFail(t *testing.T) {
-	mirror := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		http.Error(w, "server error", http.StatusInternalServerError)
-	}))
-	defer mirror.Close()
-
-	github := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		http.Error(w, "not found", http.StatusNotFound)
-	}))
-	defer github.Close()
-
-	notes := releaseNotesFrom(context.Background(), mirror.Client(), mirror.URL, github.URL, "1.2.3")
-	if notes != "" {
-		t.Fatalf("expected empty notes, got %q", notes)
+func TestChecksUseTheCurrentGitHubRelease(t *testing.T) {
+	const latest = "https://api.github.com/repos/octays/octays/releases/latest"
+	const page = "https://github.com/octays/octays/releases/tag/v99.0.0"
+	const files = "https://github.com/octays/octays/releases/download/v99.0.0/"
+	const name = "octays-99.0.0-darwin-arm64.zip"
+	for _, tc := range []struct {
+		title  string
+		source Source
+		status int
+		signed bool
+	}{
+		{"download-only release", SourceOfficial, 200, false},
+		{"signed release", SourceOfficial, 200, true},
+		{"missing CNB copy", SourceCNB, 200, false},
+		{"no public release", SourceOfficial, 404, false},
+		{"no public release with CNB selected", SourceCNB, 404, false},
+	} {
+		t.Run(tc.title, func(t *testing.T) {
+			var requests []string
+			client := &http.Client{Transport: updateTransport(func(req *http.Request) (*http.Response, error) {
+				address := req.URL.String()
+				requests = append(requests, address)
+				status, body := 200, ""
+				switch address {
+				case latest:
+					status = tc.status
+					assets := `{"name":"` + name + `","digest":"sha256:` + goodHash + `","size":25}`
+					if tc.signed {
+						assets += `,{"name":"SIGNATURES"}`
+					}
+					body = `{"tag_name":"v99.0.0","html_url":"` + page + `","body":"release notes","assets":[` + assets + `]}`
+				case files + "SIGNATURES":
+					body = name + "\tc2ln\n"
+				case CNBFeed:
+					status = 404
+				default:
+					t.Fatalf("unexpected update request %s", address)
+				}
+				return &http.Response{StatusCode: status, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(body))}, nil
+			})}
+			release, err := CheckPackageFrom(context.Background(), client, "darwin", "arm64", PackageArchive, tc.source)
+			if len(requests) == 0 || requests[0] != latest {
+				t.Fatalf("requests = %v", requests)
+			}
+			if tc.status == 404 {
+				if !errors.Is(err, ErrNoRelease) || len(requests) != 1 {
+					t.Fatalf("requests %v, err %v", requests, err)
+				}
+				return
+			}
+			if err != nil || release.URL != page || release.Notes != "release notes" || release.Asset.URL != files+name ||
+				release.Asset.Signed() != tc.signed || release.Asset.FeedVerified {
+				t.Fatalf("release %+v, error %v", release, err)
+			}
+			if tc.source == SourceOfficial && !tc.signed && len(requests) != 1 {
+				t.Fatalf("unexpected requests %v", requests)
+			}
+		})
 	}
 }

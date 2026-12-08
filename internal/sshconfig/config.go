@@ -13,8 +13,8 @@ import (
 // it and saving it. Nothing was written; load it again and redo the edits.
 var ErrChanged = errors.New("SSH config changed while it was being edited")
 
-// backupSuffix names the copy of a file kept before Motty first rewrites it.
-const backupSuffix = ".motty-backup"
+// backupSuffix names the copy of a file kept before Octays first rewrites it.
+const backupSuffix = ".octays-backup"
 
 // Config is an OpenSSH client configuration, with its Include files, held so it
 // can be read as the statically evaluable hosts it describes and edited without
@@ -108,7 +108,7 @@ func (c *Config) Changed() bool {
 // and a rename, keeping its permissions, and only if it still holds what was
 // loaded; a file that changed meanwhile is ErrChanged and nothing is written.
 // The first time a file is rewritten, its previous content is kept beside it
-// under the same name with ".motty-backup" added.
+// under the same name with ".octays-backup" added.
 func (c *Config) Save() error {
 	var edited []*doc
 	for _, path := range c.order {

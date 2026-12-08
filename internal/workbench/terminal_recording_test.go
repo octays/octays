@@ -9,7 +9,7 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/text"
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 func liveRecordingSession(t testing.TB, now *time.Duration) (*State, *fakeConn, *fakeShell) {

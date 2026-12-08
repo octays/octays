@@ -13,7 +13,7 @@ import (
 	"time"
 
 	"golang.org/x/sys/windows"
-	"motty/internal/term"
+	"octays/internal/term"
 )
 
 type chunkedReader struct {
@@ -279,7 +279,7 @@ func TestPSReadLineColorFilterFlushesTrailingPrefixWhenIdle(t *testing.T) {
 // emit an explicit "\x1b[37m\x1b[40m" sequence while staying alive as the
 // foreground process until stdin receives a byte.
 func TestBundledConPTYColorProbeChild(t *testing.T) {
-	marker := os.Getenv("MOTTY_COLOR_PROBE_MARKER")
+	marker := os.Getenv("OCTAYS_COLOR_PROBE_MARKER")
 	if marker == "" {
 		t.Skip("color probe child only")
 	}
@@ -390,7 +390,7 @@ func TestBundledConPTYLegacyPSReadLineFilterPath(t *testing.T) {
 			Shell: cmdPath,
 			Cols:  120,
 			Rows:  30,
-			Env:   []string{"MOTTY_COLOR_PROBE_MARKER=" + marker},
+			Env:   []string{"OCTAYS_COLOR_PROBE_MARKER=" + marker},
 		})
 		screen := term.New(120, 30, 100)
 		screen.SetReply(func(reply []byte) { shell.Write(append([]byte(nil), reply...)) })
@@ -431,7 +431,7 @@ func TestBundledConPTYLegacyPSReadLineFilterPath(t *testing.T) {
 			Cols:           120,
 			Rows:           30,
 			DirectoryToken: "psrl-child-test",
-			Env:            []string{"MOTTY_COLOR_PROBE_MARKER=" + marker},
+			Env:            []string{"OCTAYS_COLOR_PROBE_MARKER=" + marker},
 		})
 		screen := term.New(120, 30, 100)
 		screen.SetPromptToken("psrl-child-test")

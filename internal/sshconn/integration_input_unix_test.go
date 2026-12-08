@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/localshell"
-	"motty/internal/term"
+	"octays/internal/localshell"
+	"octays/internal/term"
 )
 
 func TestIntegratedShellReportsActualLocaleAndConfirmedRepairFixesCJKEditing(t *testing.T) {
@@ -110,7 +110,7 @@ func TestInputEnvironmentProbePreservesErrexitWhenLocaleFails(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(bin, "locale"), []byte("#!/bin/sh\nexit 1\n"), 0700); err != nil {
 		t.Fatal(err)
 	}
-	script := "set -e\n" + strings.ReplaceAll(inputEnvironmentFunction, "__MOTTY_INPUT_TOKEN__", "input-test") + "\n__motty_input_report\nprintf '__SURVIVED__\\n'\n"
+	script := "set -e\n" + strings.ReplaceAll(inputEnvironmentFunction, "__OCTAYS_INPUT_TOKEN__", "input-test") + "\n__octays_input_report\nprintf '__SURVIVED__\\n'\n"
 	command := exec.Command(program, "--noprofile", "--norc", "-c", script)
 	command.Env = []string{"PATH=" + bin, "LC_ALL=C"}
 	output, err := command.CombinedOutput()
@@ -126,8 +126,8 @@ func TestInputEnvironmentProbeReadsUnexportedShellLocale(t *testing.T) {
 			if err != nil {
 				t.Skipf("shell unavailable: %v", err)
 			}
-			script := "unset LC_ALL LC_CTYPE\nLC_ALL=C\n" + strings.ReplaceAll(inputEnvironmentFunction, "__MOTTY_INPUT_TOKEN__", "input-test") +
-				"\n__motty_input_report\ntext='中文'\nprintf '__COUNT__%s\\n' \"${#text}\"\nprintf '__VALUE__%s\\n' \"$LC_ALL\"\n"
+			script := "unset LC_ALL LC_CTYPE\nLC_ALL=C\n" + strings.ReplaceAll(inputEnvironmentFunction, "__OCTAYS_INPUT_TOKEN__", "input-test") +
+				"\n__octays_input_report\ntext='中文'\nprintf '__COUNT__%s\\n' \"${#text}\"\nprintf '__VALUE__%s\\n' \"$LC_ALL\"\n"
 			command := exec.Command(program, "-c", script)
 			home := t.TempDir()
 			command.Env = []string{"PATH=" + os.Getenv("PATH"), "LANG=C.UTF-8", "HOME=" + home, "ZDOTDIR=" + home}
@@ -143,7 +143,7 @@ func TestInputEnvironmentProbeSuppressesSetlocaleWarnings(t *testing.T) {
 	bin := t.TempDir()
 	stubLocale := "#!/bin/sh\n" +
 		"if [ \"$1\" = \"-a\" ]; then\n" +
-		"    printf 'motty_missing_locale.UTF-8\\nPOSIX\\n'\n" +
+		"    printf 'octays_missing_locale.UTF-8\\nPOSIX\\n'\n" +
 		"    exit 0\n" +
 		"fi\n" +
 		"if [ \"$1\" = \"charmap\" ]; then\n" +
@@ -165,7 +165,7 @@ func TestInputEnvironmentProbeSuppressesSetlocaleWarnings(t *testing.T) {
 				t.Skipf("shell unavailable: %v", err)
 			}
 			t.Run("missing_candidate", func(t *testing.T) {
-				script := strings.ReplaceAll(inputEnvironmentFunction, "__MOTTY_INPUT_TOKEN__", "input-test") + "\n__motty_input_report\n"
+				script := strings.ReplaceAll(inputEnvironmentFunction, "__OCTAYS_INPUT_TOKEN__", "input-test") + "\n__octays_input_report\n"
 				command := exec.Command(program, "-c", script)
 				home := t.TempDir()
 				command.Env = []string{"PATH=" + bin + ":" + os.Getenv("PATH"), "LC_ALL=C", "HOME=" + home, "ZDOTDIR=" + home}
@@ -183,8 +183,8 @@ func TestInputEnvironmentProbeSuppressesSetlocaleWarnings(t *testing.T) {
 				}
 			})
 			t.Run("invalid_session_locale", func(t *testing.T) {
-				script := "unset LC_ALL LANG\n{ LC_CTYPE=motty_missing_locale.UTF-8; } 2>/dev/null\n" +
-					strings.ReplaceAll(inputEnvironmentFunction, "__MOTTY_INPUT_TOKEN__", "input-test") + "\n__motty_input_report\n"
+				script := "unset LC_ALL LANG\n{ LC_CTYPE=octays_missing_locale.UTF-8; } 2>/dev/null\n" +
+					strings.ReplaceAll(inputEnvironmentFunction, "__OCTAYS_INPUT_TOKEN__", "input-test") + "\n__octays_input_report\n"
 				command := exec.Command(program, "-c", script)
 				home := t.TempDir()
 				command.Env = []string{"PATH=" + bin + ":" + os.Getenv("PATH"), "HOME=" + home, "ZDOTDIR=" + home}

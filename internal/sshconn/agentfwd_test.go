@@ -90,7 +90,7 @@ func runAgentServer(t *testing.T, comment string, withKey bool) *testAgent {
 		}
 		public = signer.PublicKey()
 	}
-	dir, err := os.MkdirTemp("", "motty-agent-")
+	dir, err := os.MkdirTemp("", "octays-agent-")
 	if err != nil {
 		t.Fatal(err)
 	}

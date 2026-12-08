@@ -9,9 +9,9 @@ import (
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/sshconn"
-	"motty/internal/term"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/sshconn"
+	"octays/internal/term"
+	layoutcore "octays/internal/workspace"
 )
 
 // spinnerStep is how long a spinner spoke stays lit.

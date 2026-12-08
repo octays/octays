@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/gfx"
-	layoutcore "motty/internal/workspace"
+	layoutcore "octays/internal/workspace"
 )
 
 // A tabbed workspace shows one pane at a time: the active pane takes the whole

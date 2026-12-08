@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	layoutcore "motty/internal/workspace"
+	layoutcore "octays/internal/workspace"
 )
 
 var (

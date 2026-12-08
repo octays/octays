@@ -35,7 +35,7 @@ func TestParseUserArgsRefusesWhatItCannotSplit(t *testing.T) {
 	}
 }
 
-// Motty's PowerShell prompt report is itself a command, so it may only be added
+// Octays's PowerShell prompt report is itself a command, so it may only be added
 // when the user's arguments leave PowerShell with nothing else to run.
 func TestPowerShellStaysInteractiveOnlyForSessionSwitches(t *testing.T) {
 	for _, test := range []struct {

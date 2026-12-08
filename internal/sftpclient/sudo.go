@@ -9,7 +9,7 @@ import (
 
 	"github.com/pkg/sftp"
 	"golang.org/x/crypto/ssh"
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 var ErrSudoPasswordRequired = sshconn.ErrSudoPasswordRequired

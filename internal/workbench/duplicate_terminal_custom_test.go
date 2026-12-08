@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	layoutcore "motty/internal/workspace"
+	layoutcore "octays/internal/workspace"
 )
 
 func TestDuplicateTerminalPreservesAdjustedLayout(t *testing.T) {

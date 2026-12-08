@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"motty/internal/ai/llm"
+	"octays/internal/ai/llm"
 )
 
 var ErrOpenCodeModelDiscovery = errors.New("cli: opencode_model_discovery_failed")

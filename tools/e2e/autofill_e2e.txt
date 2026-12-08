@@ -3,7 +3,7 @@
 # on port 2233 (see tray_e2e.txt for starting it; any port works if the lines
 # below are changed to match):
 #
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
 #   cd tools/e2esshd && go build -o /tmp/e2esshd . && E2E_ALLOW_EXEC=1 /tmp/e2esshd 2233 &
 #   python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/autofill_e2e.txt
 #

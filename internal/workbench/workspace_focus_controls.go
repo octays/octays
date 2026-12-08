@@ -3,7 +3,7 @@ package workbench
 import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/ui"
-	layoutcore "motty/internal/workspace"
+	layoutcore "octays/internal/workspace"
 )
 
 func (state *State) declarePaneMaximizeButton(c ui.C, id layoutcore.PaneID) {

@@ -4,8 +4,8 @@ import (
 	"fmt"
 
 	"github.com/vivaui/viva/components"
-	"motty/internal/i18n"
-	"motty/internal/sessionlog"
+	"octays/internal/i18n"
+	"octays/internal/sessionlog"
 )
 
 // The session journal's rows in Settings > Security. Their hit ids live in the

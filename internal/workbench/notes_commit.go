@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"motty/internal/configstore"
+	"octays/internal/configstore"
 )
 
 // A note operation has one storage commit. Candidate construction and all

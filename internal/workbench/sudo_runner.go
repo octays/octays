@@ -4,9 +4,9 @@ import (
 	"context"
 	"errors"
 
-	"motty/internal/localshell"
-	"motty/internal/remotestats"
-	"motty/internal/sshconn"
+	"octays/internal/localshell"
+	"octays/internal/remotestats"
+	"octays/internal/sshconn"
 )
 
 var errSudoCommandUnavailable = errors.New("sshconn: sudo is unavailable for this connection")

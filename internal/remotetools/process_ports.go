@@ -50,7 +50,7 @@ func ReadProcessPorts(ctx context.Context, runner Runner) map[int]string {
 
 // ss can report several owning processes and both IPv4 and IPv6 listeners.
 // netstat on older hosts prints PID/program instead; an unreadable owner is "-".
-const linuxProcessPorts = `# motty-process-ports
+const linuxProcessPorts = `# octays-process-ports
 export LC_ALL=C
 if command -v ss >/dev/null 2>&1; then
   ss -H -lntup 2>/dev/null | awk '{
@@ -68,7 +68,7 @@ fi | head -n 8192`
 
 // lsof's field format keeps the process ID until the next "p" record.
 // Connected UDP endpoints contain "->"; only unconnected bindings belong here.
-const darwinProcessPorts = `# motty-process-ports
+const darwinProcessPorts = `# octays-process-ports
 { /usr/sbin/lsof -nP -iTCP -sTCP:LISTEN -Fpn; /usr/sbin/lsof -nP -iUDP -Fpn; } 2>/dev/null |
 awk '/^p[0-9]+$/ {pid=substr($0,2)} /^n/ && !/->/ {port=$0; sub(/^.*:/,"",port); print pid, port}' | head -n 8192`
 

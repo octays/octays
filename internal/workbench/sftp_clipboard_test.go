@@ -7,7 +7,7 @@ import (
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/keymap"
-	"motty/internal/sftpclient"
+	"octays/internal/sftpclient"
 )
 
 // clipboardChord is the key event the configured action is bound to, aimed at

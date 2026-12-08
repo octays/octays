@@ -9,7 +9,7 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/remotetools"
+	"octays/internal/remotetools"
 )
 
 func TestToolbarMigratesLegacyRemoteToolsEntry(t *testing.T) {
@@ -121,7 +121,7 @@ func TestRemoteComposeTreeExpandAndYAMLPreview(t *testing.T) {
 	state, _, fake, _ := liveSession(t)
 	fake.runCommand = func(_ context.Context, command string, _ int) ([]byte, error) {
 		switch {
-		case strings.Contains(command, "motty-container-runtime"):
+		case strings.Contains(command, "octays-container-runtime"):
 			return []byte("docker\n"), nil
 		case strings.Contains(command, "docker compose ls"):
 			return []byte(`[{"Name":"shop","Status":"running(1), exited(1)","ConfigFiles":"/srv/shop/compose.yml"}]`), nil
@@ -166,7 +166,7 @@ func TestRemoteContainerDetailsShowsContainerProcesses(t *testing.T) {
 	state, _, fake, _ := liveSession(t)
 	fake.runCommand = func(_ context.Context, command string, _ int) ([]byte, error) {
 		switch {
-		case strings.Contains(command, "motty-container-runtime"):
+		case strings.Contains(command, "octays-container-runtime"):
 			return []byte("docker\n"), nil
 		case strings.Contains(command, "docker ps -a"):
 			return []byte("9a4f1b2c8e01|shop-api|shop/api:v2|running|Up 2 hours\n"), nil
@@ -197,7 +197,7 @@ func TestRemoteDiskUsageModalAndRiskyPrunePhraseGate(t *testing.T) {
 	prunedAll := false
 	fake.runCommand = func(_ context.Context, command string, _ int) ([]byte, error) {
 		switch {
-		case strings.Contains(command, "motty-container-runtime"):
+		case strings.Contains(command, "octays-container-runtime"):
 			return []byte("docker\n"), nil
 		case strings.Contains(command, "docker ps -a"):
 			return []byte("9a4f1b2c8e01|shop-api|shop/api:v2|running|Up 2 hours\n"), nil
@@ -319,7 +319,7 @@ func TestRemoteFilteredGroupSelectAllAndBatchRemoveExcludesHiddenContainers(t *t
 	var removed []string
 	fake.runCommand = func(_ context.Context, command string, _ int) ([]byte, error) {
 		switch {
-		case strings.Contains(command, "motty-container-runtime"):
+		case strings.Contains(command, "octays-container-runtime"):
 			return []byte("docker\n"), nil
 		case strings.Contains(command, "docker ps -a"):
 			return []byte(
@@ -392,7 +392,7 @@ func TestRemoteRowQuickActionAndContextMenuTargetClickedRowIgnoringCheckedRows(t
 		fake.runCommand = func(_ context.Context, command string, _ int) ([]byte, error) {
 			dockerCalls = append(dockerCalls, command)
 			switch {
-			case strings.Contains(command, "motty-container-runtime"):
+			case strings.Contains(command, "octays-container-runtime"):
 				return []byte("docker\n"), nil
 			case strings.Contains(command, "docker ps -a"):
 				return []byte(
@@ -452,7 +452,7 @@ func TestRemoteDiskUsagePruneStoppedContainersRequiresWritableLayerConfirmation(
 	pruned := false
 	fake.runCommand = func(_ context.Context, command string, _ int) ([]byte, error) {
 		switch {
-		case strings.Contains(command, "motty-container-runtime"):
+		case strings.Contains(command, "octays-container-runtime"):
 			return []byte("docker\n"), nil
 		case strings.Contains(command, "docker ps -a"):
 			return []byte("9a4f1b2c8e01|shop-api|shop/api:v2|exited|Exited (0) 2 hours ago\n"), nil

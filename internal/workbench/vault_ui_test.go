@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/sshconn"
-	"motty/internal/vault"
+	"octays/internal/sshconn"
+	"octays/internal/vault"
 )
 
 // memKeys is the system's secret store in memory, which a test can take away.

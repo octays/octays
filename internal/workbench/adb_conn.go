@@ -7,11 +7,11 @@ import (
 	"net"
 	"sync"
 
-	"motty/internal/adb"
-	"motty/internal/i18n"
-	"motty/internal/localshell"
-	"motty/internal/sftpclient"
-	"motty/internal/sshconn"
+	"octays/internal/adb"
+	"octays/internal/i18n"
+	"octays/internal/localshell"
+	"octays/internal/sftpclient"
+	"octays/internal/sshconn"
 )
 
 // adbConn is the Connection of an Android device tab. There is no ssh server

@@ -9,7 +9,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"motty/internal/shellkind"
+	"octays/internal/shellkind"
 )
 
 const testNonce = "abc123"

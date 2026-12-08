@@ -5,8 +5,8 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/sftpclient"
-	"motty/internal/sshconn"
+	"octays/internal/sftpclient"
+	"octays/internal/sshconn"
 )
 
 var sudoSFTPHits = tree.Feature("sftp-sudo")

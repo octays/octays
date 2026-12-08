@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"motty/internal/scpclient"
+	"octays/internal/scpclient"
 )
 
 // The SCP transfers differ from the SFTP ones in what the protocol allows: a

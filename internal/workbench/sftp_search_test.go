@@ -10,7 +10,7 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/sftpclient"
+	"octays/internal/sftpclient"
 )
 
 // searchResultPaths lists the results as folder/name.

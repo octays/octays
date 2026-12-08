@@ -2,7 +2,7 @@
 # renamed, a tag is added there and suggested by the host form, a duplicate
 # name is refused, and the added tag is deleted.
 #
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
 #   python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/host_tags_e2e.txt
 #
 #   python3 tools/headless_drive.py "$(mktemp -d)" /tmp/host-tags-2000.txt

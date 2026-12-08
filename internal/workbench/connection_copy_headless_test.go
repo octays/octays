@@ -20,7 +20,7 @@ import (
 // end-to-end through the headless driver on both the host card menu and the
 // session tab menu.
 func TestCopyInfoHeadless(t *testing.T) {
-	dir := os.Getenv("MOTTY_COPY_INFO_SCREENSHOTS")
+	dir := os.Getenv("OCTAYS_COPY_INFO_SCREENSHOTS")
 	_, options := newWorld(t)
 	clip := &fakeClipboard{}
 	clip.bind(&options)

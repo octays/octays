@@ -18,11 +18,11 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/ai/agent"
-	"motty/internal/ai/llm"
-	"motty/internal/ai/tools"
-	"motty/internal/sftpclient"
-	"motty/internal/sshconn"
+	"octays/internal/ai/agent"
+	"octays/internal/ai/llm"
+	"octays/internal/ai/tools"
+	"octays/internal/sftpclient"
+	"octays/internal/sshconn"
 )
 
 func TestSelectedUploadStreamsBinaryAndRefusesUnselectedOrChangedFiles(t *testing.T) {
@@ -292,9 +292,9 @@ func TestAgentUploadsPickedBinaryOnlyAfterApproval(t *testing.T) {
 }
 
 func TestSelectedUploadRealSSH(t *testing.T) {
-	endpoints := os.Getenv("MOTTY_TEST_SSH_ENDPOINTS")
+	endpoints := os.Getenv("OCTAYS_TEST_SSH_ENDPOINTS")
 	if endpoints == "" {
-		t.Skip("set MOTTY_TEST_SSH_ENDPOINTS to test real SFTP connections")
+		t.Skip("set OCTAYS_TEST_SSH_ENDPOINTS to test real SFTP connections")
 	}
 	for _, endpoint := range strings.Split(endpoints, ",") {
 		t.Run(endpoint, func(t *testing.T) {
@@ -306,7 +306,7 @@ func TestSelectedUploadRealSSH(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			conn := sshconn.Dial(sshconn.Config{Host: host, Port: uint16(port), User: os.Getenv("MOTTY_TEST_SSH_USER"), IdentityFiles: []string{os.Getenv("MOTTY_TEST_SSH_KEY")}, KnownHostsPath: os.Getenv("MOTTY_TEST_SSH_KNOWN_HOSTS"), DialTimeout: 5 * time.Second})
+			conn := sshconn.Dial(sshconn.Config{Host: host, Port: uint16(port), User: os.Getenv("OCTAYS_TEST_SSH_USER"), IdentityFiles: []string{os.Getenv("OCTAYS_TEST_SSH_KEY")}, KnownHostsPath: os.Getenv("OCTAYS_TEST_SSH_KNOWN_HOSTS"), DialTimeout: 5 * time.Second})
 			defer conn.Close()
 			deadline := time.Now().Add(10 * time.Second)
 			for conn.Status().Phase != sshconn.PhaseConnected {
@@ -341,7 +341,7 @@ func TestSelectedUploadRealSSH(t *testing.T) {
 				t.Fatal(err)
 			}
 			backend.uploads = map[string]aiUploadFile{"1": {path: local, name: info.Name(), size: info.Size(), modified: info.ModTime(), info: info}}
-			destination := path.Join(cwd, fmt.Sprintf("motty-selected-upload-%d.bin", time.Now().UnixNano()))
+			destination := path.Join(cwd, fmt.Sprintf("octays-selected-upload-%d.bin", time.Now().UnixNano()))
 			defer func() { _ = remote.(interface{ Remove(string) error }).Remove(destination) }()
 			args := tools.SelectedUploadArgs{FileID: "1", Session: aiSessionInfo(session).ID, RemotePath: destination, Existing: "fail"}
 			result := make(chan error, 1)

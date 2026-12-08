@@ -13,7 +13,7 @@ import (
 	"time"
 
 	"github.com/vivaui/viva/app"
-	"motty/internal/sftpclient"
+	"octays/internal/sftpclient"
 )
 
 const pastedImageHome = "/home/test"
@@ -113,7 +113,7 @@ func TestLocalTerminalImagePasteProvidesAReadableImagePath(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	directory := filepath.Join(cache, "motty", "paste")
+	directory := filepath.Join(cache, "octays", "paste")
 	entries, err := os.ReadDir(directory)
 	if err != nil || len(entries) != 1 {
 		t.Fatalf("saved pictures = %v, err = %v", entries, err)
@@ -273,7 +273,7 @@ func TestPastingAnImageRemovesOnlyOldPastedImages(t *testing.T) {
 	for _, name := range []string{"paste-old.png", "paste-new.png", "notes.txt"} {
 		remote.files[path.Join(directory, name)] = []byte("x")
 	}
-	for _, parent := range []string{path.Join(pastedImageHome, ".cache"), path.Join(pastedImageHome, ".cache/motty")} {
+	for _, parent := range []string{path.Join(pastedImageHome, ".cache"), path.Join(pastedImageHome, ".cache/octays")} {
 		remote.entries[parent] = []os.FileInfo{}
 	}
 	fake.mu.Lock()
@@ -326,7 +326,7 @@ func TestAPastedPathIsOneWordToAShell(t *testing.T) {
 
 // OpenCode reads a clipboard picture itself, and only when a paste arrives with
 // nothing in it: the terminal must send that paste when the clipboard has no text
-// and Motty has no use for the picture (a local shell).
+// and Octays has no use for the picture (a local shell).
 func TestAnImageOnlyClipboardIsAnEmptyPasteForPicturesTheProgramReadsItself(t *testing.T) {
 	for name, text := range map[string]func() (string, error){
 		"empty":  func() (string, error) { return "", nil },
@@ -334,7 +334,7 @@ func TestAnImageOnlyClipboardIsAnEmptyPasteForPicturesTheProgramReadsItself(t *t
 	} {
 		t.Run(name, func(t *testing.T) {
 			state, _, _, shell := liveSession(t)
-			state.pasteImageOff = true // the picture is not Motty's to upload
+			state.pasteImageOff = true // the picture is not Octays's to upload
 			state.options.ClipboardText = text
 			state.options.ClipboardImagePNG = func() ([]byte, error) { return pastedPNG, nil }
 			session, _ := state.sessionByIDPointer(state.activeSessionID)

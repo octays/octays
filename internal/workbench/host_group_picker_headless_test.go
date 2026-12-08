@@ -11,7 +11,7 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/i18n"
+	"octays/internal/i18n"
 )
 
 func TestHostGroupPickerNativeQuerySelectionAndDismissal(t *testing.T) {
@@ -55,7 +55,7 @@ func TestHostGroupPickerNativeQuerySelectionAndDismissal(t *testing.T) {
 				}
 				shot := func(name string) {
 					t.Helper()
-					if dir := os.Getenv("MOTTY_GROUP_SCREENSHOTS"); dir != "" && scale == 1 {
+					if dir := os.Getenv("OCTAYS_GROUP_SCREENSHOTS"); dir != "" && scale == 1 {
 						if err := os.MkdirAll(dir, 0700); err != nil {
 							t.Fatal(err)
 						}

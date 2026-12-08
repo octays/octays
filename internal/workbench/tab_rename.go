@@ -7,7 +7,7 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
 	"github.com/vivaui/viva/ui"
-	layoutcore "motty/internal/workspace"
+	layoutcore "octays/internal/workspace"
 )
 
 // tabRename is the terminal-rename dialog's state: which session of a split
@@ -115,7 +115,7 @@ func (state *State) declareTabRenameDialog(c ui.C) {
 		}
 		rename.form.For, rename.form.Error, rename.form.Invalid = hitTabRenameField, state.dialogError, state.dialogError != ""
 		ui.FormField(c, &rename.form, messages.RenameTabField).FillWidth().Height(dialogRowHeight(c.Theme())).Children(func() {
-			ui.TextField(c, &rename.input, messages.RenameTabField, messages.RenameTerminalPlaceholder, ui.WithID(hitTabRenameField))
+			ui.TextField(c, &rename.input, messages.RenameTabField, messages.RenameTerminalPlaceholder, ui.WithID(hitTabRenameField), ui.MaxLength(displayNameMaxRunes))
 		})
 	})
 	dialog.Footer(func() {

@@ -9,7 +9,7 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/term"
+	"octays/internal/term"
 )
 
 var inputGuardHits = tree.Feature("terminal-input-guard")

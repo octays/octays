@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/rdpcore/protocol/nla"
+	"octays/internal/rdpcore/protocol/nla"
 )
 
 type nlaTestRequest struct {

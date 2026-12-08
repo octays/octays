@@ -2,7 +2,7 @@ package monitoring
 
 import (
 	"fmt"
-	"motty/internal/remotestats"
+	"octays/internal/remotestats"
 	"slices"
 	"time"
 )

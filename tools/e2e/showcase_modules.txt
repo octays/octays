@@ -3,8 +3,8 @@
 # both in the light appearance so they follow the theme step. One run, one home:
 # the catalog fixture fills the host list, then Settings shows the quick picks.
 #
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
-#   MOTTY_LANG=zh-CN python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/showcase_modules.txt
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
+#   OCTAYS_LANG=zh-CN python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/showcase_modules.txt
 #
 # The catalog is the same fixture readme_hosts.txt imports. No connection is made,
 # so no SSH fixture is needed. The theme is switched once, after the import, so

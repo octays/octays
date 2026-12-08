@@ -25,7 +25,7 @@ var (
 )
 
 // defaultSecretClipboardTTL is how long a copied password stays on the system
-// clipboard before Motty clears it (provided nothing else replaced it).
+// clipboard before Octays clears it (provided nothing else replaced it).
 const defaultSecretClipboardTTL = 30 * time.Second
 
 // A clear that fails (another program holds the clipboard open) settles
@@ -325,7 +325,7 @@ func (state *State) clearSecretClipboard(serial uint64, retry bool) {
 	}
 	cleared, err := clearFn()
 	if err != nil {
-		log.Printf("motty: clear copied credential: %v", err)
+		log.Printf("octays: clear copied credential: %v", err)
 		if retry && state.options.PostAfter != nil && state.secretClipboard.retries < secretClipboardClearRetries {
 			state.secretClipboard.retries++
 			state.secretClipboard.stop = state.options.PostAfter(secretClipboardClearRetryDelay, func() {

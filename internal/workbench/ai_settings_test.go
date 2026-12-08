@@ -18,13 +18,13 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/style"
 	"github.com/vivaui/viva/text"
-	"motty/internal/ai/agent"
-	"motty/internal/ai/attach"
-	"motty/internal/ai/gate"
-	"motty/internal/ai/llm"
-	"motty/internal/ai/risk"
-	"motty/internal/ai/store"
-	"motty/internal/i18n"
+	"octays/internal/ai/agent"
+	"octays/internal/ai/attach"
+	"octays/internal/ai/gate"
+	"octays/internal/ai/llm"
+	"octays/internal/ai/risk"
+	"octays/internal/ai/store"
+	"octays/internal/i18n"
 )
 
 const testSecretKey = "sk-test-SECRET-0123456789"
@@ -1082,7 +1082,7 @@ func TestAIExternalAccessSettingsPersistAndCopy(t *testing.T) {
 		t.Fatalf("copy should be enabled: %+v", hit)
 	}
 	state.Click(hitAISetMCPCopy)
-	want := `claude mcp add --transport http motty http://127.0.0.1:4455/mcp --header "Authorization: Bearer ` + state.ai.mcpToken + `"`
+	want := `claude mcp add --transport http octays http://127.0.0.1:4455/mcp --header "Authorization: Bearer ` + state.ai.mcpToken + `"`
 	if len(world.clip) != 1 || world.clip[0] != want {
 		t.Fatalf("clipboard = %q, want %q", world.clip, want)
 	}

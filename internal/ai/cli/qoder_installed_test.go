@@ -2,8 +2,8 @@ package cli
 
 import (
 	"context"
-	"motty/internal/ai/gate"
-	"motty/internal/ai/llm"
+	"octays/internal/ai/gate"
+	"octays/internal/ai/llm"
 	"os"
 	"testing"
 )
@@ -12,9 +12,9 @@ import (
 // run reaches sign-in rather than a real model, and proves the scoped arguments
 // and plugin listing are accepted end to end.
 func TestInstalledQoderScopedArgumentsReachAuthentication(t *testing.T) {
-	exe := os.Getenv("MOTTY_TEST_QODER")
+	exe := os.Getenv("OCTAYS_TEST_QODER")
 	if exe == "" {
-		t.Skip("set MOTTY_TEST_QODER to a Qoder CLI executable")
+		t.Skip("set OCTAYS_TEST_QODER to a Qoder CLI executable")
 	}
 	t.Setenv("QODER_CONFIG_DIR", t.TempDir())
 	t.Setenv("QODER_PERSONAL_ACCESS_TOKEN", "")

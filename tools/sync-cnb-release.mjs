@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Copies a published GitHub release and its assets to CNB Releases
-// (cnb.cool/dbxio.com/motty), the download host used from inside mainland
+// (cnb.cool/dbxio.com/octays), the download host used from inside mainland
 // China. GitHub stays the source of record. The CNB release is created when the
 // mirror does not have it and its metadata follows the GitHub one; an asset
 // already on the mirror is skipped, so running again finishes a partial copy
@@ -16,7 +16,7 @@
 //                 patches it lists are fetched from the official mirror and
 //                 uploaded too, so a CNB install can update incrementally
 //
-// Needs CNB_TOKEN, an access token with write access to dbxio.com/motty.
+// Needs CNB_TOKEN, an access token with write access to dbxio.com/octays.
 // CNB_API_BASE overrides the API host, which is what a local stub serves.
 
 import { createHash } from "node:crypto";
@@ -25,7 +25,7 @@ import { basename, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const DEFAULT_API_BASE = "https://api.cnb.cool";
-const REPOSITORY = "dbxio.com/motty";
+const REPOSITORY = "dbxio.com/octays";
 const DEFAULT_CONCURRENCY = 3;
 const MAX_ATTEMPTS = 4;
 

@@ -17,7 +17,7 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"golang.org/x/crypto/ssh"
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 // lockedIdentities holds one passphrase-protected key per passphrase: protecting
@@ -118,7 +118,7 @@ func TestKeysPageImportsPersistsAndRemovesIdentities(t *testing.T) {
 	restarted.selectedIdentityID = restarted.identities[1].ID
 	restarted.Click(hitKeysRemove)
 	if restarted.modal != modalForm || len(restarted.identities) != 2 {
-		t.Fatalf("removing a key that exists only in Motty did not ask: modal %d", restarted.modal)
+		t.Fatalf("removing a key that exists only in Octays did not ask: modal %d", restarted.modal)
 	}
 	restarted.Click(hitFormSubmit)
 	if len(restarted.identities) != 1 || restarted.identities[0].Name != "id_locked" {
@@ -426,7 +426,7 @@ func pkcs8PublicFingerprint(t *testing.T) string {
 	return ssh.FingerprintSHA256(public)
 }
 
-// A key pasted or imported into Motty whose public half is locked by an old PEM
+// A key pasted or imported into Octays whose public half is locked by an old PEM
 // or PKCS#8 encryption is named once its passphrase is saved: the vault can open
 // it, so the list shows its fingerprint and a host can choose it. The passphrase
 // is what names it after a restart too.

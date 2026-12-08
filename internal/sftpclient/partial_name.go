@@ -20,9 +20,9 @@ func transferPartialName(base string, local bool) string {
 			}
 		}
 	}
-	if length+len(".motty..part") <= 255 {
-		return ".motty." + base + ".part"
+	if length+len(".octays..part") <= 255 {
+		return ".octays." + base + ".part"
 	}
 	digest := sha256.Sum256([]byte(base))
-	return fmt.Sprintf(".motty.%x.part", digest[:16])
+	return fmt.Sprintf(".octays.%x.part", digest[:16])
 }

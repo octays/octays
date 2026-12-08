@@ -10,11 +10,11 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/ai/agent"
-	"motty/internal/ai/gate"
-	"motty/internal/ai/llm"
-	"motty/internal/ai/store"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/ai/agent"
+	"octays/internal/ai/gate"
+	"octays/internal/ai/llm"
+	"octays/internal/ai/store"
+	layoutcore "octays/internal/workspace"
 )
 
 func setAITargetLimit(t *testing.T, state *State, value string) {

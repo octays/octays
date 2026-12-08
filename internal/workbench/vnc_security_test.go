@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/text"
-	"motty/internal/desktop"
+	"octays/internal/desktop"
 )
 
 func TestVNCExplicitEmptyUsernameKeepsItsPasswordSeparate(t *testing.T) {

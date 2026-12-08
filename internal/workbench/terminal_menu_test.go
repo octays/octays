@@ -10,10 +10,10 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/localshell"
-	"motty/internal/shellkind"
-	"motty/internal/term"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/localshell"
+	"octays/internal/shellkind"
+	"octays/internal/term"
+	layoutcore "octays/internal/workspace"
 )
 
 func rightClick(state *State, session *Session, x, y float32) gfx.EventResult {

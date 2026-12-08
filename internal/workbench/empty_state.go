@@ -68,6 +68,10 @@ func (state *State) declareCatalogSection(c ui.C) {
 		state.declareDashboardWorkspace(c)
 	case sectionNotes:
 		state.declareNotesWorkspace(c)
+	case sectionKubernetes:
+		state.declareKubernetes(c)
+	case sectionStorage:
+		state.declareStorageWorkspace(c)
 	}
 }
 

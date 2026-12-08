@@ -15,12 +15,12 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
-	"motty/internal/term"
+	"octays/internal/term"
 )
 
 // Run the test binary inside ConPTY as a raw VT reader, like a Node TTY.
 func TestConPTYRawReader(t *testing.T) {
-	if os.Getenv("MOTTY_TEST_RAW_READER") != "1" {
+	if os.Getenv("OCTAYS_TEST_RAW_READER") != "1" {
 		t.Skip("ConPTY child only")
 	}
 	input := windows.Handle(os.Stdin.Fd())
@@ -50,7 +50,7 @@ func TestConPTYWin32ControlCharactersReachRawReader(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	shell, wakes := startWindows(t, Config{Env: []string{"MOTTY_TEST_RAW_READER=1"}})
+	shell, wakes := startWindows(t, Config{Env: []string{"OCTAYS_TEST_RAW_READER=1"}})
 	command := windows.ComposeCommandLine([]string{executable, "-test.run=^TestConPTYRawReader$"})
 	shell.Write([]byte(command + "\r"))
 	untilWindows(t, shell, wakes, "RAW-READER-READY")
@@ -153,7 +153,7 @@ func TestConPTYCtrlCInterruptsAProgramInAnInheritedCtrlCDisabledGroup(t *testing
 		t.Fatal(err)
 	}
 	command := exec.Command(executable, "-test.run=^TestConPTYCtrlCChild$")
-	command.Env = append(os.Environ(), "MOTTY_TEST_CTRL_C_CHILD=1")
+	command.Env = append(os.Environ(), "OCTAYS_TEST_CTRL_C_CHILD=1")
 	command.SysProcAttr = &syscall.SysProcAttr{CreationFlags: windows.CREATE_NEW_PROCESS_GROUP}
 	output, err := command.CombinedOutput()
 	if err != nil {
@@ -165,7 +165,7 @@ func TestConPTYCtrlCInterruptsAProgramInAnInheritedCtrlCDisabledGroup(t *testing
 }
 
 func TestConPTYCtrlCChild(t *testing.T) {
-	if os.Getenv("MOTTY_TEST_CTRL_C_CHILD") != "1" {
+	if os.Getenv("OCTAYS_TEST_CTRL_C_CHILD") != "1" {
 		t.Skip("ConPTY child only")
 	}
 	shell, wakes := startWindows(t, Config{})
@@ -187,7 +187,7 @@ func TestConPTYShellSeesUserVariablesSetAfterTheApplicationStarted(t *testing.T)
 	if err != nil {
 		t.Fatal(err)
 	}
-	name := fmt.Sprintf("MOTTY_TEST_RELOAD_%d", os.Getpid())
+	name := fmt.Sprintf("OCTAYS_TEST_RELOAD_%d", os.Getpid())
 	value := "reloaded-" + strconv.FormatInt(time.Now().UnixNano(), 36)
 	if err := key.SetStringValue(name, value); err != nil {
 		key.Close()

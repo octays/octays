@@ -10,9 +10,9 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/text"
 
-	"motty/internal/otp"
-	"motty/internal/sshconn"
-	"motty/internal/vault"
+	"octays/internal/otp"
+	"octays/internal/sshconn"
+	"octays/internal/vault"
 )
 
 // One-time code secrets are kept in the saved-passwords vault, one per host,

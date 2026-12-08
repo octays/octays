@@ -12,9 +12,9 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/ai/store"
-	"motty/internal/i18n"
-	"motty/internal/localshell"
+	"octays/internal/ai/store"
+	"octays/internal/i18n"
+	"octays/internal/localshell"
 )
 
 func TestCLILoginNativeInputAndFormRendering(t *testing.T) {
@@ -24,7 +24,7 @@ func TestCLILoginNativeInputAndFormRendering(t *testing.T) {
 	var invalidator app.Invalidator
 	s.options.Invalidate = invalidator.Invalidate
 	var field app.TextInput
-	config := app.Config{Title: "Motty CLI settings", Width: 1280, Height: 900, Tree: Tree(), Invalidator: &invalidator, OnWake: s.Wake, Paint: s.Paint, OnPointer: s.Pointer, OnKey: s.Key, OnShortcut: s.Shortcut, OnScroll: s.Scroll, OnResize: s.Resize, TextInput: func(c app.TextInputContext) *app.TextInput {
+	config := app.Config{Title: "Octays CLI settings", Width: 1280, Height: 900, Tree: Tree(), Invalidator: &invalidator, OnWake: s.Wake, Paint: s.Paint, OnPointer: s.Pointer, OnKey: s.Key, OnShortcut: s.Shortcut, OnScroll: s.Scroll, OnResize: s.Resize, TextInput: func(c app.TextInputContext) *app.TextInput {
 		if input := s.TerminalInput(c); input != nil {
 			return input
 		}
@@ -85,7 +85,7 @@ func TestCLILoginNativeInputAndFormRendering(t *testing.T) {
 	if err := view.Wait(300 * time.Millisecond); err != nil {
 		t.Fatal(err)
 	}
-	if dir := os.Getenv("MOTTY_CLI_SCREENSHOT_DIR"); dir != "" {
+	if dir := os.Getenv("OCTAYS_CLI_SCREENSHOT_DIR"); dir != "" {
 		if err := os.MkdirAll(dir, 0700); err != nil {
 			t.Fatal(err)
 		}
@@ -121,7 +121,7 @@ func TestCLILoginNativeInputAndFormRendering(t *testing.T) {
 		t.Fatal(err)
 	}
 	clickID(hitAICLILoginTerminal)
-	if dir := os.Getenv("MOTTY_CLI_SCREENSHOT_DIR"); dir != "" {
+	if dir := os.Getenv("OCTAYS_CLI_SCREENSHOT_DIR"); dir != "" {
 		if err := view.Screenshot(filepath.Join(dir, "cli-login-terminal.png")); err != nil && !errors.Is(err, headless.ErrNoRenderer) {
 			t.Fatal(err)
 		}

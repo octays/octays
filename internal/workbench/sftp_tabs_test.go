@@ -11,8 +11,8 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/sftpclient"
-	"motty/internal/sshconn"
+	"octays/internal/sftpclient"
+	"octays/internal/sshconn"
 )
 
 func openSFTPTabFixture(t *testing.T) (*State, *Session, *sftpWindow, *workbenchSFTPRemote, string) {

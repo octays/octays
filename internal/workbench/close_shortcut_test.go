@@ -5,8 +5,8 @@ import (
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/keymap"
-	"motty/internal/sshconn"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/sshconn"
+	layoutcore "octays/internal/workspace"
 )
 
 // commandW presses the close shortcut with the modifier this platform's defaults
@@ -65,7 +65,7 @@ func TestTerminalShortcutPriorityInSplitPanes(t *testing.T) {
 	for _, release := range []bool{false, true} {
 		event.Release = release
 		if state.Shortcut(event).Handled {
-			t.Fatal("Motty intercepted the focused pane's chord")
+			t.Fatal("Octays intercepted the focused pane's chord")
 		}
 		state.Key(event)
 	}

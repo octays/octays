@@ -9,7 +9,7 @@
 #
 # The cask installs the notarized and stapled .dmg: the bundle inside the .zip
 # was notarized as part of the image and has no ticket of its own. The Scoop
-# manifest installs the portable .zip with motty-data persisted, because a
+# manifest installs the portable .zip with octays-data persisted, because a
 # portable copy keeps everything next to the program and leaves updating to
 # scoop.
 name: Packages
@@ -34,7 +34,7 @@ jobs:
     name: Publish Homebrew and Scoop
     # The tap and the bucket are fixed to the upstream repositories; a fork must
     # never publish there, even with the secret mirrored.
-    if: github.repository == 't8y2/motty'
+    if: github.repository == 't8y2/octays'
     runs-on: ubuntu-latest
     env:
       TAG: ${{ inputs.tag }}
@@ -65,10 +65,10 @@ jobs:
           fi
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' > "$RUNNER_TEMP/assets"
           for asset in \
-            "motty-${VERSION}-darwin-arm64.dmg" \
-            "motty-${VERSION}-darwin-amd64.dmg" \
-            "motty-${VERSION}-windows-arm64.zip" \
-            "motty-${VERSION}-windows-amd64.zip" \
+            "octays-${VERSION}-darwin-arm64.dmg" \
+            "octays-${VERSION}-darwin-amd64.dmg" \
+            "octays-${VERSION}-windows-arm64.zip" \
+            "octays-${VERSION}-windows-amd64.zip" \
             SHA256SUMS; do
             if ! grep -qxF "$asset" "$RUNNER_TEMP/assets"; then
               echo "::error::$TAG has no $asset"
@@ -81,8 +81,8 @@ jobs:
         run: |
           set -euo pipefail
           go run ./tools/packages -version "$VERSION" -sums "$RUNNER_TEMP/SHA256SUMS" -out "$RUNNER_TEMP/packages"
-          ruby -c "$RUNNER_TEMP/packages/Casks/motty.rb"
-          jq -e 'type == "object" and .version != null' "$RUNNER_TEMP/packages/motty.json" > /dev/null
+          ruby -c "$RUNNER_TEMP/packages/Casks/octays.rb"
+          jq -e 'type == "object" and .version != null' "$RUNNER_TEMP/packages/octays.json" > /dev/null
 
       - name: Publish the cask
         env:
@@ -98,25 +98,25 @@ jobs:
           mkdir -p "$dir/Casks"
           # A cask that is already newer than this tag must not be moved back:
           # new installs would follow it.
-          existing=$(sed -n 's/^  version "\([^"]*\)"$/\1/p' "$dir/Casks/motty.rb" || true)
+          existing=$(sed -n 's/^  version "\([^"]*\)"$/\1/p' "$dir/Casks/octays.rb" || true)
           if [ -n "$existing" ] && [ "$existing" != "$VERSION" ] && ! printf '%s\n%s\n' "$existing" "$VERSION" | sort -V -C; then
             echo "::error::the tap is at $existing, newer than $VERSION; refusing to move it back"
             exit 1
           fi
-          cp "$RUNNER_TEMP/packages/Casks/motty.rb" "$dir/Casks/motty.rb"
+          cp "$RUNNER_TEMP/packages/Casks/octays.rb" "$dir/Casks/octays.rb"
           git -C "$dir" config user.name "github-actions[bot]"
           git -C "$dir" config user.email "github-actions[bot]@users.noreply.github.com"
-          git -C "$dir" add Casks/motty.rb
+          git -C "$dir" add Casks/octays.rb
           if git -C "$dir" diff --cached --quiet; then
             echo "the tap already has the $TAG cask"
             exit 0
           fi
-          git -C "$dir" commit -m "motty ${VERSION}"
+          git -C "$dir" commit -m "octays ${VERSION}"
           if ! git -C "$dir" push; then
             echo "::error::the tap refused the push: TAP_GITHUB_TOKEN needs Contents: Read and write on t8y2/homebrew-tap"
             exit 1
           fi
-          echo "::notice::homebrew-tap Casks/motty.rb is at $TAG"
+          echo "::notice::homebrew-tap Casks/octays.rb is at $TAG"
 
       - name: Publish the Scoop manifest
         env:
@@ -129,22 +129,22 @@ jobs:
           fi
           dir="$RUNNER_TEMP/scoop-bucket"
           git clone --depth 1 "https://x-access-token:${TAP_GITHUB_TOKEN}@github.com/t8y2/scoop-bucket.git" "$dir"
-          existing=$(sed -n 's/.*"version": "\([^"]*\)".*/\1/p' "$dir/motty.json" 2>/dev/null || true)
+          existing=$(sed -n 's/.*"version": "\([^"]*\)".*/\1/p' "$dir/octays.json" 2>/dev/null || true)
           if [ -n "$existing" ] && [ "$existing" != "$VERSION" ] && ! printf '%s\n%s\n' "$existing" "$VERSION" | sort -V -C; then
             echo "::error::the bucket is at $existing, newer than $VERSION; refusing to move it back"
             exit 1
           fi
-          cp "$RUNNER_TEMP/packages/motty.json" "$dir/motty.json"
+          cp "$RUNNER_TEMP/packages/octays.json" "$dir/octays.json"
           git -C "$dir" config user.name "github-actions[bot]"
           git -C "$dir" config user.email "github-actions[bot]@users.noreply.github.com"
-          git -C "$dir" add motty.json
+          git -C "$dir" add octays.json
           if git -C "$dir" diff --cached --quiet; then
             echo "the bucket already has the $TAG manifest"
             exit 0
           fi
-          git -C "$dir" commit -m "motty ${VERSION}"
+          git -C "$dir" commit -m "octays ${VERSION}"
           if ! git -C "$dir" push; then
             echo "::error::the bucket refused the push: TAP_GITHUB_TOKEN needs Contents: Read and write on t8y2/scoop-bucket"
             exit 1
           fi
-          echo "::notice::scoop-bucket motty.json is at $TAG"
+          echo "::notice::scoop-bucket octays.json is at $TAG"

@@ -3,7 +3,7 @@
 # the line the answer goes after, then asks for the code. Against the loopback
 # SSH fixture started with E2ESSHD_KBI=menu:
 #
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
 #   cd tools/e2esshd && go build -o /tmp/e2esshd . && E2ESSHD_KBI=menu /tmp/e2esshd 2256 &
 #   python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/kbi_menu_e2e.txt
 # lang: zh-CN

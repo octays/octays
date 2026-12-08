@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
-	"motty/internal/ai/llm"
-	"motty/internal/ai/store"
+	"octays/internal/ai/llm"
+	"octays/internal/ai/store"
 	"os"
 	"os/exec"
 	"strconv"
@@ -22,7 +22,7 @@ func codexModels(parent context.Context, c command) ([]llm.ModelInfo, error) {
 	ctx, cancel := context.WithTimeout(parent, 15*time.Second)
 	defer cancel()
 
-	dir, err := os.MkdirTemp("", "motty-codex-models-")
+	dir, err := os.MkdirTemp("", "octays-codex-models-")
 	if err != nil {
 		return nil, errors.New("cli: runtime_directory_failed")
 	}
@@ -81,7 +81,7 @@ func readCodexModels(stdin io.Writer, stdout io.Reader) ([]llm.ModelInfo, error)
 	requests, replies := json.NewEncoder(stdin), json.NewDecoder(stdout)
 	if err := requests.Encode(map[string]any{
 		"id": 1, "method": "initialize",
-		"params": map[string]any{"clientInfo": map[string]string{"name": "motty", "title": "Motty", "version": "1"}},
+		"params": map[string]any{"clientInfo": map[string]string{"name": "octays", "title": "Octays", "version": "1"}},
 	}); err != nil {
 		return nil, err
 	}

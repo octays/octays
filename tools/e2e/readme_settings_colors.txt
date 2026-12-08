@@ -1,10 +1,10 @@
 # The README's terminal-colour shot (assets/readme-settings-colors.png): the
 # Settings page open at Terminal > Terminal colors, in the light appearance.
 #
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
-#   MOTTY_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/readme_settings_colors.txt
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
+#   OCTAYS_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/readme_settings_colors.txt
 #
-# Light is chosen in Settings rather than with the appearance line: Motty opens
+# Light is chosen in Settings rather than with the appearance line: Octays opens
 # pinned to dark and ignores the system appearance until the reader asks for
 # another look.
 #

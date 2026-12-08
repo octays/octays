@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"golang.org/x/crypto/ssh"
-	"motty/internal/systemid"
+	"octays/internal/systemid"
 )
 
 // RemoteSystem is systemid.System under the name the connection code uses: the

@@ -350,7 +350,7 @@ func TestImportGuideLinkOpensTheDocsAndKeepsTheChooserOpen(t *testing.T) {
 	state := newTestState(t, options)
 	state.Click(hitImportSessions)
 	state.Click(hitImportGuide)
-	if len(opened) != 1 || !strings.HasPrefix(opened[0], "https://motty.page/") {
+	if len(opened) != 1 || !strings.HasPrefix(opened[0], "https://octays.page/") {
 		t.Fatalf("opened %q", opened)
 	}
 	if state.modal != modalImportSessions {
@@ -643,7 +643,7 @@ func TestImportingWindTermSessionsAddsHostsWithTheirGroups(t *testing.T) {
 
 // WindTerm lets a bastion host carry several targets reached by the command
 // typed after authentication; those sessions share one address and are told
-// apart by name. Its ">" group separator becomes the "/" path Motty keeps.
+// apart by name. Its ">" group separator becomes the "/" path Octays keeps.
 func TestImportingWindTermSessionsKeepsSameAddressSessionsAndTheirLoginCommands(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "user.sessions")
 	content := `[

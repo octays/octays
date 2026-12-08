@@ -1,6 +1,6 @@
 package workbench
 
-import layoutcore "motty/internal/workspace"
+import layoutcore "octays/internal/workspace"
 
 var hitSettingsRDPFloatingHosts = tree.ID(settingsHits, "rdp-floating-hosts")
 

@@ -5,7 +5,7 @@ import (
 	"math"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/monitoring"
+	"octays/internal/monitoring"
 )
 
 // paintDashboardSimpleHead paints the simple view's column headings. It is part

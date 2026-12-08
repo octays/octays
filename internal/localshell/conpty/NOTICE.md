@@ -4,7 +4,7 @@ These are the unmodified Windows binaries from Microsoft's
 [`Microsoft.Windows.Console.ConPTY`](https://www.nuget.org/packages/microsoft.windows.console.conpty)
 package, version **1.25.260930003**, MIT licensed (see `LICENSE.txt`).
 
-Motty's local Windows terminal loads `conpty.dll` instead of the inbox ConPTY in
+Octays's local Windows terminal loads `conpty.dll` instead of the inbox ConPTY in
 kernel32. The inbox one re-renders the child's output and consumes its color
 queries, so a program's synchronized update (DECSET 2026) is painted after the
 end marker and OSC 10/11 never reach the terminal parser. The package's ConPTY
@@ -26,7 +26,7 @@ The `.nupkg` itself is SHA-256
 
 `conpty.dll` matches the program's architecture. `OpenConsole.exe` matches the
 Windows kernel's architecture, so the x64 tree also carries the arm64 console
-host for x64 Motty running on Windows on ARM. The layout follows the package's
+host for x64 Octays running on Windows on ARM. The layout follows the package's
 MSBuild targets; `conpty.dll` looks for `x64\OpenConsole.exe`,
 `arm64\OpenConsole.exe` and `x86\OpenConsole.exe` beside itself.
 
@@ -36,4 +36,4 @@ Replace the files and this table together. Verify the package hash and each
 file's PE machine type before copying, as the package's MSBuild targets expect;
 the release packaging references these paths in `tools/release.sh`. The
 installer and portable zip ship the arch tree with the program, and the portable
-updater replaces the tree and `motty.exe` as one payload.
+updater replaces the tree and `octays.exe` as one payload.

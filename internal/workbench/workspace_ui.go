@@ -4,8 +4,8 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/ui"
 	"math"
-	"motty/internal/sshconn"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/sshconn"
+	layoutcore "octays/internal/workspace"
 	"time"
 )
 

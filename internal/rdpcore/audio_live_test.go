@@ -14,8 +14,8 @@ import (
 // The live audio test connects to a real RDP server, asks it for sound, plays
 // a system WAV on the server's desktop, and checks that PCM arrived here:
 //
-//	MOTTY_RDP_ADDR, MOTTY_RDP_USER, MOTTY_RDP_PASSWORD  the server
-//	MOTTY_RDP_AUDIO=1                                   run it
+//	OCTAYS_RDP_ADDR, OCTAYS_RDP_USER, OCTAYS_RDP_PASSWORD  the server
+//	OCTAYS_RDP_AUDIO=1                                   run it
 //
 // It types into the session, so the account must reach a desktop without a
 // prompt to answer first.
@@ -40,17 +40,17 @@ func (s *liveSound) length() int {
 }
 
 func TestLiveAudio(t *testing.T) {
-	address := os.Getenv("MOTTY_RDP_ADDR")
-	if address == "" || os.Getenv("MOTTY_RDP_AUDIO") == "" {
-		t.Skip("MOTTY_RDP_ADDR and MOTTY_RDP_AUDIO=1 not set")
+	address := os.Getenv("OCTAYS_RDP_ADDR")
+	if address == "" || os.Getenv("OCTAYS_RDP_AUDIO") == "" {
+		t.Skip("OCTAYS_RDP_ADDR and OCTAYS_RDP_AUDIO=1 not set")
 	}
 	host, portText, found := strings.Cut(address, ":")
 	if !found {
-		t.Fatalf("bad MOTTY_RDP_ADDR %q", address)
+		t.Fatalf("bad OCTAYS_RDP_ADDR %q", address)
 	}
 	port, err := strconv.Atoi(portText)
 	if err != nil {
-		t.Fatalf("bad MOTTY_RDP_ADDR port %q", portText)
+		t.Fatalf("bad OCTAYS_RDP_ADDR port %q", portText)
 	}
 
 	sound := &liveSound{}
@@ -61,9 +61,9 @@ func TestLiveAudio(t *testing.T) {
 	}
 	config := DefaultOptions()
 	config.Host, config.Port = host, port
-	config.Username = os.Getenv("MOTTY_RDP_USER")
-	config.Domain = os.Getenv("MOTTY_RDP_DOMAIN")
-	config.Password = os.Getenv("MOTTY_RDP_PASSWORD")
+	config.Username = os.Getenv("OCTAYS_RDP_USER")
+	config.Domain = os.Getenv("OCTAYS_RDP_DOMAIN")
+	config.Password = os.Getenv("OCTAYS_RDP_PASSWORD")
 	config.VerifyCertificate = func([]byte) error { return nil }
 	config.Sound = func(rate uint32, channels uint16) (io.WriteCloser, error) {
 		t.Logf("sound: server asked for %d Hz, %d channels", rate, channels)

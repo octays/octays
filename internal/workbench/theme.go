@@ -3,7 +3,7 @@ package workbench
 import (
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/highlight"
+	"octays/internal/highlight"
 )
 
 // appearance selects one of the two palettes.

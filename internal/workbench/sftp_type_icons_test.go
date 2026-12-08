@@ -9,7 +9,7 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
 
-	"motty/internal/sftpclient"
+	"octays/internal/sftpclient"
 )
 
 func TestSFTPTypeIconsLoadOneSystemIconPerExtension(t *testing.T) {

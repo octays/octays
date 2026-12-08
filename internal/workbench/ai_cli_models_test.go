@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"motty/internal/ai/cli"
-	"motty/internal/ai/llm"
-	"motty/internal/ai/store"
+	"octays/internal/ai/cli"
+	"octays/internal/ai/llm"
+	"octays/internal/ai/store"
 )
 
 func TestCLISettingsOpenAndProviderSelectionRefreshModels(t *testing.T) {

@@ -8,7 +8,7 @@ import (
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/keymap"
-	"motty/internal/term"
+	"octays/internal/term"
 )
 
 // terminalSelection is anchored to buffer lines, not view rows, so it stays on

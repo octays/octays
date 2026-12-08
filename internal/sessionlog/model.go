@@ -77,10 +77,11 @@ const (
 	ProtocolSerial
 	ProtocolVNC
 	ProtocolRDP
+	ProtocolKubernetes
 )
 
 func (protocol Protocol) valid() bool {
-	return protocol >= ProtocolSSH && protocol <= ProtocolRDP
+	return protocol >= ProtocolSSH && protocol <= ProtocolKubernetes
 }
 
 // Reason is a known, non-sensitive result code. It never carries an error

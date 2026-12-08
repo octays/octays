@@ -9,7 +9,7 @@ import (
 
 	"github.com/shibukawa/hwmediacodec"
 
-	"motty/internal/rdpcore/protocol/egfx"
+	"octays/internal/rdpcore/protocol/egfx"
 )
 
 // h264Supported reports whether this machine has an H.264 decoder the app can

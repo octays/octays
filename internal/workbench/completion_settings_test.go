@@ -8,8 +8,8 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/configstore"
-	"motty/internal/i18n"
+	"octays/internal/configstore"
+	"octays/internal/i18n"
 )
 
 func TestInlineSettingDisablesGhostButKeepsManualCompletion(t *testing.T) {

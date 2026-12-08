@@ -12,7 +12,7 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/i18n"
+	"octays/internal/i18n"
 )
 
 func TestTerminalInputGuardNativeChoiceAndLocaleNotice(t *testing.T) {
@@ -55,7 +55,7 @@ func TestTerminalInputGuardNativeChoiceAndLocaleNotice(t *testing.T) {
 			if preview.Snapshot().Focused != hitInputCancel {
 				t.Fatalf("unsafe initial confirmation focus: %v", preview.Snapshot().Focused)
 			}
-			if output := os.Getenv("MOTTY_INPUT_SCREENSHOTS"); output != "" {
+			if output := os.Getenv("OCTAYS_INPUT_SCREENSHOTS"); output != "" {
 				os.MkdirAll(output, 0700)
 				if err := preview.Screenshot(filepath.Join(output, "input-confirm-"+variant.name+".png")); err != nil {
 					t.Fatal(err)
@@ -81,7 +81,7 @@ func TestTerminalInputGuardNativeChoiceAndLocaleNotice(t *testing.T) {
 			if !found {
 				t.Fatal("locale notice lost its accessible complete hint")
 			}
-			if output := os.Getenv("MOTTY_INPUT_SCREENSHOTS"); output != "" {
+			if output := os.Getenv("OCTAYS_INPUT_SCREENSHOTS"); output != "" {
 				if err := preview.Screenshot(filepath.Join(output, "input-locale-"+variant.name+".png")); err != nil {
 					t.Fatal(err)
 				}
@@ -93,7 +93,7 @@ func TestTerminalInputGuardNativeChoiceAndLocaleNotice(t *testing.T) {
 			if err := preview.Rest(); err != nil {
 				t.Fatal(err)
 			}
-			if output := os.Getenv("MOTTY_INPUT_SCREENSHOTS"); output != "" {
+			if output := os.Getenv("OCTAYS_INPUT_SCREENSHOTS"); output != "" {
 				if err := preview.Screenshot(filepath.Join(output, "input-repair-narrow-"+variant.name+".png")); err != nil {
 					t.Fatal(err)
 				}

@@ -12,10 +12,10 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/ai/cli"
-	"motty/internal/ai/store"
-	"motty/internal/localshell"
-	"motty/internal/term"
+	"octays/internal/ai/cli"
+	"octays/internal/ai/store"
+	"octays/internal/localshell"
+	"octays/internal/term"
 )
 
 var (
@@ -149,7 +149,7 @@ func (s *State) aiStartCLILogin(id string, device bool) {
 		var shell Shell
 		dir := ""
 		if err == nil {
-			dir, err = os.MkdirTemp("", "motty-cli-login-")
+			dir, err = os.MkdirTemp("", "octays-cli-login-")
 		}
 		if err == nil && ctx.Err() == nil {
 			config := localshell.Config{Shell: command.Program, Args: command.Args, Dir: dir, Env: cli.PathEnv(), Cols: 90, Rows: 16, Notify: func() { s.aiPost(func(s *State) { s.aiPumpCLILogin() }) }}

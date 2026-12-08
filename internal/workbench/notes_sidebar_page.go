@@ -3,7 +3,7 @@ package workbench
 import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/workbench/icons"
+	"octays/internal/workbench/icons"
 )
 
 // hitNoteSidebarSurface blocks presses on the panel's blank surface from
@@ -120,7 +120,7 @@ func (s *State) declareNoteSidebarEditor(c ui.C, n *notesUI, width float32) {
 	ui.Column(c).FillWidth().FillHeight().MarginSides(6, 6, 6, 6).Children(func() {
 		ui.Row(c).Height(28).Items(ui.Center).Children(func() {
 			p.title.Bind(&n.title)
-			ui.TextField(c, &p.title, s.noteText("Title", "标题"), s.noteText("Untitled", "无标题"), ui.WithID(hitNoteTitle)).
+			ui.TextField(c, &p.title, s.noteText("Title", "标题"), s.noteText("Untitled", "无标题"), ui.WithID(hitNoteTitle), ui.MaxLength(displayNameMaxRunes)).
 				Height(28).FontSize(16).Grow(1)
 			if hasImages {
 				s.declareNoteToolbarButton(c, hitNoteLoadImages, s.noteText("Load images", "加载图片"), icons.Image, false)

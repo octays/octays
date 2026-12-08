@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/workbench/icons"
+	"octays/internal/workbench/icons"
 )
 
 // terminalRailSpec is the catalog row of one terminal rail tool.

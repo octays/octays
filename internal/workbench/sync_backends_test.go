@@ -14,8 +14,8 @@ import (
 	"sync"
 	"testing"
 
-	"motty/internal/gist"
-	"motty/internal/repofile"
+	"octays/internal/gist"
+	"octays/internal/repofile"
 )
 
 // fakeBucket is one S3 bucket in memory (path-style, ETag per content, If-Match
@@ -97,7 +97,7 @@ func TestSyncMergesTwoComputersThroughS3(t *testing.T) {
 	server, bucket := newFakeBucket(t)
 	first, _, _ := backupTestState(t)
 	configureS3(t, first, server)
-	if first.sync.kind != syncS3 || first.sync.s3.key != "motty/backup.mottybak" || !first.sync.s3.pathStyle {
+	if first.sync.kind != syncS3 || first.sync.s3.key != "octays/backup.octaysbak" || !first.sync.s3.pathStyle {
 		t.Fatalf("settings %+v", first.sync.s3)
 	}
 	saved, _, _ := loadState(first.options.StatePath)
@@ -202,7 +202,7 @@ func newFakeGistAPI(t *testing.T) (*httptest.Server, *fakeGistAPI) {
 			w.WriteHeader(status)
 			json.NewEncoder(w).Encode(map[string]any{
 				"id": "feedbeef", "history": []map[string]string{{"version": fmt.Sprint("v", api.commits)}},
-				"files": map[string]any{"motty-backup.mottybak.b64": map[string]any{"content": api.content}},
+				"files": map[string]any{"octays-backup.octaysbak.b64": map[string]any{"content": api.content}},
 			})
 		}
 		var body struct {
@@ -215,14 +215,14 @@ func newFakeGistAPI(t *testing.T) (*httptest.Server, *fakeGistAPI) {
 			w.Write([]byte("[]"))
 		case r.Method == http.MethodPost && r.URL.Path == "/gists":
 			json.NewDecoder(r.Body).Decode(&body)
-			api.content, api.exists = body.Files["motty-backup.mottybak.b64"].Content, true
+			api.content, api.exists = body.Files["octays-backup.octaysbak.b64"].Content, true
 			api.commits++
 			view(201)
 		case r.URL.Path == "/gists/feedbeef" && api.exists && r.Method == http.MethodGet:
 			view(200)
 		case r.URL.Path == "/gists/feedbeef" && api.exists && r.Method == http.MethodPatch:
 			json.NewDecoder(r.Body).Decode(&body)
-			api.content = body.Files["motty-backup.mottybak.b64"].Content
+			api.content = body.Files["octays-backup.octaysbak.b64"].Content
 			api.commits++
 			view(200)
 		default:
@@ -537,7 +537,7 @@ func newFakeRepository(t *testing.T) (*httptest.Server, *fakeRepository) {
 			write(401, map[string]string{"message": "Bad credentials"})
 			return
 		}
-		const file = "/api/v1/repos/alice/backups/contents/motty/backup.mottybak"
+		const file = "/api/v1/repos/alice/backups/contents/octays/backup.octaysbak"
 		var body struct {
 			Content string `json:"content"`
 			SHA     string `json:"sha"`

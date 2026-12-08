@@ -8,8 +8,8 @@ import (
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/sshconn"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/sshconn"
+	layoutcore "octays/internal/workspace"
 )
 
 // twoWindows makes two windows of one group, side by side on a pretend screen:

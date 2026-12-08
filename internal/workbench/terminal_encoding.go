@@ -7,7 +7,7 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/ui"
 
-	"motty/internal/charset"
+	"octays/internal/charset"
 )
 
 var encodingHits = tree.Feature("terminal-encoding")

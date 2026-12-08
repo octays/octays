@@ -12,9 +12,9 @@ import (
 	"time"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/desktop"
-	rdpdesktop "motty/internal/desktop/rdp"
-	"motty/internal/sshconn"
+	"octays/internal/desktop"
+	rdpdesktop "octays/internal/desktop/rdp"
+	"octays/internal/sshconn"
 )
 
 // pictureOnly is a desktop session with a picture and nothing else: what a

@@ -13,9 +13,9 @@ import (
 	"time"
 
 	"github.com/vivaui/viva/text"
-	"motty/internal/desktop"
-	"motty/internal/desktop/pins"
-	"motty/internal/sshconn"
+	"octays/internal/desktop"
+	"octays/internal/desktop/pins"
+	"octays/internal/sshconn"
 )
 
 func TestVNCIdentityAndAccountPasswordSurviveRestartOutsideHostRecord(t *testing.T) {

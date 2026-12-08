@@ -8,7 +8,7 @@ import (
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/style"
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 // windowKeyRoutes and its pointer and wheel peers deliver an event the way the
@@ -164,8 +164,8 @@ func TestChromeHasOnlyTheControlsThatDoSomething(t *testing.T) {
 	// for a feature.
 	wanted := map[gfx.ID]bool{
 		hitHosts: true, hitWorkspaces: true, hitKeychain: true, hitProxies: true, hitPortForwarding: true,
-		hitKnownHosts: true, hitSnippets: true, hitNotes: true, hitSettings: true, hitWindowSettings: true, hitWindowLocalTerminal: true, hitTerminalOnlyToggle: true, hitSearch: true, hitConnect: true,
-		hitAddHost: true, hitHostsLocalTerminal: true, hitHostFilterAll: true, hitImportMenu: true, hitTheme: true, hitHome: true, hitNewTab: true,
+		hitKnownHosts: true, hitSnippets: true, hitNotes: true, hitSettings: true, hitWindowSettings: true, hitWindowLocalTerminal: true, hitSearch: true, hitConnect: true,
+		hitAddHost: true, hitHostsLocalTerminal: true, hitHostFilterAll: true, hitImportMenu: true, hitTheme: true, hitHome: true, hitNewTab: true, hitStorage: true, hitKubernetes: true,
 	}
 	// A development build also declares the component gallery.
 	for _, id := range devOnlyShellHits() {

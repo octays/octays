@@ -2,8 +2,8 @@
 # terminal paints its word in that color instead of one of the scheme's six
 # named ones.
 #
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
-#   MOTTY_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/highlight_custom_color_e2e.txt
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
+#   OCTAYS_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/highlight_custom_color_e2e.txt
 #
 # The script uses a local terminal, so it needs no SSH fixture.
 
@@ -29,23 +29,23 @@ settle 200
 key cmd+a
 type #50FA7B
 settle 300
-shot /tmp/motty-highlight-custom-color-picker.png
+shot /tmp/octays-highlight-custom-color-picker.png
 click "OK"
 settle 300
 click "Text to find"
 type CUSTOMKEY
-shot /tmp/motty-highlight-custom-color-dialog.png
+shot /tmp/octays-highlight-custom-color-dialog.png
 click "Add"
 settle 500
 expect layout clean
-shot /tmp/motty-highlight-custom-color-rule.png
+shot /tmp/octays-highlight-custom-color-rule.png
 
 # The rule manager keeps the HEX color, and the terminal paints the word in it.
 click "Manage rules"
 settle 400
 waitfor "#50fa7b" 2000
 expect layout clean
-shot /tmp/motty-highlight-custom-color-manager.png
+shot /tmp/octays-highlight-custom-color-manager.png
 click "Done"
 settle 300
 
@@ -56,4 +56,4 @@ key enter
 settle 800
 waitfor "CUSTOMKEY" 3000
 expect layout clean
-shot /tmp/motty-highlight-custom-color-terminal.png
+shot /tmp/octays-highlight-custom-color-terminal.png

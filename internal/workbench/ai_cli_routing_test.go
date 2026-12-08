@@ -2,12 +2,12 @@ package workbench
 
 import (
 	"context"
-	"motty/internal/ai/agent"
-	"motty/internal/ai/cli"
-	"motty/internal/ai/gate"
-	"motty/internal/ai/llm"
-	"motty/internal/ai/store"
-	"motty/internal/i18n"
+	"octays/internal/ai/agent"
+	"octays/internal/ai/cli"
+	"octays/internal/ai/gate"
+	"octays/internal/ai/llm"
+	"octays/internal/ai/store"
+	"octays/internal/i18n"
 	"testing"
 )
 
@@ -76,7 +76,7 @@ func TestSignedOutCLIStillSendsWithoutOfficialLogin(t *testing.T) {
 			session := &optionalAuthSession{requests: make(chan llm.Request, 1)}
 			s.options.AIProvider = func(actual store.Provider) llm.Provider {
 				if actual.Kind != kind || actual.CLIPath != p.CLIPath || actual.HasKey || actual.APIKey != "" {
-					t.Error("CLI route/path changed or Motty vault credentials injected", actual)
+					t.Error("CLI route/path changed or Octays vault credentials injected", actual)
 				}
 				return session
 			}

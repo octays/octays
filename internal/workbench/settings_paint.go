@@ -361,11 +361,6 @@ func (state *State) paintGeneralSettings(page *settingsPage) {
 						state.save()
 					}
 				})
-			// The choice shows the interface in effect; choosing the other one asks
-			// first, so the row only moves once the switch is confirmed.
-			terminalOnly := state.terminalOnly
-			settingsChoiceRow(page, messages.SettingsInterface, "", &terminalOnly, settingsInterfaceChoices[:], state.settingsInterfaceLabel,
-				func() { state.chooseTerminalOnly(terminalOnly) }, nil)
 			settingsSelectRow(page, messages.SettingsTabDoubleClick, "", &state.tabDoubleClick, settingsTabDoubleClickChoices[:], state.settingsTabDoubleClickLabel, nil,
 				func() { state.save() })
 			page.toggleRow(messages.SettingsTabNumbers, "", state.tabNumbers, hitSettingsTabNumbers)
@@ -548,6 +543,8 @@ func (state *State) paintTerminalSettings(page *settingsPage) {
 			page.toggleRow(state.messages.Tools.RightClickPasteRow, state.messages.Tools.RightClickPasteDescription, state.terminalRightClickPaste, hitSettingsRightClickPaste)
 			page.toggleRow(state.messages.Tools.InputClickRow, state.messages.Tools.InputClickDescription, !state.terminalInputClickOff, hitSettingsInputClick)
 			page.toggleRow(state.messages.Tools.LinkPlainClickRow, state.messages.Tools.LinkPlainClickDescription, state.terminalLinkPlainClick, hitSettingsLinkPlainClick)
+			page.toggleRow("trzsz (trz/tsz)", state.messages.Tools.TransferDetection, state.detectTrzsz, hitSettingsTrzsz)
+			page.toggleRow("ZMODEM (lrzsz · rz/sz)", state.messages.Tools.TransferDetection, state.detectZmodem, hitSettingsZmodem)
 			page.toggleRow(state.messages.Tools.BellRow, state.messages.Tools.BellDescription, !state.terminalBellOff, hitSettingsBellToggle)
 			tabTitle := state.tabTitleMode
 			if tabTitle != tabTitleTerminal && tabTitle != tabTitleDirectory {

@@ -6,9 +6,9 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/i18n"
-	"motty/internal/sshconn"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/i18n"
+	"octays/internal/sshconn"
+	layoutcore "octays/internal/workspace"
 )
 
 func TestWorkspaceHeaderAppearsOnlyForManagedWorkspaces(t *testing.T) {

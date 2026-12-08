@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/app"
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 func TestWinSCPImportMenuConfirmsBeforeSavingAndSkipsDuplicates(t *testing.T) {

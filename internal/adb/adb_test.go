@@ -98,8 +98,8 @@ func TestScrcpyCommandPassesTheSelectorWithoutAShell(t *testing.T) {
 func TestLaunchStartsScrcpyWithTheSelector(t *testing.T) {
 	executable := helperExecutable(t)
 	marker := filepath.Join(t.TempDir(), "scrcpy")
-	t.Setenv("MOTTY_SCRCPY_HELPER", "1")
-	t.Setenv("MOTTY_SCRCPY_MARKER", marker)
+	t.Setenv("OCTAYS_SCRCPY_HELPER", "1")
+	t.Setenv("OCTAYS_SCRCPY_MARKER", marker)
 	client := Client{ADB: executable, Scrcpy: executable}
 	if err := client.Launch("R58M123"); err != nil {
 		t.Fatal(err)
@@ -336,18 +336,18 @@ func helperExecutable(t *testing.T) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("MOTTY_ADB_HELPER", "1")
+	t.Setenv("OCTAYS_ADB_HELPER", "1")
 	return executable
 }
 
 func TestMain(m *testing.M) {
-	if os.Getenv("MOTTY_SCRCPY_HELPER") == "1" && len(os.Args) > 2 && os.Args[1] == "--serial" {
-		if marker := os.Getenv("MOTTY_SCRCPY_MARKER"); marker != "" {
+	if os.Getenv("OCTAYS_SCRCPY_HELPER") == "1" && len(os.Args) > 2 && os.Args[1] == "--serial" {
+		if marker := os.Getenv("OCTAYS_SCRCPY_MARKER"); marker != "" {
 			_ = os.WriteFile(marker, []byte(os.Args[2]), 0o600)
 		}
 		return
 	}
-	if os.Getenv("MOTTY_ADB_HELPER") == "1" {
+	if os.Getenv("OCTAYS_ADB_HELPER") == "1" {
 		switch os.Args[1] {
 		case "devices":
 			os.Stdout.WriteString("List of devices attached\nR58M123 device model:Test_Phone transport_id:1\n")

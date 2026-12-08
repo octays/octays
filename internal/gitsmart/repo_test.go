@@ -73,7 +73,7 @@ func newFixture(t *testing.T) *fixture {
 	}))
 	t.Cleanup(server.Close)
 	address, _ := url.Parse(server.URL + "/backups.git")
-	return &fixture{t: t, dir: bare, repo: &Repo{URL: address, User: fixtureUser, Token: fixtureToken, HTTP: server.Client(), Agent: "motty-test"}}
+	return &fixture{t: t, dir: bare, repo: &Repo{URL: address, User: fixtureUser, Token: fixtureToken, HTTP: server.Client(), Agent: "octays-test"}}
 }
 
 // seed commits files to the repository's main branch with git itself.
@@ -122,7 +122,7 @@ func (f *fixture) put(path string, data []byte) error {
 	if err != nil {
 		return err
 	}
-	commit := NewCommit(replacement.Tree, head, "Motty", "motty@localhost", "Motty encrypted backup", time.Now())
+	commit := NewCommit(replacement.Tree, head, "Octays", "octays@localhost", "Octays encrypted backup", time.Now())
 	return f.repo.Push(ctx, advert, "refs/heads/main", old, commit.ID(), append(replacement.Objects, commit))
 }
 
@@ -137,18 +137,18 @@ func TestPushThenReadBack(t *testing.T) {
 		t.Fatal("a new repository should have no refs")
 	}
 	first := bytes.Repeat([]byte("first backup\x00\xff"), 1000)
-	if err := f.put("motty/backup.mottybak", first); err != nil {
+	if err := f.put("octays/backup.octaysbak", first); err != nil {
 		t.Fatal(err)
 	}
 	second := []byte("second backup")
-	if err := f.put("motty/backup.mottybak", second); err != nil {
+	if err := f.put("octays/backup.octaysbak", second); err != nil {
 		t.Fatal(err)
 	}
 	git(t, f.dir, nil, "fsck", "--strict")
 	if got := strings.Fields(git(t, f.dir, nil, "rev-list", "--count", "main")); got[0] != "2" {
 		t.Fatalf("each upload should be a commit, the history has %s", got[0])
 	}
-	if got := git(t, f.dir, nil, "show", "main:motty/backup.mottybak"); got != string(second) {
+	if got := git(t, f.dir, nil, "show", "main:octays/backup.octaysbak"); got != string(second) {
 		t.Fatalf("git reads %q back", got)
 	}
 
@@ -164,20 +164,20 @@ func TestPushThenReadBack(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	id, data, found, err := objects.Lookup(head, "motty/backup.mottybak")
+	id, data, found, err := objects.Lookup(head, "octays/backup.octaysbak")
 	if err != nil || !found || !bytes.Equal(data, second) {
 		t.Fatalf("Lookup = %q, %v, %v", data, found, err)
 	}
-	if want := strings.TrimSpace(git(t, f.dir, nil, "rev-parse", "main:motty/backup.mottybak")); id != want {
+	if want := strings.TrimSpace(git(t, f.dir, nil, "rev-parse", "main:octays/backup.octaysbak")); id != want {
 		t.Fatalf("blob id %s, git says %s", id, want)
 	}
-	if _, _, found, err := objects.Lookup(head, "motty/other"); err != nil || found {
+	if _, _, found, err := objects.Lookup(head, "octays/other"); err != nil || found {
 		t.Fatalf("a file that is not there: found=%v err=%v", found, err)
 	}
-	if _, _, _, err := objects.Lookup(head, "motty"); !errors.Is(err, ErrIsDirectory) {
+	if _, _, _, err := objects.Lookup(head, "octays"); !errors.Is(err, ErrIsDirectory) {
 		t.Fatalf("a folder is not the file: %v", err)
 	}
-	if _, _, _, err := objects.Lookup(head, "motty/backup.mottybak/inside"); !errors.Is(err, ErrNotFile) {
+	if _, _, _, err := objects.Lookup(head, "octays/backup.octaysbak/inside"); !errors.Is(err, ErrNotFile) {
 		t.Fatalf("a file is not a folder: %v", err)
 	}
 }
@@ -187,15 +187,15 @@ func TestPushThenReadBack(t *testing.T) {
 func TestPushKeepsTheRestOfTheRepository(t *testing.T) {
 	f := newFixture(t)
 	f.seed(map[string]string{
-		"README.md":              "hello\n",
-		"bin/run.sh":             "#!/bin/sh\n",
-		"motty/notes.txt":        "notes\n",
-		"motty/backup.mottybak":  "old",
-		"docs/a/b/c.txt":         "deep\n",
-		"a file with spaces.txt": "x\n",
+		"README.md":               "hello\n",
+		"bin/run.sh":              "#!/bin/sh\n",
+		"octays/notes.txt":        "notes\n",
+		"octays/backup.octaysbak": "old",
+		"docs/a/b/c.txt":          "deep\n",
+		"a file with spaces.txt":  "x\n",
 	}, "bin/run.sh")
 	before := git(t, f.dir, nil, "ls-tree", "-r", "main")
-	if err := f.put("motty/backup.mottybak", []byte("new")); err != nil {
+	if err := f.put("octays/backup.octaysbak", []byte("new")); err != nil {
 		t.Fatal(err)
 	}
 	if err := f.put("elsewhere/deeper/backup", []byte("another")); err != nil {
@@ -204,7 +204,7 @@ func TestPushKeepsTheRestOfTheRepository(t *testing.T) {
 	git(t, f.dir, nil, "fsck", "--strict")
 	after := git(t, f.dir, nil, "ls-tree", "-r", "main")
 	for _, line := range strings.Split(strings.TrimSpace(before), "\n") {
-		if strings.HasSuffix(line, "motty/backup.mottybak") {
+		if strings.HasSuffix(line, "octays/backup.octaysbak") {
 			continue
 		}
 		if !strings.Contains(after, line) {
@@ -243,17 +243,17 @@ func TestPushRefusedWhenTheBranchMoved(t *testing.T) {
 	git(t, work, nil, "commit", "-m", "elsewhere")
 	git(t, work, nil, "push", "origin", "HEAD:main")
 
-	replacement, err := objects.Replace(head, "motty/backup.mottybak", []byte("late"))
+	replacement, err := objects.Replace(head, "octays/backup.octaysbak", []byte("late"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	commit := NewCommit(replacement.Tree, head, "Motty", "motty@localhost", "late", time.Now())
+	commit := NewCommit(replacement.Tree, head, "Octays", "octays@localhost", "late", time.Now())
 	err = f.repo.Push(ctx, advert, "refs/heads/main", head, commit.ID(), append(replacement.Objects, commit))
 	var rejected *RejectedError
 	if !errors.As(err, &rejected) {
 		t.Fatalf("a push over a moved branch should be refused, got %v", err)
 	}
-	if got := git(t, f.dir, nil, "ls-tree", "-r", "--name-only", "main"); strings.Contains(got, "motty") {
+	if got := git(t, f.dir, nil, "ls-tree", "-r", "--name-only", "main"); strings.Contains(got, "octays") {
 		t.Fatalf("the refused push landed:\n%s", got)
 	}
 }

@@ -5,8 +5,8 @@ import (
 
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/i18n"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/i18n"
+	layoutcore "octays/internal/workspace"
 )
 
 func TestTabColorChangesOnlyTargetAndPersists(t *testing.T) {

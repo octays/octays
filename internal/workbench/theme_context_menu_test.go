@@ -3,7 +3,7 @@ package workbench
 import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/i18n"
+	"octays/internal/i18n"
 	"strings"
 	"testing"
 )

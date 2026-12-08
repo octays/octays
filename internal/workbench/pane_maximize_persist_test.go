@@ -3,7 +3,7 @@ package workbench
 import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/keymap"
-	layoutcore "motty/internal/workspace"
+	layoutcore "octays/internal/workspace"
 	"reflect"
 	"testing"
 )

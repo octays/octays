@@ -11,7 +11,7 @@ import (
 	"github.com/vivaui/viva/text"
 	"github.com/vivaui/viva/ui"
 
-	"motty/internal/fuzzy"
+	"octays/internal/fuzzy"
 )
 
 // commandPaletteHits is the place of the controls this file paints.
@@ -196,11 +196,6 @@ func (state *State) rebuildCommandPalette() {
 	}
 	if !state.elevated {
 		palette.add(messages.NavSettings, hitSettings)
-		if full {
-			palette.add(messages.SettingsInterfaceTerminalOnlyOn, hitTerminalOnlyToggle)
-		} else {
-			palette.add(messages.SettingsInterfaceTerminalOnlyOff, hitTerminalOnlyToggle)
-		}
 	}
 	state.devAddPaletteCommands(palette)
 	if state.options.NewWindow != nil {

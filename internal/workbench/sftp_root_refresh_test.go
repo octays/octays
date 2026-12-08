@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/sftpclient"
+	"octays/internal/sftpclient"
 )
 
 func setupLinuxRootFixture(t *testing.T, remote *workbenchSFTPRemote, when time.Time) {
@@ -189,7 +189,7 @@ func TestSFTPReturnToRootWithReverseSyncDoesNotDoubleRefresh(t *testing.T) {
 	waitSFTP(t, state, session, func(v *sftpView) bool {
 		return !v.busy && v.path == "/" && len(v.rows) == 8 && v.rows[0].entry.Name == "bin" && v.rows[0].entry.LinkDir
 	})
-	shell.say(folderSyncMarker(session, "C") + "\x1b]133;D;0;motty=" + session.term.folderToken + "\a" +
+	shell.say(folderSyncMarker(session, "C") + "\x1b]133;D;0;octays=" + session.term.folderToken + "\a" +
 		folderSyncMarker(session, "A") + "\x1b]7;file://box/\a" + folderSyncMarker(session, "B"))
 	state.Wake()
 
@@ -198,7 +198,7 @@ func TestSFTPReturnToRootWithReverseSyncDoesNotDoubleRefresh(t *testing.T) {
 	waitSFTP(t, state, session, func(v *sftpView) bool {
 		return !v.busy && v.path == "/etc"
 	})
-	shell.say(folderSyncMarker(session, "C") + "\x1b]133;D;0;motty=" + session.term.folderToken + "\a" +
+	shell.say(folderSyncMarker(session, "C") + "\x1b]133;D;0;octays=" + session.term.folderToken + "\a" +
 		folderSyncMarker(session, "A") + "\x1b]7;file://box/etc\a" + folderSyncMarker(session, "B"))
 	state.Wake()
 
@@ -227,7 +227,7 @@ func TestSFTPReturnToRootWithReverseSyncDoesNotDoubleRefresh(t *testing.T) {
 	// Shell executes the reverse-synced `builtin cd -- '/'`. That internal cd
 	// must not trigger a second SFTP refresh of "/".
 	readsAfterNav := remote.readCount("/")
-	shell.say(folderSyncMarker(session, "C") + "\x1b]133;D;0;motty=" + session.term.folderToken + "\a" +
+	shell.say(folderSyncMarker(session, "C") + "\x1b]133;D;0;octays=" + session.term.folderToken + "\a" +
 		folderSyncMarker(session, "A") + "\x1b]7;file://box/\a" + folderSyncMarker(session, "B"))
 	for range 20 {
 		state.Wake()

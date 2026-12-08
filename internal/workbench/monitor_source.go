@@ -1,8 +1,8 @@
 package workbench
 
 import (
-	"motty/internal/remotestats"
-	"motty/internal/sshconn"
+	"octays/internal/remotestats"
+	"octays/internal/sshconn"
 )
 
 // sessionRunner is where a session's fixed commands run: an authenticated

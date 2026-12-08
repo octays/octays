@@ -12,8 +12,8 @@ import (
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/charset"
-	"motty/internal/sftpclient"
+	"octays/internal/charset"
+	"octays/internal/sftpclient"
 )
 
 var (

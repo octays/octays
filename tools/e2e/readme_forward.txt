@@ -1,8 +1,8 @@
 # The README's port-forwarding shot (assets/readme-forward.png): local rules
 # through a saved host, filling the table the same way the host list is filled.
 #
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
-#   MOTTY_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/readme_forward.txt
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
+#   OCTAYS_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/readme_forward.txt
 #
 # The host catalog is the same fixture as readme_hosts.txt, so the rules point at
 # services the next picture already lists instead of invented addresses.

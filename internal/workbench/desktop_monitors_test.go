@@ -8,7 +8,7 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/desktop"
+	"octays/internal/desktop"
 )
 
 // monitorDesktop is a server that takes several monitors, as an RDP server

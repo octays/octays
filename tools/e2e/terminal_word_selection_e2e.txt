@@ -2,7 +2,7 @@
 # version, not one fragment of it, without configuring word separators. Needs a
 # headless build and a local shell only.
 #
-#   go build -tags vivahead,dev -o /tmp/motty-head ./cmd/motty
+#   go build -tags vivahead,dev -o /tmp/octays-head ./cmd/octays
 #   python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/terminal_word_selection_e2e.txt
 #
 # What to look for: every clip reply holds the whole token, and the shot shows
@@ -19,7 +19,7 @@ settle 400
 # The path on its own row: a double click anywhere inside it takes all of it.
 dblclick 43 82
 settle 200
-shot /tmp/motty-word-selection.png
+shot /tmp/octays-word-selection.png
 key ctrl+shift+c
 clip
 

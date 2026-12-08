@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"motty/internal/sshconfig"
-	"motty/internal/sshconn"
-	"motty/internal/vault"
+	"octays/internal/sshconfig"
+	"octays/internal/sshconn"
+	"octays/internal/vault"
 )
 
 type agentHostMode uint8

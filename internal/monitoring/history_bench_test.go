@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/remotestats"
+	"octays/internal/remotestats"
 )
 
 // BenchmarkRetainedHistoryRead measures the snapshot a dashboard row asks for

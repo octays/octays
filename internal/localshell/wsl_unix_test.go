@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/sshconn"
-	"motty/internal/term"
+	"octays/internal/sshconn"
+	"octays/internal/term"
 )
 
 // fakeWSLPath stands in for the wslpath of a distribution called Fake: the
@@ -28,7 +28,7 @@ esac
 // fakeGetent answers for the passwd entry of the user whose login shell the
 // test is about; the script asks for it with getent, as WSL's distributions have.
 const fakeGetent = `#!/bin/sh
-printf 'user:x:1000:1000::%s:%s\n' "$HOME" "$MOTTY_TEST_LOGIN_SHELL"
+printf 'user:x:1000:1000::%s:%s\n' "$HOME" "$OCTAYS_TEST_LOGIN_SHELL"
 `
 
 func fakeWindowsPath(linux string) string {
@@ -75,7 +75,7 @@ func TestWSLScriptStartsTheLoginShellAndReportsWindowsFolders(t *testing.T) {
 				Shell: "/bin/sh", Args: []string{"-c", wslCommandLine(script), "sh"}, Dir: home, Cols: 120, Rows: 24,
 				// The Windows folder is given in the other spelling on purpose.
 				Env: []string{
-					"HOME=" + home, "ZDOTDIR=" + home, "SHELL=/bin/sh", "MOTTY_TEST_LOGIN_SHELL=" + program, "TMPDIR=" + runtimeDir,
+					"HOME=" + home, "ZDOTDIR=" + home, "SHELL=/bin/sh", "OCTAYS_TEST_LOGIN_SHELL=" + program, "TMPDIR=" + runtimeDir,
 					"PATH=" + tools + string(os.PathListSeparator) + os.Getenv("PATH"), "LANG=en_US.UTF-8",
 					WSLDirectoryVariable + "=" + fakeWindowsDrivePath(startDir),
 				},
@@ -160,7 +160,7 @@ func TestWSLScriptFallsBackToAPlainLoginShellForOtherShells(t *testing.T) {
 	script := sshconn.WSLIntegrationScript("wsl-test-token", WSLDirectoryVariable)
 	shell, wakes := start(t, Config{
 		Shell: "/bin/sh", Args: []string{"-c", wslCommandLine(script), "sh"}, Dir: home,
-		Env: []string{"HOME=" + home, "SHELL=/bin/sh", "MOTTY_TEST_LOGIN_SHELL=/bin/sh", "PATH=" + tools + string(os.PathListSeparator) + os.Getenv("PATH")},
+		Env: []string{"HOME=" + home, "SHELL=/bin/sh", "OCTAYS_TEST_LOGIN_SHELL=/bin/sh", "PATH=" + tools + string(os.PathListSeparator) + os.Getenv("PATH")},
 	})
 	shell.Write([]byte("echo plain-shell-$((6*7))\n"))
 	until(t, shell, wakes, "plain-shell-42")

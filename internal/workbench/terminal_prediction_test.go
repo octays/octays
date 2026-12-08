@@ -10,7 +10,7 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/term"
+	"octays/internal/term"
 )
 
 // echoed plays what a server does with typed text: it arrives after delay, is

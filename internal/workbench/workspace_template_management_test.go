@@ -8,7 +8,7 @@ import (
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
-	"motty/internal/i18n"
+	"octays/internal/i18n"
 )
 
 func TestWorkspaceTemplateMenuOpensFromPointerAndKeyboard(t *testing.T) {

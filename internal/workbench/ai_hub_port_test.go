@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"motty/internal/ai/store"
+	"octays/internal/ai/store"
 )
 
 // A copy of the application that remembers no port must try the default every

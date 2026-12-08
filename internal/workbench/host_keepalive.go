@@ -10,7 +10,7 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
 
-	"motty/internal/cmdhistory"
+	"octays/internal/cmdhistory"
 )
 
 // idleKeepAlivePreset is the interval the form offers. The custom preset reads

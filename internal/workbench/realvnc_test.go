@@ -15,11 +15,11 @@ import (
 	"time"
 
 	"github.com/vivaui/viva/text"
-	"motty/internal/desktop"
-	"motty/internal/desktop/pins"
-	"motty/internal/rfb"
-	"motty/internal/sshconn"
-	"motty/internal/vault"
+	"octays/internal/desktop"
+	"octays/internal/desktop/pins"
+	"octays/internal/rfb"
+	"octays/internal/sshconn"
+	"octays/internal/vault"
 )
 
 type encryptedVNC struct{ *pictureOnly }

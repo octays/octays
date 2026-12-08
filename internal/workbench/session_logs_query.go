@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"motty/internal/sessionlog"
+	"octays/internal/sessionlog"
 )
 
 type sessionLogListItem struct {

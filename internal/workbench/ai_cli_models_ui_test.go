@@ -10,9 +10,9 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/ai/llm"
-	"motty/internal/ai/store"
-	"motty/internal/i18n"
+	"octays/internal/ai/llm"
+	"octays/internal/ai/store"
+	"octays/internal/i18n"
 )
 
 func TestCLIModelDiscoveryPickerThroughNativeInput(t *testing.T) {
@@ -55,7 +55,7 @@ func TestCLIModelDiscoveryPickerThroughNativeInput(t *testing.T) {
 			if !s.aiIsDefault("cli", "vendor/chat-two") {
 				t.Fatal("native input did not select the discovered model")
 			}
-			if dir := os.Getenv("MOTTY_CLI_MODELS_SCREENSHOTS"); dir != "" {
+			if dir := os.Getenv("OCTAYS_CLI_MODELS_SCREENSHOTS"); dir != "" {
 				if err := os.MkdirAll(dir, 0700); err != nil {
 					t.Fatal(err)
 				}

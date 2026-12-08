@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/termsize"
+	"octays/internal/termsize"
 )
 
 // floodChunk is one read's worth of the plain monitoring lines a program like
@@ -79,7 +79,7 @@ func (shell *floodShell) Close() {
 // A shell that keeps printing must not let the pump's unparsed backlog grow
 // without bound: the reader blocks on the shell's bounded buffer, so the pump
 // has to leave output there instead of pulling all of it into rx every wake.
-// Otherwise a program that floods (t8y2/motty#976: herdr redraws while codex
+// Otherwise a program that floods (t8y2/octays#976: herdr redraws while codex
 // streams) grows rx until the process is OOM-killed.
 func TestPumpBacklogStaysBoundedUnderFlood(t *testing.T) {
 	state, _, _, inner := liveSession(t)

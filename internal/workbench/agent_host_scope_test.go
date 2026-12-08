@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/ai/gate"
-	"motty/internal/ai/store"
-	"motty/internal/ai/tools"
+	"octays/internal/ai/gate"
+	"octays/internal/ai/store"
+	"octays/internal/ai/tools"
 )
 
 func TestServeAgentMCPHostScope(t *testing.T) {

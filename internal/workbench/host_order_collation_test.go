@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"motty/internal/i18n"
+	"octays/internal/i18n"
 )
 
 func chineseNameOrderState(t *testing.T) *State {

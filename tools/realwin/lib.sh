@@ -1,6 +1,6 @@
 # Source this file. Helpers for driving the physical Windows machine.
 #
-# Endpoint comes from MOTTY_WIN_REAL_HOST / MOTTY_WIN_REAL_USER in
+# Endpoint comes from OCTAYS_WIN_REAL_HOST / OCTAYS_WIN_REAL_USER in
 # tools/realwin/local.sh, which is git-ignored.
 #
 # An SSH login on Windows lives in session 0 and cannot see the desktop. Anything that
@@ -8,15 +8,15 @@
 # the user's interactive session (rw_desktop). Plain commands run over SSH (rw_ssh).
 here=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]:-$0}")" && pwd)
 if [ -f "$here/local.sh" ]; then . "$here/local.sh"; fi
-: "${MOTTY_WIN_REAL_HOST:?set MOTTY_WIN_REAL_HOST (see tools/realwin/local.example.sh)}"
-: "${MOTTY_WIN_REAL_USER:?set MOTTY_WIN_REAL_USER}"
-RW_TARGET="$MOTTY_WIN_REAL_USER@$MOTTY_WIN_REAL_HOST"
+: "${OCTAYS_WIN_REAL_HOST:?set OCTAYS_WIN_REAL_HOST (see tools/realwin/local.example.sh)}"
+: "${OCTAYS_WIN_REAL_USER:?set OCTAYS_WIN_REAL_USER}"
+RW_TARGET="$OCTAYS_WIN_REAL_USER@$OCTAYS_WIN_REAL_HOST"
 RW_SSH_OPTS=(-o BatchMode=yes -o ConnectTimeout=10)
 # Remote work directory, relative to the user's profile. Everything we create lives here.
 RW_DIR='mt-probe'
-RW_HOME="C:/Users/$MOTTY_WIN_REAL_USER"
+RW_HOME="C:/Users/$OCTAYS_WIN_REAL_USER"
 RW_WORK="$RW_HOME/$RW_DIR"
-RW_WORK_WIN="C:\\Users\\$MOTTY_WIN_REAL_USER\\$RW_DIR"
+RW_WORK_WIN="C:\\Users\\$OCTAYS_WIN_REAL_USER\\$RW_DIR"
 
 # rw_ssh CMD...   run a cmd.exe command line; output converted from GBK
 rw_ssh() { ssh "${RW_SSH_OPTS[@]}" "$RW_TARGET" "$@" 2>&1 | iconv -f GBK -t UTF-8 2>/dev/null || true; }

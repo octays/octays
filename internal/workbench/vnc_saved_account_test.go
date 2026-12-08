@@ -6,9 +6,9 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/text"
-	"motty/internal/desktop"
-	"motty/internal/sshconn"
-	"motty/internal/vault"
+	"octays/internal/desktop"
+	"octays/internal/sshconn"
+	"octays/internal/vault"
 )
 
 func TestVNCSingleSavedSystemAccountConnectsWithoutCredentialPrompt(t *testing.T) {

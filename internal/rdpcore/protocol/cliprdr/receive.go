@@ -71,7 +71,7 @@ var (
 const fileResponseTimeout = 60 * time.Second
 
 // fileStagePrefix names the directories this side makes for received files.
-const fileStagePrefix = "motty-rdp-clipboard-"
+const fileStagePrefix = "octays-rdp-clipboard-"
 
 // fileContentsResponse is one CB_FILECONTENTS_RESPONSE, handed to the
 // download goroutine that asked for it.

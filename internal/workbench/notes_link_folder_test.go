@@ -98,7 +98,7 @@ func TestLinkedFolderFollowsFilesAppearingChangingAndMoving(t *testing.T) {
 	writeTree(t, root, map[string]string{"a.md": "alpha edited elsewhere"})
 	settle(t, s, "the edit", func() bool { n, _ := noteByTitle(s, "a"); return n.Body == "alpha edited elsewhere" })
 
-	// A rename keeps the note, and with it what Motty holds about it.
+	// A rename keeps the note, and with it what Octays holds about it.
 	keep, _ := noteByTitle(s, "keep")
 	s.notes.list[s.noteIndex(keep.ID)].Tags = []string{"important"}
 	if err := os.Rename(filepath.Join(root, "keep.md"), filepath.Join(root, "renamed.md")); err != nil {
@@ -187,9 +187,9 @@ func TestNewNoteInALinkedFolderMakesAFile(t *testing.T) {
 	if _, err := os.Stat(n.Link.Path); err != nil {
 		t.Fatal(err)
 	}
-	s.EditorFor(hitNoteBody).Insert("typed in Motty")
+	s.EditorFor(hitNoteBody).Insert("typed in Octays")
 	s.save()
-	if got := readFile(t, n.Link.Path); got != "typed in Motty" {
+	if got := readFile(t, n.Link.Path); got != "typed in Octays" {
 		t.Fatalf("the file holds %q", got)
 	}
 	s.Click(hitNoteAdd)

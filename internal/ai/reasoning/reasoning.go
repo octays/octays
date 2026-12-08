@@ -6,7 +6,7 @@ import (
 	"math"
 	"slices"
 
-	"motty/internal/ai/store"
+	"octays/internal/ai/store"
 )
 
 // 标准化思考档位枚举（对齐行业标准）

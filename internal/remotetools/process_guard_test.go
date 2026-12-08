@@ -59,7 +59,7 @@ func TestGuardedProcessActionsDoNotAcceptAnEmptySuccess(t *testing.T) {
 }
 
 func TestGuardedProcessActionAcknowledgementMustMatchItsNonce(t *testing.T) {
-	runner := &fixedRunner{output: "motty-guard-00000000000000000000000000000000:ok\n"}
+	runner := &fixedRunner{output: "octays-guard-00000000000000000000000000000000:ok\n"}
 	err := ReniceProcess(context.Background(), runner, Process{PID: 42, StartIdentity: "linux:" + guardBoot + ":100"}, 0)
 	if !errors.Is(err, ErrProcessUnverifiable) {
 		t.Fatalf("unrelated acknowledgement trusted: %v", err)

@@ -63,7 +63,7 @@ func TestACleanRunLeavesNoCrashReport(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	session.Write([]byte("motty: started\n"))
+	session.Write([]byte("octays: started\n"))
 	session.Close()
 	session.Close()
 
@@ -79,7 +79,7 @@ func TestACleanRunLeavesNoCrashReport(t *testing.T) {
 		t.Fatalf("a clean run was reported as a crash: %s", next.PreviousCrash)
 	}
 	logged, _ := os.ReadFile(filepath.Join(dir, logName))
-	if !strings.Contains(string(logged), "motty: started") {
+	if !strings.Contains(string(logged), "octays: started") {
 		t.Fatalf("log = %q", logged)
 	}
 }

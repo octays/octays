@@ -3,9 +3,9 @@
 # commands for real:
 #
 #   (cd tools/e2esshd && go build -o /tmp/e2esshd . && E2E_ALLOW_EXEC=1 /tmp/e2esshd 2222) &
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
 #   dir=$(mktemp -d)
-#   MOTTY_LANG=en MOTTY_DATA_DIR=$dir python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/remote_tools_e2e.txt
+#   OCTAYS_LANG=en OCTAYS_DATA_DIR=$dir python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/remote_tools_e2e.txt
 #
 # The process list is this computer's own; docker is probably absent here, and
 # the dialog must say so instead of showing an empty table.

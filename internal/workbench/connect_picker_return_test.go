@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/text"
-	layoutcore "motty/internal/workspace"
+	layoutcore "octays/internal/workspace"
 )
 
 // Closing the host editor that the new-tab connect picker opened brings the

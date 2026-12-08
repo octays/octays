@@ -5,7 +5,7 @@
 (commit `0284bd652aab3dfff5b0b74945c23901d7537b61`), MIT licensed; its licence
 text is `LICENSE` here.
 
-It is a copy and not a `go.mod` dependency because Motty needs a different
+It is a copy and not a `go.mod` dependency because Octays needs a different
 scheduler (no resident ticker), the shutdown handshake, caller-supplied
 datagrams and the server's echo acknowledgement for local prediction, and
 because the upstream module's other dependencies (`creack/pty`, `vt-go`,
@@ -37,4 +37,4 @@ Kept from upstream: `ocb.go`, `pb.go` and the fragment framing in
 500-byte send MTU rather than upstream's 1300, which also stays below the IPv6
 minimum MTU. `ocb_test.go`, `fragment_test.go` and `pb_test.go` are upstream
 tests, including RFC 7253 vectors for OCB3; `transport_test.go`,
-`client_test.go`, `interop_test.go` and `fuzz_test.go` are Motty's.
+`client_test.go`, `interop_test.go` and `fuzz_test.go` are Octays's.

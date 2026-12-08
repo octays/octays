@@ -79,7 +79,7 @@ func TestChromelessDesktopShowsThePictureAlone(t *testing.T) {
 		t.Fatal("a chromeless page still paints the bar's scaling buttons")
 	}
 	// The picture's edges are the remote's own taskbar and panels: nothing of
-	// Motty's lies over them to hide them or take their clicks (#1800).
+	// Octays's lies over them to hide them or take their clicks (#1800).
 	state.terminalShowLatency = true
 	canvas = paintDesk(state)
 	for _, id := range []gfx.ID{hitDesktopCapture, hitDesktopLatency} {

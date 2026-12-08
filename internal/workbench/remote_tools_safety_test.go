@@ -9,7 +9,7 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/remotetools"
+	"octays/internal/remotetools"
 )
 
 func TestRemoteProcessRefreshFailurePreservesStaleRowsAndRecovers(t *testing.T) {

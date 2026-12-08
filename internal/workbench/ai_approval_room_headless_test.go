@@ -10,7 +10,7 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/ai/risk"
+	"octays/internal/ai/risk"
 )
 
 // openApprovalRoomView opens a real headless window on an Agent panel at its
@@ -62,7 +62,7 @@ func openApprovalRoomView(t *testing.T, width, height, lines int) (*State, *head
 
 func approvalRoomShot(t *testing.T, view *headless.Session, name string) {
 	t.Helper()
-	if dir := os.Getenv("MOTTY_AI_APPROVAL_SCREENSHOTS"); dir != "" {
+	if dir := os.Getenv("OCTAYS_AI_APPROVAL_SCREENSHOTS"); dir != "" {
 		if err := view.Screenshot(filepath.Join(dir, name+".png")); err != nil {
 			t.Logf("screenshot unavailable: %v", err)
 		}

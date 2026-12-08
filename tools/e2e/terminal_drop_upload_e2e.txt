@@ -3,10 +3,10 @@
 # machine's file system, so the upload can be read back with `ls -l`.
 #
 #   (cd tools/e2esshd && go build -o /tmp/e2esshd-drop .)
-#   go build -tags vivahead,dev -o /tmp/motty-head-drop ./cmd/motty
+#   go build -tags vivahead,dev -o /tmp/octays-head-drop ./cmd/octays
 #   /tmp/e2esshd-drop 2261 &
 #   rm -rf /tmp/drop-dest && echo dropped > /tmp/drop-me.txt
-#   MOTTY_LANG=en MOTTY_HEAD=/tmp/motty-head-drop \
+#   OCTAYS_LANG=en OCTAYS_HEAD=/tmp/octays-head-drop \
 #     python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/terminal_drop_upload_e2e.txt
 #
 # What to look for: the hover reports ok accepted, the screenshot taken while

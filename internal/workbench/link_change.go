@@ -3,8 +3,8 @@ package workbench
 import (
 	"context"
 
-	"motty/internal/linkwatch"
-	"motty/internal/sshconn"
+	"octays/internal/linkwatch"
+	"octays/internal/sshconn"
 )
 
 // verifier is a connection that can be asked, once, whether its transport still

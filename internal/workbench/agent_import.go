@@ -7,7 +7,7 @@ import (
 	"github.com/vivaui/viva/ui"
 )
 
-// Importing hosts through an AI agent. Motty gives the person a prompt to hand
+// Importing hosts through an AI agent. Octays gives the person a prompt to hand
 // to their agent; the agent turns whatever it can read (a spreadsheet, a wiki
 // page, another client's export) into a plain host catalog, and the person
 // copies that back. Only the plain catalog is accepted, which never carries
@@ -26,7 +26,7 @@ var (
 // agentImportPrompt is the instruction handed to the agent. It is a protocol
 // artifact, not interface text: the agent reads it, so it stays in one
 // language and is not translated with the interface.
-const agentImportPrompt = `Convert the server/connection list I give you (or that you can find in the files I point you to) into a Motty host catalog, and output ONLY one JSON document, with no commentary.
+const agentImportPrompt = `Convert the server/connection list I give you (or that you can find in the files I point you to) into a Octays host catalog, and output ONLY one JSON document, with no commentary.
 
 Rules:
 - Include connection metadata only. NEVER read, include or output passwords, private keys, tokens or passphrases, even if they are present in the source.
@@ -35,7 +35,7 @@ Rules:
 
 Schema:
 {
-  "format": "motty-host-catalog",
+  "format": "octays-host-catalog",
   "version": 1,
   "hosts": [
     {

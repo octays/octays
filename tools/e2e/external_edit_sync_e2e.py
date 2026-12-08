@@ -32,11 +32,11 @@ def free_port():
 
 
 def verify():
-    with tempfile.TemporaryDirectory(prefix="motty-external-edit-e2e-") as scratch:
+    with tempfile.TemporaryDirectory(prefix="octays-external-edit-e2e-") as scratch:
         root = Path(scratch)
-        binary = Path(os.environ.get("MOTTY_HEAD", str(root / "motty-head")))
-        if "MOTTY_HEAD" not in os.environ:
-            subprocess.run(["go", "build", "-tags", "vivahead", "-o", str(binary), "./cmd/motty"], cwd=ROOT, check=True)
+        binary = Path(os.environ.get("OCTAYS_HEAD", str(root / "octays-head")))
+        if "OCTAYS_HEAD" not in os.environ:
+            subprocess.run(["go", "build", "-tags", "vivahead", "-o", str(binary), "./cmd/octays"], cwd=ROOT, check=True)
         server_binary = root / "e2esshd"
         subprocess.run(["go", "build", "-o", str(server_binary), "."], cwd=ROOT / "tools/e2esshd", check=True)
         port = free_port()
@@ -54,12 +54,12 @@ def verify():
                     remote_file = Path(line.removeprefix("sftp root ").strip()) / "alpha.txt"
                     break
             home = root / "home"
-            data = home / "motty-data"
+            data = home / "octays-data"
             data.mkdir(parents=True)
             process = subprocess.Popen([str(binary)], cwd=ROOT,
                                        env=dict(os.environ, VIVA_HEADLESS="1", HOME=str(home),
                                                 TMPDIR=str(root), TEMP=str(root), TMP=str(root),
-                                                MOTTY_DATA_DIR=str(data), MOTTY_LANG="zh-CN"),
+                                                OCTAYS_DATA_DIR=str(data), OCTAYS_LANG="zh-CN"),
                                        stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                        stderr=subprocess.PIPE, text=True, bufsize=1)
             try:

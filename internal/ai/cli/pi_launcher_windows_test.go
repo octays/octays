@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"motty/internal/ai/llm"
-	"motty/internal/ai/store"
+	"octays/internal/ai/llm"
+	"octays/internal/ai/store"
 )
 
 func writePiLauncherFixture(t *testing.T, path, contents string) {
@@ -59,7 +59,7 @@ func piNodeFixture(t *testing.T, dir string) string {
 }
 
 func TestPiLauncherNodeHelper(t *testing.T) {
-	if os.Getenv("MOTTY_TEST_PI_LAUNCHER") != "yes" {
+	if os.Getenv("OCTAYS_TEST_PI_LAUNCHER") != "yes" {
 		return
 	}
 	raw, _ := json.Marshal(os.Args)
@@ -102,7 +102,7 @@ func TestPiLaunchersUseSelectedInstallAndManifestEntry(t *testing.T) {
 			}
 			c.args = append([]string{"-test.run=^TestPiLauncherNodeHelper$", "--"}, c.args...)
 			c.args = append(c.args, "argument with spaces", "literal&argument")
-			c.env = []string{"MOTTY_TEST_PI_LAUNCHER=yes"}
+			c.env = []string{"OCTAYS_TEST_PI_LAUNCHER=yes"}
 			raw, err := capture(t.Context(), c, 4096)
 			var args []string
 			if err != nil || json.Unmarshal(raw, &args) != nil || len(args) < 4 || !samePath(t, args[3], entry) || !reflect.DeepEqual(args[4:], []string{"argument with spaces", "literal&argument"}) {
@@ -252,7 +252,7 @@ func TestPiOfficialLauncherFollowsVersionChange(t *testing.T) {
 	bin := filepath.Join(root, "bin")
 	launcher := filepath.Join(bin, "pi.cmd")
 	writePiLauncherFixture(t, launcher, `node "%~dp0pi-launcher.js" %*`)
-	// A managed launcher chooses its release at execution time. Motty must
+	// A managed launcher chooses its release at execution time. Octays must
 	// keep invoking it after current-version changes, rather than pin a release.
 	writePiLauncherFixture(t, filepath.Join(bin, "pi-launcher.js"), `const fs = require("node:fs");
 const path = require("node:path");
@@ -280,7 +280,7 @@ require(path.join(root, "releases", version, "cli.js"));`)
 // Opt-in checks the real selected installation using only --version/--help,
 // with isolated Pi settings and no login, gateway request or inference.
 func TestInstalledPiLauncherModels(t *testing.T) {
-	path := os.Getenv("MOTTY_TEST_PI_LAUNCHER_PATH")
+	path := os.Getenv("OCTAYS_TEST_PI_LAUNCHER_PATH")
 	if path == "" {
 		t.Skip("opt-in installed Pi launcher test")
 	}

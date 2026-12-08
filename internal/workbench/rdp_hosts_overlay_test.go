@@ -6,7 +6,7 @@ import (
 
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/i18n"
+	"octays/internal/i18n"
 )
 
 func TestRDPFloatingHostsSettingIsAboveTheWindowToolbarTools(t *testing.T) {

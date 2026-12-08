@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/sftpclient"
+	"octays/internal/sftpclient"
 )
 
 // reconnectGateRemote stops an upload after a known number of bytes, so a test
@@ -108,7 +108,7 @@ func waitTransfer(t *testing.T, state *State, want sftpclient.TransferState) sft
 // the row; opening the host's files again continues the upload from there.
 func TestTransferCenterResumesInterruptedUploadAfterReconnect(t *testing.T) {
 	state, session, _, remote := openTestSFTP(t)
-	payload := bytes.Repeat([]byte("motty resume "), 1<<16)
+	payload := bytes.Repeat([]byte("octays resume "), 1<<16)
 	local := filepath.Join(t.TempDir(), "payload.bin")
 	if err := os.WriteFile(local, payload, 0o600); err != nil {
 		t.Fatal(err)
@@ -179,7 +179,7 @@ func testUploadPartial(t *testing.T, remote *workbenchSFTPRemote, dir string) []
 	defer remote.mu.Unlock()
 	for name, content := range remote.files {
 		base := path.Base(name)
-		if path.Dir(name) == dir && strings.HasPrefix(base, ".motty.") && strings.HasSuffix(base, ".part") {
+		if path.Dir(name) == dir && strings.HasPrefix(base, ".octays.") && strings.HasSuffix(base, ".part") {
 			return append([]byte(nil), content...)
 		}
 	}
@@ -222,7 +222,7 @@ func (file *failOnceWriteFile) Write(source []byte) (int, error) {
 // whole file again.
 func TestTransferCenterRetryContinuesAFailedUpload(t *testing.T) {
 	state, session, _, remote := openTestSFTP(t)
-	payload := bytes.Repeat([]byte("motty retry "), 1<<16)
+	payload := bytes.Repeat([]byte("octays retry "), 1<<16)
 	local := filepath.Join(t.TempDir(), "retry.bin")
 	if err := os.WriteFile(local, payload, 0o600); err != nil {
 		t.Fatal(err)

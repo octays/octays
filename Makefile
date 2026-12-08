@@ -1,7 +1,7 @@
-.PHONY: dev run head gtk check test-dev race race-workbench race-heavy race-rest audit
+.PHONY: dev run head dmg gtk check test-dev race race-workbench race-heavy race-rest audit
 
 RACE_PACKAGES = \
-	./cmd/motty \
+	./cmd/octays \
 	./internal/ai/agent \
 	./internal/ai/cli \
 	./internal/ai/gate \
@@ -59,7 +59,7 @@ RACE_REST = $(filter-out $(RACE_WORKBENCH) $(RACE_HEAVY),$(RACE_PACKAGES))
 # -tags dev to reach them repeated about 3200 release tests for 37 dev ones, so
 # the names are read from the files the tag compiles: a dev test added there
 # joins the run without a list to maintain.
-DEV_TEST_FILES = $(shell grep -rlE '^//go:build.*[[:space:]]dev([[:space:]]|$$)' --include='*_test.go' cmd/motty internal/workbench)
+DEV_TEST_FILES = $(shell grep -rlE '^//go:build.*[[:space:]]dev([[:space:]]|$$)' --include='*_test.go' cmd/octays internal/workbench)
 DEV_TEST_NAMES = $(shell grep -h '^func Test' $(DEV_TEST_FILES) | sed -E 's/^func (Test[A-Za-z0-9_]+).*/\1/')
 DEV_TEST_PATTERN = ^($(shell echo '$(DEV_TEST_NAMES)' | tr ' ' '|'))$$
 
@@ -72,7 +72,13 @@ run:
 # The headless build used to iterate the interface includes the dev-tagged
 # component gallery; the release build does not.
 head:
-	go build -tags vivahead,dev -o /tmp/motty-head ./cmd/motty
+	go build -tags vivahead,dev -o /tmp/octays-head ./cmd/octays
+
+# Build a local macOS installer in the output directory from viva.toml.
+# Use make dmg ARCH=amd64 for Intel. Signed releases use tools/release.sh.
+ARCH ?= $(shell go env GOHOSTARCH)
+dmg:
+	go run github.com/vivaui/viva/cmd/viva package --target darwin --arch "$(ARCH)" --format app,dmg --no-sign
 
 # Viva's only GTK shell is GTK 3, selected by the upstream tag vivagtk; there
 # is no GTK 1 or 2 backend and the tag carries no version suffix. That shell is
@@ -81,7 +87,7 @@ head:
 # run time.
 gtk:
 	@test "$$(go env GOOS)" = linux || { echo "make gtk: the GTK shell is Linux only"; exit 2; }
-	go build -tags vivagtk -o /tmp/motty-gtk ./cmd/motty
+	go build -tags vivagtk -o /tmp/octays-gtk ./cmd/octays
 
 # The plain build is the one that ships; the dev build adds the component gallery
 # (see internal/workbench/debug.go), so both are vetted and tested.
@@ -105,7 +111,7 @@ check:
 # buys nothing but build-tag compilation that vet has done.
 test-dev:
 	@test -n '$(DEV_TEST_NAMES)' || { echo "test-dev: no //go:build dev test files found"; exit 2; }
-	go test -tags dev -count=1 -run '$(DEV_TEST_PATTERN)' ./cmd/motty ./internal/workbench
+	go test -tags dev -count=1 -run '$(DEV_TEST_PATTERN)' ./cmd/octays ./internal/workbench
 
 # The detector is slow and multiplies the memory the tests hold, so one package
 # runs at a time (-p 1) and CI spreads the list over parallel jobs instead. A
@@ -131,6 +137,6 @@ race-rest:
 	go test -race -p 1 -count=1 -timeout 20m $(RACE_REST)
 
 # Points at what keeps the app busy when idle or stalls its window thread (see
-# ../viva/tools/appaudit); a line that needs one says why with //appaudit:allow.
+# third_party/github.com/vivaui/viva/tools/appaudit); a line that needs one says why with //appaudit:allow.
 audit:
 	go run github.com/vivaui/viva/tools/appaudit ./cmd/... ./internal/...

@@ -10,7 +10,7 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/sftpclient"
+	"octays/internal/sftpclient"
 )
 
 // iconAnswers stands in for the system: it answers a bundle by name and counts

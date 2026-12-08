@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/creack/pty"
-	"motty/internal/serial"
+	"octays/internal/serial"
 )
 
 // A serial device carries one console: opening the host again must return to

@@ -1,0 +1,30 @@
+@layer theme, reset, base, layout, components, responsive, utilities;
+@import "tailwindcss";
+@import "./site.css";
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+@custom-variant data-horizontal (&[data-orientation='horizontal']);
+@custom-variant data-vertical (&[data-orientation='vertical']);
+@custom-variant data-active (&[data-state='active']);
+
+@theme inline {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --color-background: var(--viva-background);
+  --color-foreground: var(--viva-text);
+  --color-primary: var(--viva-text);
+  --color-primary-foreground: var(--viva-background);
+  --color-secondary: var(--viva-surface);
+  --color-secondary-foreground: var(--viva-text);
+  --color-muted: var(--viva-surface-hover);
+  --color-muted-foreground: var(--viva-muted);
+  --color-accent: var(--viva-surface-hover);
+  --color-accent-foreground: var(--viva-text);
+  --color-destructive: var(--viva-error);
+  --color-border: var(--viva-border);
+  --color-input: var(--viva-strong-border);
+  --color-ring: var(--viva-muted);
+  --radius-sm: calc(var(--viva-radius) - 4px);
+  --radius-md: calc(var(--viva-radius) - 2px);
+  --radius-lg: var(--viva-radius);
+}

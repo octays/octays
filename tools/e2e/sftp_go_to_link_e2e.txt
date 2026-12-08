@@ -2,7 +2,7 @@
 # for the folder it points at, while a double click keeps entering the link.
 #
 #   cd tools/e2esshd && go build -o /tmp/e2esshd . && cd ../..
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
 #   /tmp/e2esshd 2262 &    # prints "sftp root"; there:
 #   mkdir -p real/inner links && ln -s ../real/inner links/linkdir
 #   python3 tools/headless_drive.py $(mktemp -d) tools/e2e/sftp_go_to_link_e2e.txt

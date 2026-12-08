@@ -10,9 +10,9 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/ui"
 
-	"motty/internal/muxsession"
-	"motty/internal/remotestats"
-	"motty/internal/sshconn"
+	"octays/internal/muxsession"
+	"octays/internal/remotestats"
+	"octays/internal/sshconn"
 )
 
 // muxPanelHits is the place of the controls the multiplexer panel declares.
@@ -352,7 +352,7 @@ func (state *State) openMuxNewForm(session *Session) {
 			}
 			return ""
 		},
-	}, formField{label: m.Name, placeholder: m.NamePlaceholder})
+	}, formField{maxRunes: muxsession.MaxNameBytes, label: m.Name, placeholder: m.NamePlaceholder})
 }
 
 func (state *State) openMuxRenameForm(session *Session, entry muxsession.Session) {
@@ -373,7 +373,7 @@ func (state *State) openMuxRenameForm(session *Session, entry muxsession.Session
 			}
 			return ""
 		},
-	}, formField{label: m.Name})
+	}, formField{maxRunes: muxsession.MaxNameBytes, label: m.Name})
 	form.set(0, entry.Name)
 }
 

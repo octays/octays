@@ -6,7 +6,7 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/desktop"
+	"octays/internal/desktop"
 )
 
 // keyRecorder is a remote desktop that records the keys it is sent.
@@ -31,11 +31,11 @@ func (r *keyRecorder) take() []desktop.KeyEvent {
 	return keys
 }
 
-// While a remote desktop holds the keyboard, Alt+Tab belongs to it wherever in Motty's window the
+// While a remote desktop holds the keyboard, Alt+Tab belongs to it wherever in Octays's window the
 // user last clicked: a click on a tab, a toolbar button or bare ground used to move the focus off
-// the picture, which turned Alt+Tab into a Tab through Motty's own controls and kept the keys from
+// the picture, which turned Alt+Tab into a Tab through Octays's own controls and kept the keys from
 // the remote.
-func TestAltTabStaysWithTheDesktopAfterClickingMottysControls(t *testing.T) {
+func TestAltTabStaysWithTheDesktopAfterClickingOctayssControls(t *testing.T) {
 	state := newTestState(t, testOptions(t))
 	openHost(state)
 	state.sessions[0].term.live = true
@@ -109,11 +109,11 @@ func TestAltTabStaysWithTheDesktopAfterClickingMottysControls(t *testing.T) {
 	}
 }
 
-// TestAFieldOfMottysKeepsTheKeyboardOverADesktop: a click into one of Motty's
+// TestAFieldOfOctayssKeepsTheKeyboardOverADesktop: a click into one of Octays's
 // own text fields while a desktop holds the keyboard leaves the keyboard in the
 // field, so what the user types goes there and not to the remote; a click on
 // the picture takes it back to the remote.
-func TestAFieldOfMottysKeepsTheKeyboardOverADesktop(t *testing.T) {
+func TestAFieldOfOctayssKeepsTheKeyboardOverADesktop(t *testing.T) {
 	state := newTestState(t, testOptions(t))
 	openHost(state)
 	state.sessions[0].term.live = true

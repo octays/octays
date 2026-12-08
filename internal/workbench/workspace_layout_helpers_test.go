@@ -1,6 +1,6 @@
 package workbench
 
-import layoutcore "motty/internal/workspace"
+import layoutcore "octays/internal/workspace"
 
 // isGrid reports whether spec is the grid of that many columns.
 func isGrid(spec layoutcore.LayoutSpec, columns uint8) bool {

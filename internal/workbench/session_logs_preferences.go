@@ -4,7 +4,7 @@ import (
 	"slices"
 	"time"
 
-	"motty/internal/sessionlog"
+	"octays/internal/sessionlog"
 )
 
 type savedSessionLogsView struct {

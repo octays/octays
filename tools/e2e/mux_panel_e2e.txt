@@ -1,11 +1,11 @@
 # End to end: the terminal multiplexer panel lists a host's tmux sessions, and
 # renames and ends them.
 #
-#   go build -tags vivahead,dev -o /tmp/motty-head ./cmd/motty
-#   (cd tools/e2esshd && go build -o /tmp/motty-e2esshd .)
+#   go build -tags vivahead,dev -o /tmp/octays-head ./cmd/octays
+#   (cd tools/e2esshd && go build -o /tmp/octays-e2esshd .)
 #   export TMUX_TMPDIR=$(mktemp -d); tmux new-session -d -s api; tmux new-session -d -s db
-#   E2E_ALLOW_EXEC=1 /tmp/motty-e2esshd 2244 &
-#   MOTTY_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/mux_panel_e2e.txt
+#   E2E_ALLOW_EXEC=1 /tmp/octays-e2esshd 2244 &
+#   OCTAYS_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/mux_panel_e2e.txt
 #
 # lang: en
 resize 1280 800

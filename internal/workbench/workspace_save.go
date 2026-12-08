@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	layoutcore "motty/internal/workspace"
+	layoutcore "octays/internal/workspace"
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
@@ -208,7 +208,7 @@ func (state *State) declareWorkspaceSave(c ui.C) {
 			ui.Column(c).Height(62).Children(func() {
 				ui.Text(c, messages.WorkspaceDraftName).FontSize(metrics.FontSizeM).Weight(gfx.WeightMedium).
 					Color(theme.Foreground).LineHeight(metrics.FontSizeM + 4).Ellipsis()
-				ui.TextField(c, &save.nameField, messages.WorkspaceDraftName, messages.WorkspaceDraftNamePlaceholder, ui.WithID(hitWorkspaceSaveName)).
+				ui.TextField(c, &save.nameField, messages.WorkspaceDraftName, messages.WorkspaceDraftNamePlaceholder, ui.WithID(hitWorkspaceSaveName), ui.MaxLength(maxWorkspaceTemplateNameRunes)).
 					Height(metrics.ControlHeight).MarginSides(gap, 0, 0, 0)
 				if save.error != "" {
 					ui.TextSelectionArea(c, &save.errorSelection).Children(func() {

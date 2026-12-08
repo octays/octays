@@ -7,7 +7,7 @@ import (
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 // loginCommandSession connects a host that has a login command, with a clock the
@@ -46,7 +46,7 @@ func TestLoginCommandWaitsForThePromptTheShellReports(t *testing.T) {
 		t.Fatalf("typed before the shell was ready: %q", shell.typed())
 	}
 
-	shell.say("\x1b]133;C;motty=" + token + "\x07\x1b]133;A;motty=" + token + "\x07$ \x1b]133;B;motty=" + token + "\x07")
+	shell.say("\x1b]133;C;octays=" + token + "\x07\x1b]133;A;octays=" + token + "\x07$ \x1b]133;B;octays=" + token + "\x07")
 	state.Wake()
 	if shell.typed() != "sudo -i\r" {
 		t.Fatalf("typed %q once the prompt was ready", shell.typed())
@@ -66,7 +66,7 @@ func TestLoginCommandWaitsForThePromptTheShellReports(t *testing.T) {
 func TestLoginCommandRunsInAShellThatReportsItsPromptButNotCommandStarts(t *testing.T) {
 	state, shell, _ := loginCommandSession(t, "cd /tmp/projects")
 	token := state.sessions[0].term.folderToken
-	prompt := "\x1b]133;A;motty=" + token + "\x07PS C:\\Users\\me> \x1b]7;file://box/C:/Users/me\x07\x1b]133;B;motty=" + token + "\x07"
+	prompt := "\x1b]133;A;octays=" + token + "\x07PS C:\\Users\\me> \x1b]7;file://box/C:/Users/me\x07\x1b]133;B;octays=" + token + "\x07"
 
 	shell.say(prompt)
 	state.Wake()
@@ -89,7 +89,7 @@ func TestLoginCommandRunsInAShellThatReportsItsPromptButNotCommandStarts(t *test
 func TestMultilineLoginCommandRunsStepByStepWithoutCommandReports(t *testing.T) {
 	state, shell, _ := loginCommandSession(t, "cd /tmp/projects\ngit status")
 	token := state.sessions[0].term.folderToken
-	prompt := "\x1b]133;A;motty=" + token + "\x07PS C:\\Users\\me> \x1b]7;file://box/C:/Users/me\x07\x1b]133;B;motty=" + token + "\x07"
+	prompt := "\x1b]133;A;octays=" + token + "\x07PS C:\\Users\\me> \x1b]7;file://box/C:/Users/me\x07\x1b]133;B;octays=" + token + "\x07"
 
 	shell.say(prompt)
 	state.Wake()
@@ -132,7 +132,7 @@ func TestLoginCommandStaysOutOfTheCommandHistory(t *testing.T) {
 	var remembered []string
 	state.sessions[0].term.onCommand = func(command string) { remembered = append(remembered, command) }
 	token := state.sessions[0].term.folderToken
-	shell.say("\x1b]133;C;motty=" + token + "\x07\x1b]133;A;motty=" + token + "\x07$ \x1b]133;B;motty=" + token + "\x07")
+	shell.say("\x1b]133;C;octays=" + token + "\x07\x1b]133;A;octays=" + token + "\x07$ \x1b]133;B;octays=" + token + "\x07")
 	state.Wake()
 	if shell.typed() != "sudo -i\r" {
 		t.Fatalf("typed %q", shell.typed())
@@ -147,7 +147,7 @@ func TestSingleLineLoginCommandSupportsFullScreenProgramsWithoutTimeoutOrAbort(t
 	session := &state.sessions[0]
 	token := session.term.folderToken
 
-	shell.say("\x1b]133;C;motty=" + token + "\x07\x1b]133;A;motty=" + token + "\x07$ \x1b]133;B;motty=" + token + "\x07")
+	shell.say("\x1b]133;C;octays=" + token + "\x07\x1b]133;A;octays=" + token + "\x07$ \x1b]133;B;octays=" + token + "\x07")
 	state.Wake()
 	if shell.typed() != "tmux attach\r" {
 		t.Fatalf("typed %q, want %q", shell.typed(), "tmux attach\r")
@@ -191,14 +191,14 @@ func TestMultilineLoginCommandLastStepCanBeFullScreenProgramWithoutTimeoutOrAbor
 	token := session.term.folderToken
 
 	// Initial prompt triggers step 1.
-	shell.say("\x1b]133;C;motty=" + token + "\x07\x1b]133;A;motty=" + token + "\x07$ \x1b]133;B;motty=" + token + "\x07")
+	shell.say("\x1b]133;C;octays=" + token + "\x07\x1b]133;A;octays=" + token + "\x07$ \x1b]133;B;octays=" + token + "\x07")
 	state.Wake()
 	if shell.typed() != "cd /opt/app\r" {
 		t.Fatalf("step 1 typed %q", shell.typed())
 	}
 
 	// Step 1 finishes -> step 2 (tmux attach) is sent.
-	shell.say("cd /opt/app\r\n\x1b]133;D;0;motty=" + token + "\x07\x1b]133;A;motty=" + token + "\x07$ \x1b]133;B;motty=" + token + "\x07")
+	shell.say("cd /opt/app\r\n\x1b]133;D;0;octays=" + token + "\x07\x1b]133;A;octays=" + token + "\x07$ \x1b]133;B;octays=" + token + "\x07")
 	state.Wake()
 	wantTyped := "cd /opt/app\rtmux attach\r"
 	if shell.typed() != wantTyped {
@@ -302,14 +302,14 @@ func TestMultilineLoginCommandExecutesLineByLineInOrderAndIgnoresBlankAndComment
 		if output != "" {
 			chunk += output
 		}
-		chunk += "\x1b]133;D;" + strconvItoa(code) + ";motty=" + token + "\x07"
-		chunk += "\x1b]133;A;motty=" + token + "\x07$ \x1b]133;B;motty=" + token + "\x07"
+		chunk += "\x1b]133;D;" + strconvItoa(code) + ";octays=" + token + "\x07"
+		chunk += "\x1b]133;A;octays=" + token + "\x07$ \x1b]133;B;octays=" + token + "\x07"
 		shell.say(chunk)
 		state.Wake()
 	}
 
 	// Initial prompt after login triggers only the 1st command.
-	shell.say("\x1b]133;C;motty=" + token + "\x07\x1b]133;A;motty=" + token + "\x07$ \x1b]133;B;motty=" + token + "\x07")
+	shell.say("\x1b]133;C;octays=" + token + "\x07\x1b]133;A;octays=" + token + "\x07$ \x1b]133;B;octays=" + token + "\x07")
 	state.Wake()
 	want1 := "cd /opt/app\r"
 	if shell.typed() != want1 {
@@ -379,14 +379,14 @@ func TestMultilineLoginCommandStopsOnFailureByDefaultAndShowsFailedCommandOutput
 	session := &state.sessions[0]
 	token := session.term.folderToken
 
-	shell.say("\x1b]133;C;motty=" + token + "\x07\x1b]133;A;motty=" + token + "\x07$ \x1b]133;B;motty=" + token + "\x07")
+	shell.say("\x1b]133;C;octays=" + token + "\x07\x1b]133;A;octays=" + token + "\x07$ \x1b]133;B;octays=" + token + "\x07")
 	state.Wake()
 	if shell.typed() != "cd /opt/app\r" {
 		t.Fatalf("step 1 typed %q", shell.typed())
 	}
 
 	// Step 1 succeeds -> Step 2 (./check.sh) is sent.
-	shell.say("cd /opt/app\r\n\x1b]133;D;0;motty=" + token + "\x07\x1b]133;A;motty=" + token + "\x07$ \x1b]133;B;motty=" + token + "\x07")
+	shell.say("cd /opt/app\r\n\x1b]133;D;0;octays=" + token + "\x07\x1b]133;A;octays=" + token + "\x07$ \x1b]133;B;octays=" + token + "\x07")
 	state.Wake()
 	wantTyped := "cd /opt/app\r./check.sh\r"
 	if shell.typed() != wantTyped {
@@ -394,7 +394,7 @@ func TestMultilineLoginCommandStopsOnFailureByDefaultAndShowsFailedCommandOutput
 	}
 
 	// Step 2 fails with exit code 2 and error output.
-	shell.say("./check.sh\r\nERROR: database unreachable\r\n\x1b]133;D;2;motty=" + token + "\x07\x1b]133;A;motty=" + token + "\x07$ \x1b]133;B;motty=" + token + "\x07")
+	shell.say("./check.sh\r\nERROR: database unreachable\r\n\x1b]133;D;2;octays=" + token + "\x07\x1b]133;A;octays=" + token + "\x07$ \x1b]133;B;octays=" + token + "\x07")
 	state.Wake()
 
 	// Step 3 must NOT be executed under default stop-on-failure policy.
@@ -423,15 +423,15 @@ func TestMultilineLoginCommandContinuesOnFailureWhenConfigured(t *testing.T) {
 	session := &state.sessions[0]
 	token := session.term.folderToken
 
-	shell.say("\x1b]133;C;motty=" + token + "\x07\x1b]133;A;motty=" + token + "\x07$ \x1b]133;B;motty=" + token + "\x07")
+	shell.say("\x1b]133;C;octays=" + token + "\x07\x1b]133;A;octays=" + token + "\x07$ \x1b]133;B;octays=" + token + "\x07")
 	state.Wake()
 
 	// Step 1 succeeds -> Step 2 is sent.
-	shell.say("cd /opt/app\r\n\x1b]133;D;0;motty=" + token + "\x07\x1b]133;A;motty=" + token + "\x07$ \x1b]133;B;motty=" + token + "\x07")
+	shell.say("cd /opt/app\r\n\x1b]133;D;0;octays=" + token + "\x07\x1b]133;A;octays=" + token + "\x07$ \x1b]133;B;octays=" + token + "\x07")
 	state.Wake()
 
 	// Step 2 fails with exit code 2 -> Step 3 is still sent because policy is continue!
-	shell.say("./check.sh\r\nWARN: check returned non-zero\r\n\x1b]133;D;2;motty=" + token + "\x07\x1b]133;A;motty=" + token + "\x07$ \x1b]133;B;motty=" + token + "\x07")
+	shell.say("./check.sh\r\nWARN: check returned non-zero\r\n\x1b]133;D;2;octays=" + token + "\x07\x1b]133;A;octays=" + token + "\x07$ \x1b]133;B;octays=" + token + "\x07")
 	state.Wake()
 	wantTyped := "cd /opt/app\r./check.sh\rsystemctl status app --no-pager\r"
 	if shell.typed() != wantTyped {
@@ -439,7 +439,7 @@ func TestMultilineLoginCommandContinuesOnFailureWhenConfigured(t *testing.T) {
 	}
 
 	// Step 3 finishes with exit code 0.
-	shell.say("systemctl status app --no-pager\r\nactive\r\n\x1b]133;D;0;motty=" + token + "\x07\x1b]133;A;motty=" + token + "\x07$ \x1b]133;B;motty=" + token + "\x07")
+	shell.say("systemctl status app --no-pager\r\nactive\r\n\x1b]133;D;0;octays=" + token + "\x07\x1b]133;A;octays=" + token + "\x07$ \x1b]133;B;octays=" + token + "\x07")
 	state.Wake()
 
 	results := session.LoginCommandResults()
@@ -463,7 +463,7 @@ func TestMultilineLoginCommandAbortsOnTimeoutDisconnectAndAbnormalPrompt(t *test
 		session := &state.sessions[0]
 		token := session.term.folderToken
 
-		shell.say("\x1b]133;C;motty=" + token + "\x07\x1b]133;A;motty=" + token + "\x07$ \x1b]133;B;motty=" + token + "\x07")
+		shell.say("\x1b]133;C;octays=" + token + "\x07\x1b]133;A;octays=" + token + "\x07$ \x1b]133;B;octays=" + token + "\x07")
 		state.Wake()
 		if shell.typed() != "sleep 60\r" {
 			t.Fatalf("typed %q", shell.typed())
@@ -477,7 +477,7 @@ func TestMultilineLoginCommandAbortsOnTimeoutDisconnectAndAbnormalPrompt(t *test
 			t.Fatalf("expected timeout abort notice, got %q", session.LoginCommandAborted())
 		}
 		// A late prompt after timeout must not run the remaining command.
-		shell.say("\x1b]133;D;0;motty=" + token + "\x07\x1b]133;A;motty=" + token + "\x07$ \x1b]133;B;motty=" + token + "\x07")
+		shell.say("\x1b]133;D;0;octays=" + token + "\x07\x1b]133;A;octays=" + token + "\x07$ \x1b]133;B;octays=" + token + "\x07")
 		state.Wake()
 		if shell.typed() != "sleep 60\r" {
 			t.Fatalf("ran remaining command after timeout: %q", shell.typed())
@@ -489,7 +489,7 @@ func TestMultilineLoginCommandAbortsOnTimeoutDisconnectAndAbnormalPrompt(t *test
 		session := &state.sessions[0]
 		token := session.term.folderToken
 
-		shell.say("\x1b]133;C;motty=" + token + "\x07\x1b]133;A;motty=" + token + "\x07$ \x1b]133;B;motty=" + token + "\x07")
+		shell.say("\x1b]133;C;octays=" + token + "\x07\x1b]133;A;octays=" + token + "\x07$ \x1b]133;B;octays=" + token + "\x07")
 		state.Wake()
 		if shell.typed() != "cd /opt/app\r" {
 			t.Fatalf("typed %q", shell.typed())
@@ -508,13 +508,13 @@ func TestMultilineLoginCommandAbortsOnTimeoutDisconnectAndAbnormalPrompt(t *test
 		session := &state.sessions[0]
 		token := session.term.folderToken
 
-		shell.say("\x1b]133;C;motty=" + token + "\x07\x1b]133;A;motty=" + token + "\x07$ \x1b]133;B;motty=" + token + "\x07")
+		shell.say("\x1b]133;C;octays=" + token + "\x07\x1b]133;A;octays=" + token + "\x07$ \x1b]133;B;octays=" + token + "\x07")
 		state.Wake()
 		if shell.typed() != "sudo -i\r" {
 			t.Fatalf("typed %q", shell.typed())
 		}
 		// An incomplete prompt (133;A without 133;B) that hangs past grace aborts remaining commands.
-		shell.say("\x1b]133;A;motty=" + token + "\x07broken prompt>")
+		shell.say("\x1b]133;A;octays=" + token + "\x07broken prompt>")
 		state.Wake()
 		*now += loginCommandGrace
 		state.Wake()

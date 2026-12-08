@@ -11,9 +11,9 @@ import (
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/sshconn"
-	"motty/internal/workbench/icons"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/sshconn"
+	"octays/internal/workbench/icons"
+	layoutcore "octays/internal/workspace"
 )
 
 const sectionCardMargin = float32(7)
@@ -172,7 +172,8 @@ func (state *State) paintsHostsPage() bool {
 	}
 	switch state.activeSection {
 	case sectionWorkspaces, sectionDashboard, sectionKeys, sectionForwards, sectionProxies,
-		sectionSettings, sectionKnownHosts, sectionNotes, sectionSnippets, sectionSessionLogs, sectionDebug:
+		sectionSettings, sectionKnownHosts, sectionNotes, sectionSnippets, sectionSessionLogs, sectionDebug,
+		sectionStorage, sectionKubernetes:
 		return false
 	}
 	return true
@@ -196,7 +197,7 @@ func (state *State) Paint(canvas *gfx.Canvas, size gfx.Size) {
 	state.workspaceCardRegions = state.workspaceCardRegions[:0]
 	state.pixelScale = canvas.PixelScale()
 	state.titlebarLeading, state.titlebarTrailing = canvas.TitlebarInsets()
-	// Motty keeps one central click handler. The event pass of a click names its
+	// Octays keeps one central click handler. The event pass of a click names its
 	// target here; the handler runs once this paint has returned, outside it,
 	// because it may open a native dialog or block. The repaint that follows
 	// shows the result. Asking also makes the runtime deliver clicks at all.
@@ -1707,13 +1708,13 @@ func (state *State) declareNavigation(c ui.C) {
 		if !state.appNavigationPagesHidden() {
 			state.chrome.lockup = ui.Slot(c).Size(lockupWidth, lockupHeight).MarginSides(15, 0, 20, 0).Self(ui.Center)
 		}
-		if !state.verticalTabsInRail() {
-			state.declareNavigationPages(c)
-		}
 		if state.verticalTabsInRail() {
 			state.declareVerticalTabsNav(c)
 		} else {
-			ui.Spacer(c)
+			// Keep Settings reachable when the page rows exceed a short window.
+			ui.Scroll(c).FillWidth().Grow(1).Basis(0).Scrollbars().Children(func() {
+				state.declareNavigationPages(c)
+			})
 		}
 		// Above the Settings, at the bottom of the sidebar, the lock when the
 		// application has one. A dev build also puts the component gallery there
@@ -2670,7 +2671,7 @@ func (state *State) sessionStatus(session *Session) (string, gfx.Color) {
 }
 
 // paintHostGridTable paints the card grid's scroll bar over the page's
-// declaration. The cards keep Motty's own scroll position and paint themselves
+// declaration. The cards keep Octays's own scroll position and paint themselves
 // in the page; only the bar is painted after it. Only the list view is a
 // framework Tree.
 func (state *State) paintHostGridTable(canvas *gfx.Canvas, treeBounds gfx.Rect) {
@@ -3626,6 +3627,14 @@ func (state *State) declareDialogs(c ui.C) {
 		state.declareLocalProxyDialog(c)
 	case modalSessionLink:
 		state.declareSessionLinkDialog(c)
+	case modalKubeManifest:
+		state.declareManifest(c)
+	case modalKubeAdd:
+		state.declareKubeAddDialog(c)
+	case modalStorageEditor:
+		state.declareStorageDialog(c)
+	case modalStorageDetails:
+		state.declareStorageDetailsDialog(c)
 	case modalCopyCredentialConfirm:
 		state.declareCopyCredentialConfirmDialog(c)
 	case modalDeleteRule:
@@ -3900,7 +3909,7 @@ func (state *State) declareHostFormBody(c ui.C, title string) {
 					b.label = ui.Slot(c).Grow(1)
 					b.label.Children(func() {
 						form.fieldLabel.declare(c, state, &editor.label, dialogFieldSpec{
-							ID: hitDialogLabel, Label: state.messages.FieldLabel, Placeholder: state.messages.FieldLabelPlaceholder, Height: rowHeight,
+							ID: hitDialogLabel, MaxRunes: displayNameMaxRunes, Label: state.messages.FieldLabel, Placeholder: state.messages.FieldLabelPlaceholder, Height: rowHeight,
 						})
 					})
 					b.addField(hitDialogLabel, &form.fieldLabel)
@@ -4307,9 +4316,14 @@ func (state *State) declareHostGroupDeleteDialog(c ui.C) {
 // case keeps its custom parent select painted into the field's control slot.
 func (state *State) declareMoveGroupBody(c ui.C, label string, viewport gfx.Rect) {
 	if state.groupActions.op != hostGroupRelocate {
+		limit := 0
+		switch state.groupActions.op {
+		case hostGroupRename, hostGroupCreateRoot, hostGroupCreateChild:
+			limit = displayNameMaxRunes
+		}
 		ui.Column(c).Fill().Children(func() {
 			state.groupActions.input.declare(c, state, &state.hostGroupEditor, dialogFieldSpec{
-				ID: hitMoveGroupField, Label: label, Placeholder: state.messages.FieldGroupPlaceholder,
+				ID: hitMoveGroupField, MaxRunes: limit, Label: label, Placeholder: state.messages.FieldGroupPlaceholder,
 				Error: state.dialogError, Height: 90,
 			})
 		})

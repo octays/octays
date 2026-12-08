@@ -15,7 +15,7 @@ import (
 func verticalTabsWindow(t *testing.T, state *State, size gfx.Size) *headless.Session {
 	t.Helper()
 	view, err := headless.Open(state.WindowConfig(app.Config{
-		Title: "Motty", Width: int(size.Width), Height: int(size.Height), Tree: Tree(),
+		Title: "Octays", Width: int(size.Width), Height: int(size.Height), Tree: Tree(),
 		Paint: state.Paint, OnKey: state.Key, OnPointer: state.Pointer, OnScroll: state.Scroll, OnResize: state.Resize,
 	}), nil, headless.Options{Scale: 1})
 	if err != nil {

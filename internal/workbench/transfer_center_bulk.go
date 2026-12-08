@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/sftpclient"
+	"octays/internal/sftpclient"
 )
 
 var (

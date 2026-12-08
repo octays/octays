@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"motty/internal/ai/tools"
-	"motty/internal/configstore"
+	"octays/internal/ai/tools"
+	"octays/internal/configstore"
 )
 
 func rejectedNoteMutation(t *testing.T, s *State, a noteMutation, status string) {

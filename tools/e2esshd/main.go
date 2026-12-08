@@ -1,4 +1,4 @@
-// Throwaway SSH server for end-to-end checks of motty's terminal, SFTP,
+// Throwaway SSH server for end-to-end checks of octays's terminal, SFTP,
 // forwarding, and jump-host paths. Password "secret" works for any user, the
 // server listens on loopback only, and shells run on a real pty. The first
 // argument is the port (default 2222); further arguments are exact loopback
@@ -215,7 +215,7 @@ func main() {
 			// E2E_ONE_SESSION=1 serves one session channel per connection: the
 			// first channel claims the transport, and a later one is refused as
 			// an embedded SSH server that binds a connection to its first
-			// service does. Motty must then carry the files on a connection of
+			// service does. Octays must then carry the files on a connection of
 			// their own.
 			oneSession := os.Getenv("E2E_ONE_SESSION") == "1"
 			usedSession := false
@@ -623,7 +623,7 @@ func serve(sshConn ssh.Conn, sftpRoot string, login *loginMessage, bastion *bast
 }
 
 func isStatsCommand(command string) bool {
-	return strings.Contains(command, "# motty-stats-v2")
+	return strings.Contains(command, "# octays-stats-v2")
 }
 
 // gpuProbe is the GPU section of the monitor command followed by a call to it,
@@ -659,7 +659,7 @@ type fixture struct {
 }
 
 func prepareFixture() (fixture, error) {
-	root, err := os.MkdirTemp("", "motty-e2e-")
+	root, err := os.MkdirTemp("", "octays-e2e-")
 	if err != nil {
 		return fixture{}, err
 	}
@@ -693,7 +693,7 @@ func prepareFixture() (fixture, error) {
 	if err != nil {
 		return fail(err)
 	}
-	block, err := ssh.MarshalPrivateKeyWithPassphrase(clientPrivate, "motty e2e", []byte("key-secret"))
+	block, err := ssh.MarshalPrivateKeyWithPassphrase(clientPrivate, "octays e2e", []byte("key-secret"))
 	if err != nil {
 		return fail(err)
 	}

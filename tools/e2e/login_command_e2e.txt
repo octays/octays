@@ -1,10 +1,10 @@
 # End to end: a host's "Command after login" is typed into its shell once the
-# shell is ready, with Motty's shell integration reporting the prompt. Against the
+# shell is ready, with Octays's shell integration reporting the prompt. Against the
 # loopback SSH fixture started with E2E_ALLOW_EXEC=1 (the integration shim needs it):
 #
-#   go build -tags vivahead,dev -o /tmp/motty-head ./cmd/motty
+#   go build -tags vivahead,dev -o /tmp/octays-head ./cmd/octays
 #   cd tools/e2esshd && go build -o /tmp/e2esshd . && E2E_ALLOW_EXEC=1 /tmp/e2esshd 2292 &
-#   MOTTY_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/login_command_e2e.txt
+#   OCTAYS_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/login_command_e2e.txt
 #
 # What to look for: LOGIN_RAN_3 is on screen. The command was typed as
 # LOGIN_RAN_$((1+2)), so only a shell that ran it prints the 3.

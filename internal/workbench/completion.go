@@ -12,10 +12,10 @@ import (
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/cmdhistory"
-	"motty/internal/completion"
-	"motty/internal/i18n"
-	"motty/internal/pathcomp"
+	"octays/internal/cmdhistory"
+	"octays/internal/completion"
+	"octays/internal/i18n"
+	"octays/internal/pathcomp"
 )
 
 // Command completion: the offline command/option catalog next to the command
@@ -321,7 +321,7 @@ func (state *State) loadCompletionCatalog() {
 }
 
 // adoptCompletion runs only on the UI thread. The catalog is the snapshot
-// built into this Motty version; it is decoded once and never replaced.
+// built into this Octays version; it is decoded once and never replaced.
 func (state *State) adoptCompletion() {
 	// With completion off and no manual list nothing needs the catalog, so it
 	// is not decoded. A decoded catalog keeps only its root commands until one

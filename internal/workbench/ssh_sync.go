@@ -11,7 +11,7 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/sshconfig"
+	"octays/internal/sshconfig"
 )
 
 // Keeping the hosts in step with the user's OpenSSH config, both ways.
@@ -20,7 +20,7 @@ import (
 // that a change on one side travels to the other, and a field changed on both
 // sides keeps the config file's value. A host is linked to the Host alias that
 // stands for it in the file; the links, the choice to sync and the aliases the
-// user took out of Motty live in one small file beside the state file, because
+// user took out of Octays live in one small file beside the state file, because
 // they describe this computer's ~/.ssh/config and must not follow the hosts to
 // other computers through cloud sync.
 //
@@ -50,7 +50,7 @@ type sshSyncFile struct {
 	Path  string        `json:"path,omitempty"`
 	Links []sshSyncLink `json:"links,omitempty"`
 	// Ignored are the aliases of blocks the user wrote that were taken out of
-	// Motty: they are not brought back while the file still has them.
+	// Octays: they are not brought back while the file still has them.
 	Ignored []string `json:"ignored,omitempty"`
 }
 

@@ -3,9 +3,9 @@
 # without an error. Needs a headless Viva build and the e2esshd fixture on
 # port 2261:
 #
-#   go build -tags vivahead,dev -o /tmp/motty-head-link ./cmd/motty
+#   go build -tags vivahead,dev -o /tmp/octays-head-link ./cmd/octays
 #   (cd tools/e2esshd && go build -o /tmp/e2esshd-link .) && /tmp/e2esshd-link 2261 &
-#   MOTTY_LANG=en MOTTY_HEAD=/tmp/motty-head-link \
+#   OCTAYS_LANG=en OCTAYS_HEAD=/tmp/octays-head-link \
 #     python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/terminal_link_bell_e2e.txt
 #
 # What to look for (cmd is the macOS modifier; use ctrl elsewhere):

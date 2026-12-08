@@ -5,8 +5,8 @@
 #
 #   cd tools/e2esshd && go build -o /tmp/e2esshd .
 #   E2ESSHD_LARGE_TEXT_MIB=24 /tmp/e2esshd 2246
-#   go build -tags vivahead,dev -o /tmp/motty-head ./cmd/motty
-#   MOTTY_HEAD=/tmp/motty-head python3 tools/headless_drive.py "$(mktemp -d)" \
+#   go build -tags vivahead,dev -o /tmp/octays-head ./cmd/octays
+#   OCTAYS_HEAD=/tmp/octays-head python3 tools/headless_drive.py "$(mktemp -d)" \
 #     tools/e2e/file_preview_limit_e2e.txt
 #
 # The first double click must be refused with the default 20 MB bound. The

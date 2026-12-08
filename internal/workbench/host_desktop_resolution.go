@@ -10,7 +10,7 @@ import (
 	"github.com/vivaui/viva/text"
 	"github.com/vivaui/viva/ui"
 
-	"motty/internal/desktop/rdp"
+	"octays/internal/desktop/rdp"
 )
 
 // An RDP host asks the server for a desktop the size of its pane unless it

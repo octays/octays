@@ -92,7 +92,7 @@ func (state *State) declareThemeEditorForm(c ui.C) {
 	e := &state.themeEditor
 	label := state.messages.Themes.ThemeName
 	ui.Text(c, label).Color(state.pal.text).FontSize(13)
-	ui.TextField(c, &e.name, label, label, ui.WithID(hitThemeName)).FillWidth()
+	ui.TextField(c, &e.name, label, label, ui.WithID(hitThemeName), ui.MaxLength(displayNameMaxRunes)).FillWidth()
 	if e.draft.id == "" {
 		ui.Row(c).Gap(8).Children(func() {
 			for _, look := range []appearance{appearanceDark, appearanceLight} {

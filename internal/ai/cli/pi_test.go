@@ -2,8 +2,8 @@ package cli
 
 import (
 	"encoding/json"
-	"motty/internal/ai/llm"
-	"motty/internal/ai/store"
+	"octays/internal/ai/llm"
+	"octays/internal/ai/store"
 	"os"
 	"path/filepath"
 	"strings"
@@ -32,7 +32,7 @@ func TestPiCommandKeepsOnlyTheScopedMCPTools(t *testing.T) {
 	dir := t.TempDir()
 	token := "PRIVATE_TOKEN_123456789012345678901234"
 	req := llm.Request{Model: "default", Tools: []llm.ToolSpec{{Name: "list_sessions"}, {Name: "terminal_exec"}}}
-	cmd, err := buildCommand(store.KindPiCLI, command{program: "pi"}, req, dir, "http://127.0.0.1:1/mcp", token, nil, "motty_run")
+	cmd, err := buildCommand(store.KindPiCLI, command{program: "pi"}, req, dir, "http://127.0.0.1:1/mcp", token, nil, "octays_run")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -68,7 +68,7 @@ func TestPiCommandKeepsOnlyTheScopedMCPTools(t *testing.T) {
 	if err := json.Unmarshal(raw, &config); err != nil {
 		t.Fatal(err)
 	}
-	entry, ok := config.Servers["motty_run"]
+	entry, ok := config.Servers["octays_run"]
 	// One server only: a server inherited from the user's mcp.json would expose
 	// tools the approval gate never sees.
 	if !ok || len(config.Servers) != 1 || config.AutoEnableCodemode {
@@ -136,16 +136,16 @@ func TestPiMessageEndAddsTextOnlyWhenNothingStreamed(t *testing.T) {
 // TestPiMCPHelper stands in for `pi mcp list --json` so the listing contract is
 // checked without an installed CLI.
 func TestPiMCPHelper(t *testing.T) {
-	if os.Getenv("MOTTY_TEST_PI_MCP") != "yes" {
+	if os.Getenv("OCTAYS_TEST_PI_MCP") != "yes" {
 		return
 	}
-	tools := strings.Split(os.Getenv("MOTTY_TEST_PI_TOOLS"), ",")
+	tools := strings.Split(os.Getenv("OCTAYS_TEST_PI_TOOLS"), ",")
 	if len(tools) == 1 && tools[0] == "" {
 		tools = nil
 	}
 	raw, err := json.Marshal(map[string]any{"servers": []map[string]any{{
-		"name":  os.Getenv("MOTTY_TEST_PI_SERVER"),
-		"state": os.Getenv("MOTTY_TEST_PI_STATE"),
+		"name":  os.Getenv("OCTAYS_TEST_PI_SERVER"),
+		"state": os.Getenv("OCTAYS_TEST_PI_STATE"),
 		"tools": tools,
 	}}})
 	if err != nil {
@@ -160,11 +160,11 @@ func TestPiMCPVerificationRequiresScopedTools(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	base := command{program: exe, args: []string{"-test.run=^TestPiMCPHelper$"}, env: []string{"MOTTY_TEST_PI_MCP=yes", "MOTTY_TEST_PI_SERVER=motty_run"}}
+	base := command{program: exe, args: []string{"-test.run=^TestPiMCPHelper$"}, env: []string{"OCTAYS_TEST_PI_MCP=yes", "OCTAYS_TEST_PI_SERVER=octays_run"}}
 	run := func(tools, state string) error {
 		c := base
-		c.env = append(append([]string{}, base.env...), "MOTTY_TEST_PI_TOOLS="+tools, "MOTTY_TEST_PI_STATE="+state)
-		return verifyPiMCP(t.Context(), c, "motty_run", []string{"list_sessions", "terminal_exec"})
+		c.env = append(append([]string{}, base.env...), "OCTAYS_TEST_PI_TOOLS="+tools, "OCTAYS_TEST_PI_STATE="+state)
+		return verifyPiMCP(t.Context(), c, "octays_run", []string{"list_sessions", "terminal_exec"})
 	}
 	if err := run("terminal_exec,list_sessions", "connected"); err != nil {
 		t.Fatal(err)

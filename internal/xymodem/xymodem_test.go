@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/zmodem"
+	"octays/internal/zmodem"
 )
 
 type memWriter struct{ bytes.Buffer }

@@ -1,5 +1,5 @@
 # Builds the static site in website/ and publishes it to the Cloudflare Pages
-# project "motty-page", which serves https://motty.page. A push to main deploys
+# project "octays-page", which serves https://octays.page. A push to main deploys
 # production; a pull request only builds, so a fork cannot deploy. Setup and the
 # required secrets: docs/website.md.
 name: Website

@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"motty/internal/ai/store"
-	"motty/internal/configstore"
+	"octays/internal/ai/store"
+	"octays/internal/configstore"
 )
 
 // addProviderTo puts a provider with a key and two models where the assistant

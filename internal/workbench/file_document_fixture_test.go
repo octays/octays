@@ -9,8 +9,8 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/filecontent"
-	"motty/internal/i18n"
+	"octays/internal/filecontent"
+	"octays/internal/i18n"
 )
 
 func documentFixture(t *testing.T) *fileDocument {

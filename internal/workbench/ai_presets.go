@@ -6,9 +6,9 @@ import (
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
-	"motty/internal/ai/store"
-	"motty/internal/i18n"
-	"motty/internal/workbench/icons"
+	"octays/internal/ai/store"
+	"octays/internal/i18n"
+	"octays/internal/workbench/icons"
 )
 
 // aiPreset is a provider the add dialog can fill in: its name, which API it

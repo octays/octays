@@ -2,7 +2,7 @@ package workbench
 
 import (
 	"errors"
-	layoutcore "motty/internal/workspace"
+	layoutcore "octays/internal/workspace"
 	"slices"
 	"testing"
 )

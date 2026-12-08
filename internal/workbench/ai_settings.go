@@ -14,14 +14,14 @@ import (
 	"time"
 	"unicode"
 
-	"motty/internal/ai/cli"
-	"motty/internal/ai/llm"
-	"motty/internal/ai/mcp"
-	"motty/internal/ai/probe"
-	"motty/internal/ai/reasoning"
-	"motty/internal/ai/store"
-	"motty/internal/aiproviderimport"
-	"motty/internal/vault"
+	"octays/internal/ai/cli"
+	"octays/internal/ai/llm"
+	"octays/internal/ai/mcp"
+	"octays/internal/ai/probe"
+	"octays/internal/ai/reasoning"
+	"octays/internal/ai/store"
+	"octays/internal/aiproviderimport"
+	"octays/internal/vault"
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
@@ -1779,7 +1779,7 @@ func (state *State) aiClearHistory() {
 	state.aiSettingsChanged()
 }
 
-const aiMCPClientFormat = "claude mcp add --transport http motty %s --header \"Authorization: Bearer %s\""
+const aiMCPClientFormat = "claude mcp add --transport http octays %s --header \"Authorization: Bearer %s\""
 
 // aiMCPURL is the address clients connect to.
 func (state *State) aiMCPURL() string {

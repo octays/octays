@@ -21,7 +21,7 @@ func TestASudoShellStartsItsCommandAfterThePassword(t *testing.T) {
 			t.Errorf("command = %q", command)
 		}
 		reader := bufio.NewReader(channel)
-		_, _ = io.WriteString(channel.Stderr(), "motty: starting")
+		_, _ = io.WriteString(channel.Stderr(), "octays: starting")
 		_, _ = io.WriteString(channel.Stderr(), sudoPrompt+" ")
 		password, err := reader.ReadString('\n')
 		if err != nil || password != "secret\n" {
@@ -47,7 +47,7 @@ func TestASudoShellStartsItsCommandAfterThePassword(t *testing.T) {
 		Sudo: true, SudoPassword: "secret",
 	})
 	output := w.until("the command's output", func(output string) bool { return strings.Contains(output, "inside") })
-	for _, hidden := range []string{sudoPrompt, sudoReady, "unrelated startup text", "motty: starting"} {
+	for _, hidden := range []string{sudoPrompt, sudoReady, "unrelated startup text", "octays: starting"} {
 		if strings.Contains(output, hidden) {
 			t.Fatalf("startup output %q reached the terminal: %q", hidden, output)
 		}

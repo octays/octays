@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/sshconfig"
+	"octays/internal/sshconfig"
 )
 
 // The automatic policy offers everything, unless the host asks for its

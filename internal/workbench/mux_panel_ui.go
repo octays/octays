@@ -6,8 +6,8 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/ui"
 
-	"motty/internal/muxsession"
-	"motty/internal/workbench/icons"
+	"octays/internal/muxsession"
+	"octays/internal/workbench/icons"
 )
 
 var (

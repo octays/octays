@@ -3,8 +3,8 @@
 # ones. Against the loopback SSH fixture:
 #
 #   (cd tools/e2esshd && go build -o /tmp/e2esshd . && E2E_ALLOW_EXEC=1 /tmp/e2esshd 22601 &)
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
-#   MOTTY_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/snippet_send_e2e.txt
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
+#   OCTAYS_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/snippet_send_e2e.txt
 #
 # What to look for:
 # - The picker opens with "Ops" and "Dev" closed; opening "Ops" lists its snippet.

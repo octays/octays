@@ -1,5 +1,5 @@
 # lang: zh-CN
-# 端到端：密钥链里的密钥可以复制私钥、查看和编辑（t8y2/motty#1644）。
+# 端到端：密钥链里的密钥可以复制私钥、查看和编辑（t8y2/octays#1644）。
 # 粘贴一把测试密钥后：工具栏多出「复制私钥」和「编辑密钥」；复制私钥把保存的文本放到剪贴板；
 # 编辑密钥表单里私钥默认遮罩、点眼睛才显示、再点隐藏；改名保存后列表跟着更新，全程不漏出密钥文本。
 #
@@ -35,7 +35,7 @@ expect no-text "OPENSSH PRIVATE KEY"
 expect layout clean
 expect state id:keys/keys-edit enabled
 expect state id:keys/keys-copy-private enabled
-shot /tmp/motty-key-edit-1-toolbar.png
+shot /tmp/octays-key-edit-1-toolbar.png
 
 # 复制私钥：剪贴板里是这把密钥保存时的文本，公钥按钮之外的另一半。
 clip clear
@@ -50,14 +50,14 @@ expect editor "演示密钥"
 expect exists "显示私钥"
 expect no-text "OPENSSH PRIVATE KEY"
 expect layout clean
-shot /tmp/motty-key-edit-2-concealed.png
+shot /tmp/octays-key-edit-2-concealed.png
 
 # 点眼睛才显示，再点隐藏。
 click "显示私钥"
 expect text "-----BEGIN OPENSSH PRIVATE KEY-----" within 3000
 expect exists "隐藏私钥"
 expect layout clean
-shot /tmp/motty-key-edit-3-shown.png
+shot /tmp/octays-key-edit-3-shown.png
 click "隐藏私钥"
 expect absent "隐藏私钥"
 expect no-text "OPENSSH PRIVATE KEY"
@@ -71,7 +71,7 @@ expect text "演示密钥-改名" within 3000
 expect absent "显示私钥"
 expect no-text "OPENSSH PRIVATE KEY"
 expect layout clean
-shot /tmp/motty-key-edit-4-saved.png
+shot /tmp/octays-key-edit-4-saved.png
 
 # 再次打开仍是遮罩的：离开表单就收起显示。
 click "编辑密钥"

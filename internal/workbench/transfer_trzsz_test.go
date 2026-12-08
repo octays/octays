@@ -9,7 +9,7 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/app"
-	"motty/internal/trzsz"
+	"octays/internal/trzsz"
 )
 
 // The TRZSZ path through the workbench: an announcement arrives in text, the

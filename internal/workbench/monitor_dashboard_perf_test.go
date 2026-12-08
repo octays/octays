@@ -9,10 +9,10 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/i18n"
-	"motty/internal/monitoring"
-	"motty/internal/remotestats"
-	"motty/internal/sshconn"
+	"octays/internal/i18n"
+	"octays/internal/monitoring"
+	"octays/internal/remotestats"
+	"octays/internal/sshconn"
 )
 
 func dashboardPerformanceFixture(t testing.TB, points int) *State {

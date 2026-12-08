@@ -1,28 +1,28 @@
 #!/bin/bash
-# Build the release packages of Motty from a clean checkout, checksum them, and
+# Build the release packages of Octays from a clean checkout, checksum them, and
 # optionally upload them to a GitHub release.
 #
 #   tools/release.sh [--ref REF] [--out DIR] [--platforms mac,linux,windows]
-#                    [--installer FILE] [--viva-ref REF]
+#                    [--installer FILE]
 #                    [--upload TAG [--notes FILE]]
-#   tools/release.sh --sums TAG --expect-viva SHA
-#   tools/release.sh --verify TAG --expect-viva SHA
+#   tools/release.sh --sums TAG [--allow-unsigned]
+#   tools/release.sh --verify TAG
 #   tools/release.sh --check-dir DIR --version V [--pubkey KEY]
 #
 # --sums is the last step of a release, and the gate in front of publishing it:
 # it signs the whole matrix, writes SHA256SUMS, and then refuses the release
 # unless it carries exactly the eighteen assets of the matrix, SHA256SUMS matches
 # the files, every signature verifies against the key compiled into the app, the
-# title is "Motty <tag>", the release is still a draft, and its notes name the
+# title is "Octays <tag>", the release is still a draft, and its notes name the
 # expected Viva commit. --verify runs the same checks on a release without
 # touching it, which is what the workflow runs before it publishes. --check-dir
 # runs the file checks on a directory, for tests and for looking at a build
 # before it is uploaded.
 #
 # The packages come from REF (default HEAD), built in a clean temporary clone so
-# uncommitted changes never leak in, with the sibling ../viva at its main branch
-# (--viva-ref picks another ref; the release workflow passes the exact commit it
-# resolved once, so every package of a release uses the same frame).
+# uncommitted changes never leak in. The Viva frame is the fork vendored in
+# third_party/github.com/vivaui/viva of that same commit, so every machine that
+# builds the release uses the same frame by construction.
 #
 # --platforms picks what to build; by default everything this machine can: the
 # macOS packages (.dmg and .zip) need Apple's tools and so a Mac, the Windows
@@ -44,13 +44,14 @@
 # after --sums has verified the release.
 #
 # The packages of a release are signed with the update key in
-# MOTTY_UPDATE_SIGNING_KEY (the minisign private key itself, not a path), and the
+# OCTAYS_UPDATE_SIGNING_KEY (the minisign private key itself, not a path), and the
 # signatures are uploaded as SIGNATURES. The signatures for a whole release are
 # written by --sums, not by the jobs that build it: a job sees only its own
 # platform's packages, so a manifest it uploaded would be replaced by the next
 # job's and leave that platform without a signature. Finalizing without the key
 # is refused: a release nobody can update in place is a release with a broken
-# update path.
+# update path. GitHub download-only releases can pass --allow-unsigned to
+# verify the complete package matrix and checksums without an updater signature.
 #
 # Signing is optional and comes from the environment, which viva package reads:
 # with APPLE_SIGNING_IDENTITY (or APPLE_CERTIFICATE and APPLE_CERTIFICATE_PASSWORD)
@@ -64,12 +65,11 @@
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")/.." && pwd)
-ref=HEAD viva_ref=main out="" installer="" tag="" notes="" sums_tag="" platforms=""
-verify_tag="" check_dir="" check_version="" pubkey="" expect_viva=""
+ref=HEAD out="" installer="" tag="" notes="" sums_tag="" platforms=""
+verify_tag="" check_dir="" check_version="" pubkey="" allow_unsigned=0
 while [ $# -gt 0 ]; do
 	case "$1" in
 	--ref) ref=$2; shift 2 ;;
-	--viva-ref) viva_ref=$2; shift 2 ;;
 	--out) out=$2; shift 2 ;;
 	--platforms) platforms=$2; shift 2 ;;
 	--installer) installer=$2; shift 2 ;;
@@ -80,14 +80,14 @@ while [ $# -gt 0 ]; do
 	--check-dir) check_dir=$2; shift 2 ;;
 	--version) check_version=$2; shift 2 ;;
 	--pubkey) pubkey=$2; shift 2 ;;
-	--expect-viva) expect_viva=$2; shift 2 ;;
+	--allow-unsigned) allow_unsigned=1; shift ;;
 	-h|--help) sed -n '2,/^set -euo/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'; exit 0 ;;
 	*) echo "unknown argument: $1" >&2; exit 2 ;;
 	esac
 done
 
 sums() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$@"; else shasum -a 256 "$@"; fi; }
-sums_packages() { if [ -f SIGNATURES ]; then sums motty* SIGNATURES; else sums motty*; fi; }
+sums_packages() { if [ -f SIGNATURES ]; then sums octays* SIGNATURES; else sums octays*; fi; }
 
 manifest_version() { sed -n 's/^version *= *"\([^"]*\)".*/\1/p' "$here/viva.toml" | head -1; }
 
@@ -96,22 +96,22 @@ manifest_version() { sed -n 's/^version *= *"\([^"]*\)".*/\1/p' "$here/viva.toml
 # platforms they were asked for.
 release_assets() {
 	cat <<-EOF
-	motty-$1-darwin-arm64.dmg
-	motty-$1-darwin-amd64.dmg
-	motty-$1-darwin-arm64.zip
-	motty-$1-darwin-amd64.zip
-	motty-$1-linux-arm64.tar.gz
-	motty-$1-linux-amd64.tar.gz
-	motty-$1-windows-arm64-setup.exe
-	motty-$1-windows-amd64-setup.exe
-	motty-$1-windows-arm64.zip
-	motty-$1-windows-amd64.zip
-	motty_$1_arm64.deb
-	motty_$1_amd64.deb
-	motty-$1-linux-arm64.PKGBUILD
-	motty-$1-linux-amd64.PKGBUILD
-	motty-$1-linux-arm64.SRCINFO
-	motty-$1-linux-amd64.SRCINFO
+	octays-$1-darwin-arm64.dmg
+	octays-$1-darwin-amd64.dmg
+	octays-$1-darwin-arm64.zip
+	octays-$1-darwin-amd64.zip
+	octays-$1-linux-arm64.tar.gz
+	octays-$1-linux-amd64.tar.gz
+	octays-$1-windows-arm64-setup.exe
+	octays-$1-windows-amd64-setup.exe
+	octays-$1-windows-arm64.zip
+	octays-$1-windows-amd64.zip
+	octays_$1_arm64.deb
+	octays_$1_amd64.deb
+	octays-$1-linux-arm64.PKGBUILD
+	octays-$1-linux-amd64.PKGBUILD
+	octays-$1-linux-arm64.SRCINFO
+	octays-$1-linux-amd64.SRCINFO
 	SHA256SUMS
 	SIGNATURES
 	EOF
@@ -124,6 +124,9 @@ check_release_dir() {
 	local dir=$1 version=$2 key=${3:-}
 	local expected present name missing=0 extra=0
 	expected=$(release_assets "$version" | sort)
+	if [ "$allow_unsigned" = 1 ] && [ ! -f "$dir/SIGNATURES" ]; then
+		expected=$(printf '%s\n' "$expected" | grep -v '^SIGNATURES$')
+	fi
 	present=$(cd "$dir" && ls -1 | sort)
 	if [ "$expected" != "$present" ]; then
 		missing=$(comm -23 <(printf '%s\n' "$expected") <(printf '%s\n' "$present"))
@@ -144,6 +147,10 @@ check_release_dir() {
 	else
 		(cd "$dir" && shasum -a 256 -c SHA256SUMS >/dev/null) || { echo "   SHA256SUMS does not match the files" >&2; return 1; }
 	fi
+	if [ ! -f "$dir/SIGNATURES" ]; then
+		echo "   verified every package and checksum for $version"
+		return 0
+	fi
 	local packages sigs
 	# One signature per package, never per manifest: the count comes from the
 	# matrix so a new package format cannot leave this check behind.
@@ -159,26 +166,24 @@ check_release_dir() {
 	echo "   $dir is the complete, signed matrix of $version"
 }
 
-# check_release_body TAG EXPECT_VIVA refuses a release whose title or notes are
-# not what the workflow promises to publish.
+# check_release_body TAG refuses a release whose title or notes are not what
+# the workflow promises to publish. The frame line names the vendored fork: the
+# release commit itself carries the frame, so there is no separate commit to
+# agree on.
 check_release_body() {
-	local tag=$1 want_viva=$2 body built
+	local tag=$1 body built
 	if [ "$tag" != "v$(manifest_version)" ]; then
 		echo "the release tag is $tag but viva.toml says version $(manifest_version): the tag must be v$(manifest_version)" >&2
 		return 1
 	fi
 	body=$(gh release view "$tag" --json body --jq .body)
-	if [ "$(gh release view "$tag" --json name --jq .name)" != "Motty $tag" ]; then
-		echo "the release title is not \"Motty $tag\"" >&2
+	if [ "$(gh release view "$tag" --json name --jq .name)" != "Octays $tag" ]; then
+		echo "the release title is not \"Octays $tag\"" >&2
 		return 1
 	fi
-	built=$(printf '%s\n' "$body" | sed -n 's/^Built against vivaui\/viva `\([0-9a-f]*\)`\.$/\1/p' | wc -l | tr -d ' ')
+	built=$(printf '%s\n' "$body" | grep -c '^Built against the vivaui/viva fork vendored in this repository\.$')
 	if [ "$built" != 1 ]; then
-		echo "the notes name $built Viva commits; exactly one \"Built against vivaui/viva <sha>.\" line belongs there" >&2
-		return 1
-	fi
-	if [ "$(printf '%s\n' "$body" | sed -n 's/^Built against vivaui\/viva `\([0-9a-f]*\)`\.$/\1/p')" != "$want_viva" ]; then
-		echo "the notes say this release was built against $(printf '%s\n' "$body" | sed -n 's/^Built against vivaui\/viva `\([0-9a-f]*\)`\.$/\1/p'), not $want_viva" >&2
+		echo "the notes carry $built frame lines; exactly one \"Built against the vivaui/viva fork vendored in this repository.\" line belongs there" >&2
 		return 1
 	fi
 }
@@ -195,12 +200,11 @@ if [ -n "$check_dir" ]; then
 fi
 
 if [ -n "$verify_tag" ]; then
-	[ -n "$expect_viva" ] || { echo "--verify needs --expect-viva <sha>: the notes and the build must name the same frame" >&2; exit 2; }
 	version=$(manifest_version)
 	[ -n "$version" ] || { echo "no version in viva.toml" >&2; exit 1; }
 	# The body is cheap to read and the assets are not: refuse a release whose
 	# notes or title are wrong before downloading the matrix.
-	check_release_body "$verify_tag" "$expect_viva"
+	check_release_body "$verify_tag"
 	scratch=$(mktemp -d)
 	trap 'rm -rf "$scratch"' EXIT
 	gh release download "$verify_tag" --dir "$scratch"
@@ -214,7 +218,6 @@ if [ -n "$verify_tag" ]; then
 fi
 
 if [ -n "$sums_tag" ]; then
-	[ -n "$expect_viva" ] || { echo "--sums needs --expect-viva <sha>: the notes and the build must name the same frame" >&2; exit 2; }
 	version=$(manifest_version)
 	[ -n "$version" ] || { echo "no version in viva.toml" >&2; exit 1; }
 	# A published release is final: its assets are what installed copies already
@@ -226,23 +229,26 @@ if [ -n "$sums_tag" ]; then
 	scratch=$(mktemp -d)
 	workdir=$(mktemp -d)
 	trap 'rm -rf "$scratch" "$workdir"' EXIT
-	gh release download "$sums_tag" --dir "$scratch" --pattern 'motty*'
+	gh release download "$sums_tag" --dir "$scratch"
 	# Sign here, once, with the whole matrix in hand: a build job only sees the
 	# packages of its own platform, so a manifest written there is overwritten by
 	# the next job's upload and leaves that platform out of the release.
-	[ -n "${MOTTY_UPDATE_SIGNING_KEY:-}" ] || {
-		echo "MOTTY_UPDATE_SIGNING_KEY is not set: refusing to finalize a release that cannot be updated in place" >&2
+	local_manifests=("$scratch/SHA256SUMS")
+	if [ -n "${OCTAYS_UPDATE_SIGNING_KEY:-}" ]; then
+		key=$workdir/update.key
+		(umask 077 && printf '%s\n' "$OCTAYS_UPDATE_SIGNING_KEY" >"$key")
+		(cd "$here" && go run ./tools/updatesign sign -key "$key" -version "$version" -dir "$scratch")
+		local_manifests+=("$scratch/SIGNATURES")
+	elif [ "$allow_unsigned" != 1 ] || [ -f "$scratch/SIGNATURES" ]; then
+		echo "a signed release requires OCTAYS_UPDATE_SIGNING_KEY" >&2
 		exit 1
-	}
-	key=$workdir/update.key
-	(umask 077 && printf '%s\n' "$MOTTY_UPDATE_SIGNING_KEY" >"$key")
-	(cd "$here" && go run ./tools/updatesign sign -key "$key" -version "$version" -dir "$scratch")
+	fi
 	(cd "$scratch" && sums_packages > SHA256SUMS && cat SHA256SUMS)
 	# Nothing is uploaded until the whole thing is provably the matrix we mean
 	# to publish: a half-signed or wrongly named release stays a draft.
-	check_release_body "$sums_tag" "$expect_viva"
+	check_release_body "$sums_tag"
 	check_release_dir "$scratch" "$version"
-	gh release upload "$sums_tag" --clobber "$scratch/SIGNATURES" "$scratch/SHA256SUMS"
+	gh release upload "$sums_tag" --clobber "${local_manifests[@]}"
 	exit 0
 fi
 
@@ -260,7 +266,7 @@ if want mac && [ "$(uname -s)" != Darwin ]; then
 	echo "the macOS packages are built on macOS; this is $(uname -s). Use --platforms linux,windows here" >&2
 	exit 1
 fi
-viva_repo=$(cd "$here/../viva" 2>/dev/null && pwd) || { echo "the Viva checkout is expected at ../viva" >&2; exit 1; }
+viva_module=github.com/vivaui/viva/cmd/viva
 
 commit=$(git -C "$here" rev-parse --verify "$ref^{commit}")
 commit_time=$(git -C "$here" show -s --format=%cI "$commit")
@@ -284,21 +290,21 @@ fi
 
 work=$(mktemp -d)
 cleanup() {
-	git -C "$viva_repo" worktree remove --force "$work/viva" 2>/dev/null || true
 	rm -rf "$work"
 }
 trap cleanup EXIT
 
-echo "== Motty $version from $short ($platforms)"
-git -C "$viva_repo" worktree add -q --detach "$work/viva" "$viva_ref"
+echo "== Octays $version from $short ($platforms)"
 # Go 1.26 does not discover a linked worktree's .git file when stamping VCS
 # information. A local shared clone has a real .git directory and the same
 # committed source, without downloading or copying the object database.
-git clone -q --shared --no-checkout "$here" "$work/motty"
-git -C "$work/motty" checkout -q --detach "$commit"
-(cd "$work/viva" && go build -o "$work/viva-cli" ./cmd/viva)
+git clone -q --shared --no-checkout "$here" "$work/octays"
+git -C "$work/octays" checkout -q --detach "$commit"
+# The packaging tool comes from the vendored frame of this repository; the
+# release commit itself pins it for every machine alike.
+(cd "$work/octays" && go build -o "$work/viva-cli" "$viva_module")
 
-cd "$work/motty"
+cd "$work/octays"
 # The Windows local terminal loads the bundled ConPTY pair from conpty/<arch>.
 # The same files go into the installer and the portable zip; OpenConsole.exe
 # matches the kernel architecture, so an x64 build also carries the arm64 host
@@ -323,7 +329,7 @@ windows_conpty_files() {
 build_package() {
 	local target=$1 arch=$2 program
 	shift 2
-	program="$work/program-$target-$arch/motty"
+	program="$work/program-$target-$arch/octays"
 	[ "$target" != windows ] || program="$program.exe"
 	# Build once, check the executable itself (including foreign targets), then
 	# package those same bytes. Explicit returns also work inside the Windows
@@ -345,10 +351,10 @@ build_package() {
 	# The portable copy holds these same signed bytes (see internal/datadir).
 	if [ "$target" = windows ]; then
 		go run ./tools/portablezip -program "$program" -time "$commit_time" \
-			-o "$out/motty-$version-windows-$arch.zip" "${portable[@]+"${portable[@]}"}" || return
+			-o "$out/octays-$version-windows-$arch.zip" "${portable[@]+"${portable[@]}"}" || return
 		# Entry names are stored uncompressed in the zip headers, so grep reads
 		# them without an unzip, which a Windows runner's bash does not have.
-		if ! grep -aq 'conpty/' "$out/motty-$version-windows-$arch.zip"; then
+		if ! grep -aq 'conpty/' "$out/octays-$version-windows-$arch.zip"; then
 			echo "   the portable zip is missing its conpty files" >&2
 			return 1
 		fi
@@ -360,8 +366,8 @@ package() { build_package "$@" 2>&1 | sed 's/^/   /'; }
 if want mac; then
 	echo "== macOS"
 	for arch in arm64 amd64; do
-		package darwin "$arch" -o "$work/mac-$arch/Motty.app" --format zip,dmg
-		cp "$work/mac-$arch/"motty-*.zip "$work/mac-$arch/"motty-*.dmg "$out/"
+		package darwin "$arch" -o "$work/mac-$arch/Octays.app" --format zip,dmg
+		cp "$work/mac-$arch/"octays-*.zip "$work/mac-$arch/"octays-*.dmg "$out/"
 	done
 fi
 if want linux; then
@@ -379,16 +385,16 @@ if want linux; then
 		pkgbuild_dir=$work/pkgbuild-$arch
 		mkdir -p "$pkgbuild_dir"
 		if [ -n "$release_repo" ]; then
-			release_url="https://github.com/$release_repo/releases/download/v$version/motty-$version-linux-$arch.tar.gz"
+			release_url="https://github.com/$release_repo/releases/download/v$version/octays-$version-linux-$arch.tar.gz"
 		else
-			release_url="https://dl.motty.page/releases/latest/motty-linux-$arch.tar.gz"
+			release_url="https://dl.octays.page/releases/latest/octays-linux-$arch.tar.gz"
 		fi
 		"$work/viva-cli" package --target linux --arch "$arch" \
-			--program "$work/program-linux-$arch/motty" \
+			--program "$work/program-linux-$arch/octays" \
 			--format pkgbuild --pkgbuild-url "$release_url" -o "$pkgbuild_dir" \
 			|| return 1
-		cp "$pkgbuild_dir/PKGBUILD" "$out/motty-$version-linux-$arch.PKGBUILD"
-		cp "$pkgbuild_dir/.SRCINFO" "$out/motty-$version-linux-$arch.SRCINFO"
+		cp "$pkgbuild_dir/PKGBUILD" "$out/octays-$version-linux-$arch.PKGBUILD"
+		cp "$pkgbuild_dir/.SRCINFO" "$out/octays-$version-linux-$arch.SRCINFO"
 	done
 fi
 if want windows; then
@@ -409,33 +415,33 @@ if want windows; then
 	done
 fi
 
-rm -rf "$out/Motty.app"
+rm -rf "$out/Octays.app"
 
 if [ "$strict" = 1 ]; then
 	missing=0
 	have() { compgen -G "$out/$1" >/dev/null || { echo "   missing package: $1" >&2; missing=1; }; }
 	if want mac; then
-		have 'motty-*-darwin-arm64.dmg'
-		have 'motty-*-darwin-amd64.dmg'
+		have 'octays-*-darwin-arm64.dmg'
+		have 'octays-*-darwin-amd64.dmg'
 		# The zip is what the in-app updater downloads (update.StableName).
-		have 'motty-*-darwin-arm64.zip'
-		have 'motty-*-darwin-amd64.zip'
+		have 'octays-*-darwin-arm64.zip'
+		have 'octays-*-darwin-amd64.zip'
 	fi
 	if want linux; then
-		have 'motty-*-linux-arm64.tar.gz'
-		have 'motty-*-linux-amd64.tar.gz'
-		have 'motty_*_arm64.deb'
-		have 'motty_*_amd64.deb'
-		have 'motty-*-linux-arm64.PKGBUILD'
-		have 'motty-*-linux-amd64.PKGBUILD'
-		have 'motty-*-linux-arm64.SRCINFO'
-		have 'motty-*-linux-amd64.SRCINFO'
+		have 'octays-*-linux-arm64.tar.gz'
+		have 'octays-*-linux-amd64.tar.gz'
+		have 'octays_*_arm64.deb'
+		have 'octays_*_amd64.deb'
+		have 'octays-*-linux-arm64.PKGBUILD'
+		have 'octays-*-linux-amd64.PKGBUILD'
+		have 'octays-*-linux-arm64.SRCINFO'
+		have 'octays-*-linux-amd64.SRCINFO'
 	fi
 	if want windows; then
-		have 'motty-*-windows-amd64-setup.exe'
-		have 'motty-*-windows-arm64-setup.exe'
-		have 'motty-*-windows-amd64.zip'
-		have 'motty-*-windows-arm64.zip'
+		have 'octays-*-windows-amd64-setup.exe'
+		have 'octays-*-windows-arm64-setup.exe'
+		have 'octays-*-windows-amd64.zip'
+		have 'octays-*-windows-arm64.zip'
 	fi
 	[ "$missing" = 0 ] || { echo "refusing to upload an incomplete release" >&2; exit 1; }
 fi
@@ -443,19 +449,19 @@ fi
 # The update signature is what lets a Windows build update itself without a
 # code-signing certificate, and what binds a package to its version everywhere.
 signing_key=
-if [ -n "${MOTTY_UPDATE_SIGNING_KEY:-}" ]; then
+if [ -n "${OCTAYS_UPDATE_SIGNING_KEY:-}" ]; then
 	signing_key=$work/update.key
-	(umask 077 && printf '%s\n' "$MOTTY_UPDATE_SIGNING_KEY" >"$signing_key")
-elif [ -n "$tag" ]; then
-	echo "MOTTY_UPDATE_SIGNING_KEY is not set: refusing to upload a release that cannot be updated in place" >&2
+	(umask 077 && printf '%s\n' "$OCTAYS_UPDATE_SIGNING_KEY" >"$signing_key")
+elif [ -n "$tag" ] && [ "$allow_unsigned" != 1 ]; then
+	echo "OCTAYS_UPDATE_SIGNING_KEY is not set: refusing to upload a release that cannot be updated in place" >&2
 	exit 1
 else
-	echo "warning: MOTTY_UPDATE_SIGNING_KEY is not set; the packages will not be installable in place" >&2
+	echo "warning: OCTAYS_UPDATE_SIGNING_KEY is not set; the packages will not be installable in place" >&2
 fi
 if [ -n "$signing_key" ]; then
 	echo "== signing packages"
-	(cd "$work/motty" && go run ./tools/updatesign sign -key "$signing_key" -version "$version" -dir "$out")
-	(cd "$work/motty" && go run ./tools/updatesign verify -version "$version" -dir "$out")
+	(cd "$work/octays" && go run ./tools/updatesign sign -key "$signing_key" -version "$version" -dir "$out")
+	(cd "$work/octays" && go run ./tools/updatesign verify -version "$version" -dir "$out")
 fi
 
 if want mac && want linux && want windows; then
@@ -474,7 +480,7 @@ ls -l "$out" | awk 'NR>1 {printf "   %10d  %s\n", $5, $9}'
 cd "$here"
 
 echo "== release $tag"
-assets=("$out"/motty*)
+assets=("$out"/octays*)
 # Only a run that built every platform in one place uploads a manifest. The
 # finalize step signs the whole matrix into one SIGNATURES; a per-platform one
 # would be overwritten by the other build job and leave its packages unsigned.
@@ -482,7 +488,8 @@ if [ -f "$out/SHA256SUMS" ]; then
 	assets+=("$out/SHA256SUMS")
 	[ ! -f "$out/SIGNATURES" ] || assets+=("$out/SIGNATURES")
 fi
-if gh release view "$tag" >/dev/null 2>&1; then
+if draft=$(gh release view "$tag" --json isDraft --jq .isDraft); then
+	[ "$draft" = true ] || { echo "refusing to modify published release $tag" >&2; exit 1; }
 	gh release upload "$tag" --clobber "${assets[@]}"
 else
 	if ! git -C "$here" branch -r --contains "$commit" | grep -q .; then
@@ -490,6 +497,6 @@ else
 		exit 1
 	fi
 	[ -n "$notes" ] || { echo "a release needs notes: pass --notes FILE (docs/releases/<version>.md)" >&2; exit 1; }
-	gh release create "$tag" --draft --title "Motty $tag" --target "$commit" --notes-file "$notes" "${assets[@]}"
+	gh release create "$tag" --draft --title "Octays $tag" --target "$commit" --notes-file "$notes" "${assets[@]}"
 fi
 echo "   still a draft: the workflow publishes it after --sums verified the release"

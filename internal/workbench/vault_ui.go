@@ -13,9 +13,9 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/otp"
-	"motty/internal/sshconn"
-	"motty/internal/vault"
+	"octays/internal/otp"
+	"octays/internal/sshconn"
+	"octays/internal/vault"
 )
 
 // Saved passwords. The vault package keeps them encrypted; this file is what the

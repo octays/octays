@@ -10,8 +10,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"motty/internal/ai/llm"
-	"motty/internal/ai/store"
+	"octays/internal/ai/llm"
+	"octays/internal/ai/store"
 )
 
 const maxDiscoveredModels = 2000
@@ -44,7 +44,7 @@ func discoverModels(parent context.Context, kind string, c command) (result []ll
 	}
 	ctx, cancel := context.WithTimeout(parent, 30*time.Second)
 	defer cancel()
-	dir, err := os.MkdirTemp("", "motty-cli-models-")
+	dir, err := os.MkdirTemp("", "octays-cli-models-")
 	if err != nil {
 		return nil, errors.New("cli: runtime_directory_failed")
 	}
@@ -115,7 +115,7 @@ func modelIDs(discover func(context.Context, command) ([]string, error)) func(co
 }
 
 // Metadata mode uses the same plugin/hook/MCP isolation as an ordinary scoped
-// session, but installs no Motty MCP endpoint and sends no user message.
+// session, but installs no Octays MCP endpoint and sends no user message.
 func modelSessionSettings(ctx context.Context, kind string, c command) (command, error) {
 	var plugins []string
 	var err error
@@ -158,7 +158,7 @@ func claudeModels(ctx context.Context, c command) ([]string, error) {
 	c.args = append(c.args, "--print", "--verbose", "--input-format", "stream-json", "--output-format", "stream-json", "--no-session-persistence", "--disable-slash-commands", "--permission-mode", "dontAsk")
 	c.env = append(c.env, "ENABLE_TOOL_SEARCH=false", "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1", "DISABLE_AUTOUPDATER=1", "DISABLE_TELEMETRY=1")
 	var names []string
-	first := map[string]any{"type": "control_request", "request_id": "motty-models", "request": map[string]string{"subtype": "initialize"}}
+	first := map[string]any{"type": "control_request", "request_id": "octays-models", "request": map[string]string{"subtype": "initialize"}}
 	err = queryModelProtocol(ctx, c, first, func(raw []byte, _ func(any) error) (bool, error) {
 		var response struct {
 			Type     string `json:"type"`
@@ -175,7 +175,7 @@ func claudeModels(ctx context.Context, c command) ([]string, error) {
 		if json.Unmarshal(raw, &response) != nil {
 			return false, errModelDiscovery
 		}
-		if response.Type != "control_response" || response.Response.ID != "motty-models" {
+		if response.Type != "control_response" || response.Response.ID != "octays-models" {
 			return false, nil
 		}
 		if response.Response.Subtype != "success" {
@@ -210,7 +210,7 @@ func piModels(ctx context.Context, c command) ([]string, error) {
 	c.env = append(c.env, "PI_CODING_AGENT_DIR="+agent, "PI_SKIP_VERSION_CHECK=1", "PI_TELEMETRY=0", "PI_OFFLINE=1")
 	c.args = append(append([]string{}, c.args...), "--mode", "rpc", "--no-extensions", "--no-builtin-tools", "--no-skills", "--no-prompt-templates", "--no-context-files", "--no-approve", "--no-session")
 	var names []string
-	err = queryModelProtocol(ctx, c, map[string]string{"id": "motty-models", "type": "get_available_models"}, func(raw []byte, _ func(any) error) (bool, error) {
+	err = queryModelProtocol(ctx, c, map[string]string{"id": "octays-models", "type": "get_available_models"}, func(raw []byte, _ func(any) error) (bool, error) {
 		var response struct {
 			Type    string `json:"type"`
 			ID      string `json:"id"`
@@ -226,7 +226,7 @@ func piModels(ctx context.Context, c command) ([]string, error) {
 		if json.Unmarshal(raw, &response) != nil {
 			return false, errModelDiscovery
 		}
-		if response.Type != "response" || response.ID != "motty-models" {
+		if response.Type != "response" || response.ID != "octays-models" {
 			return false, nil
 		}
 		if !response.Success {

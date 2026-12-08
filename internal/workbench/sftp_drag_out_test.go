@@ -10,8 +10,8 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/sftpclient"
-	"motty/internal/sshconn"
+	"octays/internal/sftpclient"
+	"octays/internal/sshconn"
 )
 
 // TestDraggingARemoteRowOutPromisesItsContent is the feature the issue asks for:
@@ -232,7 +232,7 @@ func TestRepeatedDragDirectoryListingResolvesThePromisedPath(t *testing.T) {
 }
 
 // TestOwnWindowAtKnowsTheProcessWindows keeps an OS drag from starting merely
-// because the pointer is over another Motty window with no drop target: the
+// because the pointer is over another Octays window with no drop target: the
 // panes own that gesture.
 func TestOwnWindowAtKnowsTheProcessWindows(t *testing.T) {
 	state, _, _, _ := openTestSFTP(t)

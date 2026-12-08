@@ -9,7 +9,7 @@ import (
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 // hitToolbarLatency is the dockable latency readout. It is a terminal toolbar

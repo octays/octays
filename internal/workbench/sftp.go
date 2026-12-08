@@ -13,9 +13,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"motty/internal/sftpclient"
-	"motty/internal/sshconn"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/sftpclient"
+	"octays/internal/sshconn"
+	layoutcore "octays/internal/workspace"
 
 	"github.com/pkg/sftp"
 	"github.com/vivaui/viva/app"

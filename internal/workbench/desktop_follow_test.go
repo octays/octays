@@ -9,7 +9,7 @@ import (
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
-	"motty/internal/desktop"
+	"octays/internal/desktop"
 )
 
 // followingDesktop is the picture of a server that changes its desktop to the

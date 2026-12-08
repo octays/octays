@@ -52,13 +52,13 @@ func PowerShellActivation(token, directory string, row int) string {
 		encoded := base64.StdEncoding.EncodeToString([]byte(folder))
 		start = "Set-Location -LiteralPath ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('" + encoded + "'))) -ErrorAction SilentlyContinue; "
 	}
-	script := strings.ReplaceAll(powerShellIntegration, "__MOTTY_START__", start)
+	script := strings.ReplaceAll(powerShellIntegration, "__OCTAYS_START__", start)
 	rewind := ""
 	if row >= 0 && row < 10000 {
 		rewind = ", [char]27, '[" + strconv.Itoa(row+1) + ";1H', [char]27, '[J'"
 	}
-	script = strings.ReplaceAll(script, "__MOTTY_REWIND__", rewind)
-	script = strings.ReplaceAll(script, "__MOTTY_TOKEN__", token)
+	script = strings.ReplaceAll(script, "__OCTAYS_REWIND__", rewind)
+	script = strings.ReplaceAll(script, "__OCTAYS_TOKEN__", token)
 	return script + "\r"
 }
 
@@ -82,24 +82,24 @@ func isASCIILetter(c byte) bool { return c >= 'a' && c <= 'z' || c >= 'A' && c <
 // powerShellIntegration is the activation script. The comment first on the line
 // is the echo tag the terminal matches (see IntegrationEchoTag); the ready
 // marker is built at run time, so the echoed line never contains it.
-const powerShellIntegration = `<# : motty-__MOTTY_TOKEN__ #> ` +
+const powerShellIntegration = `<# : octays-__OCTAYS_TOKEN__ #> ` +
 	`if ($ExecutionContext.SessionState.LanguageMode -eq 'FullLanguage') { ` +
-	`__MOTTY_START__` +
-	`$global:__MottyUri = { param($p) $u = $null; ` +
+	`__OCTAYS_START__` +
+	`$global:__OctaysUri = { param($p) $u = $null; ` +
 	`if ($p -match '^[A-Za-z]:[\\/]') { $u = '/' + $p.Replace('\', '/') } elseif ($p.StartsWith('/')) { $u = $p }; ` +
 	`if ($u) { [Uri]::EscapeDataString($u).Replace('%2F', '/').Replace('%3A', ':') } }; ` +
-	`$global:__MottyOriginalPrompt = $function:prompt; ` +
+	`$global:__OctaysOriginalPrompt = $function:prompt; ` +
 	`function global:prompt { ` +
 	`$failed = -not $global:?; ` +
-	`if ($failed) { Write-Error 'motty-prompt-status' -ErrorAction Ignore }; ` +
-	`$original = $global:__MottyOriginalPrompt.Invoke(); ` +
+	`if ($failed) { Write-Error 'octays-prompt-status' -ErrorAction Ignore }; ` +
+	`$original = $global:__OctaysOriginalPrompt.Invoke(); ` +
 	`$esc = [char]27; $bel = [char]7; ` +
-	`$report = "$esc]133;A;motty=__MOTTY_TOKEN__$bel"; ` +
-	`$home_ = & $global:__MottyUri $HOME; ` +
-	`if ($home_) { $report += "$esc]777;motty-home;__MOTTY_TOKEN__;$home_$bel" }; ` +
+	`$report = "$esc]133;A;octays=__OCTAYS_TOKEN__$bel"; ` +
+	`$home_ = & $global:__OctaysUri $HOME; ` +
+	`if ($home_) { $report += "$esc]777;octays-home;__OCTAYS_TOKEN__;$home_$bel" }; ` +
 	`if ($pwd.Provider.Name -eq 'FileSystem') { ` +
-	`$folder = & $global:__MottyUri $pwd.ProviderPath; ` +
+	`$folder = & $global:__OctaysUri $pwd.ProviderPath; ` +
 	`if ($folder) { $report += "$esc]7;file://${env:COMPUTERNAME}$folder$bel" } }; ` +
-	`return "$report$original$esc]133;B;motty=__MOTTY_TOKEN__$bel" } ` +
+	`return "$report$original$esc]133;B;octays=__OCTAYS_TOKEN__$bel" } ` +
 	`}; ` +
-	`[Console]::Out.Write([string]::Concat([char]27, ']7777;motty-ready;__MOTTY_TOKEN__', [char]7__MOTTY_REWIND__))`
+	`[Console]::Out.Write([string]::Concat([char]27, ']7777;octays-ready;__OCTAYS_TOKEN__', [char]7__OCTAYS_REWIND__))`

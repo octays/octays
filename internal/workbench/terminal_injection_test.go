@@ -5,11 +5,11 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/ai/llm"
-	"motty/internal/ai/tools"
-	"motty/internal/shellkind"
-	"motty/internal/sshconn"
-	"motty/internal/term"
+	"octays/internal/ai/llm"
+	"octays/internal/ai/tools"
+	"octays/internal/shellkind"
+	"octays/internal/sshconn"
+	"octays/internal/term"
 )
 
 // A settling injection hides the shell's output until the ready marker, keeps
@@ -104,10 +104,10 @@ func TestAConnectionLostDuringInjectionDoesNotShowItsEcho(t *testing.T) {
 	t0.folderToken = token
 	t0.injection = terminalInjection{phase: injectionSuppressing, marker: sshconn.IntegrationReadyMarker(token)}
 
-	shell.say("_motty_hist_on=; set +o history\r\n. '/tmp/motty-shell.x/init'\r\n")
+	shell.say("_octays_hist_on=; set +o history\r\n. '/tmp/octays-shell.x/init'\r\n")
 	fake.set(func(status *sshconn.Status) { status.Phase = sshconn.PhaseClosed })
 	state.Wake()
-	if text := screenText(state, 0); strings.Contains(text, "_motty_hist_on") {
+	if text := screenText(state, 0); strings.Contains(text, "_octays_hist_on") {
 		t.Fatalf("the hidden activation echo reached the screen:\n%s", text)
 	}
 }
@@ -175,14 +175,14 @@ func TestALateEchoReopensTheWindowUntilItsMarker(t *testing.T) {
 	}
 
 	shell.say("before$ ")
-	shell.say("user@host:~$  : motty-" + token + "; _motty_hist_on=; fi\r\n" +
+	shell.say("user@host:~$  : octays-" + token + "; _octays_hist_on=; fi\r\n" +
 		string(sshconn.IntegrationReadyMarker(token)) + "user@host:~$ ")
 	state.Wake()
 	text := screenText(state, 0)
 	if !strings.Contains(text, "before$ ") {
 		t.Fatalf("output before the echo was hidden:\n%s", text)
 	}
-	if strings.Contains(text, "_motty_hist_on") || strings.Contains(text, "motty-"+token) {
+	if strings.Contains(text, "_octays_hist_on") || strings.Contains(text, "octays-"+token) {
 		t.Fatalf("the late echo reached the screen:\n%s", text)
 	}
 	if !strings.Contains(text, "user@host:~$ ") {
@@ -214,7 +214,7 @@ func TestAFailedWindowKeepsLookingForItsEchoOnlyOnce(t *testing.T) {
 			t0.injection.phase, t0.injection.echoTag)
 	}
 
-	shell.say("x : motty-" + token + "; still no marker\r\n")
+	shell.say("x : octays-" + token + "; still no marker\r\n")
 	state.Wake()
 	if t0.injection.phase != injectionSuppressing {
 		t.Fatalf("the echo did not reopen the window: phase %v", t0.injection.phase)
@@ -324,7 +324,7 @@ func TestInjectionIsNotTypedIntoAFullScreenProgram(t *testing.T) {
 	t0.injection = terminalInjection{
 		phase:  injectionWaiting,
 		probed: true,
-		probe:  shellProbe{path: "/bin/bash", kind: shellkind.POSIX, line: " : motty-token\n"},
+		probe:  shellProbe{path: "/bin/bash", kind: shellkind.POSIX, line: " : octays-token\n"},
 	}
 	t0.injection.queue([]byte("typed\r"))
 
@@ -374,7 +374,7 @@ func TestInjectionSkipsNushellBanner(t *testing.T) {
 	t0.injection = terminalInjection{
 		phase:  injectionWaiting,
 		probed: true,
-		probe:  shellProbe{path: "/bin/bash", kind: shellkind.POSIX, line: " : motty-nu-token; _motty_hist_on=\n"},
+		probe:  shellProbe{path: "/bin/bash", kind: shellkind.POSIX, line: " : octays-nu-token; _octays_hist_on=\n"},
 	}
 	t0.injection.queue([]byte("ls\r"))
 

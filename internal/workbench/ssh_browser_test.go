@@ -5,9 +5,9 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/portforward"
-	"motty/internal/sshbrowser"
-	"motty/internal/sshconn"
+	"octays/internal/portforward"
+	"octays/internal/sshbrowser"
+	"octays/internal/sshconn"
 )
 
 func TestTabMenuOffersSSHBrowserOnlyWhileConnected(t *testing.T) {

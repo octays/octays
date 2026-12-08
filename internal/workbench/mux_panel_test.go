@@ -5,7 +5,7 @@ package workbench
 import (
 	"testing"
 
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 // A target typed into the search has no saved host, and the panel must still

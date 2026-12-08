@@ -27,7 +27,7 @@ func integrateWindowsShell(config Config, program, inheritedPrompt string) Confi
 		if !powerShellStaysInteractive(config.UserArgs) {
 			return config // the user's arguments run something else; the report would replace it
 		}
-		script := strings.ReplaceAll(powerShellDirectoryIntegration, "__MOTTY_TOKEN__", token)
+		script := strings.ReplaceAll(powerShellDirectoryIntegration, "__OCTAYS_TOKEN__", token)
 		// No -NoLogo: the shell's own version banner is part of starting it, as
 		// in Windows Terminal, and the integration runs after it.
 		// The user's switches come first, so the integration is the command
@@ -47,8 +47,8 @@ func integrateWindowsShell(config Config, program, inheritedPrompt string) Confi
 		}
 		// Pass an environment value, never a /K command: special path/prompt
 		// characters must not become executable CMD syntax.
-		prefix := "$e]133;A;motty=" + token + "$e\\$e]9;9;$P$e\\"
-		config.Env = append(append([]string(nil), config.Env...), "PROMPT="+prefix+prompt+"$e]133;B;motty="+token+"$e\\")
+		prefix := "$e]133;A;octays=" + token + "$e\\$e]9;9;$P$e\\"
+		config.Env = append(append([]string(nil), config.Env...), "PROMPT="+prefix+prompt+"$e]133;B;octays="+token+"$e\\")
 		config.Integrated = true
 	}
 	return config
@@ -65,19 +65,19 @@ func encodePowerShellCommand(script string) string {
 
 const powerShellDirectoryIntegration = `
 if ($ExecutionContext.SessionState.LanguageMode -eq 'FullLanguage') {
-    $global:__MottyOriginalPrompt = $function:prompt
+    $global:__OctaysOriginalPrompt = $function:prompt
     function global:prompt {
         $failed = -not $global:?
         # Preserve the previous failure state for custom prompts. Ignore avoids
         # adding a synthetic entry to $Error; LASTEXITCODE is never assigned.
-        if ($failed) { Write-Error 'motty-prompt-status' -ErrorAction Ignore }
-        $original = $global:__MottyOriginalPrompt.Invoke()
+        if ($failed) { Write-Error 'octays-prompt-status' -ErrorAction Ignore }
+        $original = $global:__OctaysOriginalPrompt.Invoke()
         $esc = [char]27
-        $report = "$esc]133;A;motty=__MOTTY_TOKEN__$([char]7)"
+        $report = "$esc]133;A;octays=__OCTAYS_TOKEN__$([char]7)"
         if ($pwd.Provider.Name -eq 'FileSystem') {
             $report += "$esc]9;9;$($pwd.ProviderPath)$([char]7)"
         }
-        return "$report$original$esc]133;B;motty=__MOTTY_TOKEN__$([char]7)"
+        return "$report$original$esc]133;B;octays=__OCTAYS_TOKEN__$([char]7)"
     }
 }
 `

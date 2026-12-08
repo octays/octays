@@ -3,7 +3,7 @@ package workbench
 import (
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 func (state *State) monitorCurrentSSHUser(session *Session) string {

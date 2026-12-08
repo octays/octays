@@ -13,7 +13,7 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/i18n"
+	"octays/internal/i18n"
 )
 
 func openWorkspaceCommandWindow(t *testing.T, state *State, width int) *headless.Session {
@@ -175,7 +175,7 @@ func TestWorkspaceCommandLayouts(t *testing.T) {
 				if address.Width == 0 || address.Y < button.Bounds.Bottom() {
 					t.Errorf("full host address and port should fit below the button: address %v, button %v", address, button.Bounds)
 				}
-				if dir := os.Getenv("MOTTY_COMMAND_SCREENSHOTS"); dir != "" {
+				if dir := os.Getenv("OCTAYS_COMMAND_SCREENSHOTS"); dir != "" {
 					if err := os.MkdirAll(dir, 0700); err != nil {
 						t.Fatal(err)
 					}

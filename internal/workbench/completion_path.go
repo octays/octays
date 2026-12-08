@@ -10,12 +10,12 @@ import (
 	"sync"
 	"unicode/utf8"
 
-	"motty/internal/cmdhistory"
-	"motty/internal/completion"
-	"motty/internal/localshell"
-	"motty/internal/pathcomp"
-	"motty/internal/sftpclient"
-	"motty/internal/shellkind"
+	"octays/internal/cmdhistory"
+	"octays/internal/completion"
+	"octays/internal/localshell"
+	"octays/internal/pathcomp"
+	"octays/internal/sftpclient"
+	"octays/internal/shellkind"
 )
 
 // Path completion: the files of the shell's own machine offered where a

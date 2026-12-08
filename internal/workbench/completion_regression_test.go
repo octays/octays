@@ -7,8 +7,8 @@ import (
 	"time"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/cmdhistory"
-	"motty/internal/term"
+	"octays/internal/cmdhistory"
+	"octays/internal/term"
 )
 
 func TestConsoleInputKeepsWireBytesSeparateFromLogicalInput(t *testing.T) {
@@ -222,7 +222,7 @@ func TestCompletionRegressionStaleGhostDrainsBeforeAccepting(t *testing.T) {
 		t.Fatalf("no expected ghost: %q %v", rest, ok)
 	}
 	before := w.shell.typed()
-	w.shell.say("\x1b]133;C;motty=" + w.session.term.folderToken + "\x07")
+	w.shell.say("\x1b]133;C;octays=" + w.session.term.folderToken + "\x07")
 	w.state.Key(gfx.KeyEvent{Key: gfx.KeyRight, Target: terminalHit(w.state, 0)})
 	if got := w.shell.typed(); got != before {
 		t.Fatalf("stale suffix reached running program: %q", got[len(before):])

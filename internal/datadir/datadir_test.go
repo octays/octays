@@ -13,7 +13,7 @@ func program(t *testing.T) (folder, executable string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	executable = filepath.Join(folder, "motty.exe")
+	executable = filepath.Join(folder, "octays.exe")
 	if err := os.WriteFile(executable, nil, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -68,7 +68,7 @@ func TestLinkedExecutableFindsTheFolderBesideTheTarget(t *testing.T) {
 	if err := os.Mkdir(want, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	link := filepath.Join(t.TempDir(), "motty")
+	link := filepath.Join(t.TempDir(), "octays")
 	if err := os.Symlink(executable, link); err != nil {
 		t.Fatal(err)
 	}

@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/gfx"
-	layoutcore "motty/internal/workspace"
+	layoutcore "octays/internal/workspace"
 )
 
 // paintTabs paints once and returns the tab strip's current geometry.

@@ -296,6 +296,7 @@ type ToolsMessages struct {
 	LinkPlainClickRow          string
 	LinkPlainClickDescription  string
 	BellRow                    string
+	TransferDetection          string
 	BellDescription            string
 	TabTitleConnection         string
 	TabTitleTerminal           string

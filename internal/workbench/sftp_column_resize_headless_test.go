@@ -15,7 +15,7 @@ import (
 func openSFTPColumnPreview(t *testing.T, state *State) *headless.Session {
 	t.Helper()
 	view, err := headless.Open(app.Config{
-		Title: "Motty SFTP columns", Width: 1400, Height: 900, Tree: Tree(),
+		Title: "Octays SFTP columns", Width: 1400, Height: 900, Tree: Tree(),
 		Paint: state.Paint, OnPointer: state.Pointer, OnKey: state.Key, OnShortcut: state.Shortcut, OnScroll: state.Scroll, OnResize: state.Resize,
 		TextInput: func(context app.TextInputContext) *app.TextInput {
 			if input := state.SFTPInput(context); input != nil {
@@ -115,7 +115,7 @@ func TestSFTPTruncatedNameCarriesItsFullTextAsHint(t *testing.T) {
 	state.sftpColumns.setEnabled(sftpColumnModified, false)
 	var canvas gfx.Canvas
 	view, err := headless.Open(app.Config{
-		Title: "Motty SFTP columns", Width: 1400, Height: 900, Tree: Tree(),
+		Title: "Octays SFTP columns", Width: 1400, Height: 900, Tree: Tree(),
 		Paint: state.Paint, OnPointer: state.Pointer, OnKey: state.Key, OnShortcut: state.Shortcut, OnScroll: state.Scroll, OnResize: state.Resize,
 		TextInput: func(context app.TextInputContext) *app.TextInput {
 			if input := state.SFTPInput(context); input != nil {

@@ -4,9 +4,9 @@
 # as a line break once it has been clicked into. Needs a headless Viva build and the
 # e2esshd fixture on port 2261:
 #
-#   go build -tags vivahead,dev -o /tmp/motty-head-paste ./cmd/motty
+#   go build -tags vivahead,dev -o /tmp/octays-head-paste ./cmd/octays
 #   (cd tools/e2esshd && go build -o /tmp/e2esshd-paste .) && /tmp/e2esshd-paste 2261 &
-#   MOTTY_HEAD=/tmp/motty-head-paste python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/paste_review_keyboard_e2e.txt
+#   OCTAYS_HEAD=/tmp/octays-head-paste python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/paste_review_keyboard_e2e.txt
 #
 # Look at /tmp/paste-review-focus.png (the Paste button holds the focus ring) and
 # /tmp/paste-review-pasted.png (the three lines reached the shell after one Enter).

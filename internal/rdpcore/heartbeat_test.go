@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/rdpcore/protocol/egfx"
-	"motty/internal/rdpcore/protocol/orders"
-	"motty/internal/rdpcore/protocol/tpkt"
+	"octays/internal/rdpcore/protocol/egfx"
+	"octays/internal/rdpcore/protocol/orders"
+	"octays/internal/rdpcore/protocol/tpkt"
 )
 
 // newConnectedPipeClient is a connected client backed by an in-memory pipe whose

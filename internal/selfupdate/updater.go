@@ -14,8 +14,8 @@ import (
 	"time"
 
 	vivaupdate "github.com/vivaui/viva/update"
-	"motty/internal/update"
-	"motty/internal/updatesign"
+	"octays/internal/update"
+	"octays/internal/updatesign"
 )
 
 // vivaAsset is the Viva package type for a feed-verified asset.
@@ -201,7 +201,7 @@ func (updater *Updater) Prepare(ctx context.Context, client *http.Client, releas
 		if err := extractPortable(archive, unpacked); err != nil {
 			return Staged{}, err
 		}
-		candidate := filepath.Join(unpacked, "motty.exe")
+		candidate := filepath.Join(unpacked, "octays.exe")
 		if err := verifyPortableArchitecture(candidate); err != nil {
 			return Staged{}, err
 		}

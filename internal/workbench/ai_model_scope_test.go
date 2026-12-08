@@ -3,7 +3,7 @@ package workbench
 import (
 	"testing"
 
-	"motty/internal/ai/store"
+	"octays/internal/ai/store"
 )
 
 // aiModelScopeState is a window with one enabled provider carrying two enabled

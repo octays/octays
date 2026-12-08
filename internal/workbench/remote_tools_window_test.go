@@ -14,9 +14,9 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
 	"github.com/vivaui/viva/keymap"
-	"motty/internal/i18n"
-	"motty/internal/sshconn"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/i18n"
+	"octays/internal/sshconn"
+	layoutcore "octays/internal/workspace"
 )
 
 type remoteWindowHost struct {
@@ -420,7 +420,7 @@ func TestClosingTheProcessWindowCancelsItsPortProbe(t *testing.T) {
 		started, stopped := make(chan struct{}), make(chan struct{})
 		fake.mu.Lock()
 		fake.runCommand = func(ctx context.Context, command string, limit int) ([]byte, error) {
-			if strings.HasPrefix(command, "# motty-process-ports\n") {
+			if strings.HasPrefix(command, "# octays-process-ports\n") {
 				close(started)
 				<-ctx.Done()
 				close(stopped)

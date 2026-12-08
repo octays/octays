@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"github.com/vivaui/viva/gfx"
 	"io/fs"
-	"motty/internal/configstore"
+	"octays/internal/configstore"
 	"os"
 	"strings"
 	"time"
@@ -15,12 +15,12 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/keymap"
-	"motty/internal/backup"
-	"motty/internal/cloudsync"
-	"motty/internal/gist"
-	"motty/internal/i18n"
-	"motty/internal/vault"
-	"motty/internal/webdav"
+	"octays/internal/backup"
+	"octays/internal/cloudsync"
+	"octays/internal/gist"
+	"octays/internal/i18n"
+	"octays/internal/vault"
+	"octays/internal/webdav"
 )
 
 // Backup and sync. A backup is the shared configuration, trusted host keys and
@@ -55,7 +55,7 @@ var (
 const (
 	webdavPasswordSecret = "webdav:password"
 	backupPasswordSecret = "backup:password"
-	defaultSyncPath      = "motty/backup.mottybak"
+	defaultSyncPath      = "octays/backup.octaysbak"
 	syncTimeout          = 90 * time.Second
 	beforeRestoreSuffix  = ".before-restore"
 )
@@ -191,7 +191,8 @@ func excludedFromBackup(name string) bool {
 	case webdavPasswordSecret, s3SecretName, gistTokenSecret, giteeTokenSecret, giteaTokenSecret, gitlabTokenSecret, cnbTokenSecret, backupPasswordSecret:
 		return true
 	}
-	return false
+	// Token profiles are device-local, as are the credentials bound to them.
+	return strings.HasPrefix(name, kubeBearerSecretPrefix)
 }
 
 // backupDocument gathers what a file backup holds: shared records, device-local
@@ -537,9 +538,9 @@ func (state *State) runExportBackup(form *formDialog) string {
 	}
 	path, err := state.options.SaveFile(app.SaveFileOptions{
 		Title:            m.BackupSaveTitle,
-		SuggestedName:    "motty-" + state.options.WallNow().Format("20060102") + ".mottybak",
-		DefaultExtension: "mottybak",
-		Filters:          []app.FileFilter{{Name: "Motty backup", Pattern: "*.mottybak"}},
+		SuggestedName:    "octays-" + state.options.WallNow().Format("20060102") + ".octaysbak",
+		DefaultExtension: "octaysbak",
+		Filters:          []app.FileFilter{{Name: "Octays backup", Pattern: "*.octaysbak"}},
 	})
 	if errors.Is(err, app.ErrCanceled) || err == nil && path == "" {
 		return ""
@@ -562,7 +563,7 @@ func (state *State) openRestoreBackup() {
 	}
 	paths, err := state.options.OpenFiles(app.OpenFileOptions{
 		Title:   m.BackupPickerTitle,
-		Filters: []app.FileFilter{{Name: "Motty backup", Pattern: "*.mottybak"}},
+		Filters: []app.FileFilter{{Name: "Octays backup", Pattern: "*.octaysbak"}},
 	})
 	if errors.Is(err, app.ErrCanceled) || err == nil && len(paths) == 0 {
 		return

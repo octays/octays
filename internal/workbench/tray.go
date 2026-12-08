@@ -8,10 +8,10 @@ import (
 	"strings"
 
 	"github.com/vivaui/viva/app"
-	"motty/internal/buildinfo"
-	"motty/internal/configstore"
-	"motty/internal/update"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/buildinfo"
+	"octays/internal/configstore"
+	"octays/internal/update"
+	layoutcore "octays/internal/workspace"
 )
 
 // The status-area presence of the application. Viva owns the icon and shows the
@@ -123,10 +123,10 @@ func (tray *Tray) Tooltip() (text string, changed bool) {
 // productText puts this build's product name into an existing localized string.
 // The catalogs stay unchanged, so switching builds never changes global i18n.
 func productText(text string) string {
-	if buildinfo.ProductName == "Motty" {
+	if buildinfo.ProductName == "Octays" {
 		return text
 	}
-	return strings.ReplaceAll(text, "Motty", buildinfo.ProductName)
+	return strings.ReplaceAll(text, "Octays", buildinfo.ProductName)
 }
 
 // closeActionVisible reports whether closing a window can leave the application

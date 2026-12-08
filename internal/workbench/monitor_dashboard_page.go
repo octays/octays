@@ -8,9 +8,9 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/monitoring"
-	"motty/internal/sshconn"
-	"motty/internal/workbench/icons"
+	"octays/internal/monitoring"
+	"octays/internal/sshconn"
+	"octays/internal/workbench/icons"
 )
 
 // dashboardSectionUI is what the dashboard's declaration leaves for its paint:
@@ -654,7 +654,7 @@ func (state *State) declareDashboardDialog(c ui.C) {
 			ui.Text(c, countText).FontSize(12).Color(state.pal.muted).Ellipsis()
 		})
 		if e.page == 0 {
-			e.nameField.declare(c, state, &e.name, dialogFieldSpec{ID: hitDashboardName, Label: m.Name, Placeholder: m.NamePlaceholder, Height: 64})
+			e.nameField.declare(c, state, &e.name, dialogFieldSpec{ID: hitDashboardName, MaxRunes: displayNameMaxRunes, Label: m.Name, Placeholder: m.NamePlaceholder, Height: 64})
 			e.noteField.declare(c, state, &e.note, dialogFieldSpec{ID: hitDashboardNote, Label: m.Note, Placeholder: m.NotePlaceholder, Height: 64})
 			state.declareDashboardPickerFilters(c)
 			state.declareDashboardPickerList(c, (inner-float32(columns-1)*8)/float32(columns))

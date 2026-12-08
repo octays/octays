@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"motty/internal/i18n"
+	"octays/internal/i18n"
 )
 
 // ExternalEditor is an editor a folder can be handed to. The values are written

@@ -14,8 +14,8 @@ import (
 // standard input and output to that address, after checking that the tokens
 // of its command line were filled in as wantEnv says.
 const (
-	relayEnv = "MOTTY_TEST_PROXY_COMMAND_RELAY"
-	wantEnv  = "MOTTY_TEST_PROXY_COMMAND_WANT"
+	relayEnv = "OCTAYS_TEST_PROXY_COMMAND_RELAY"
+	wantEnv  = "OCTAYS_TEST_PROXY_COMMAND_WANT"
 )
 
 func TestMain(m *testing.M) {

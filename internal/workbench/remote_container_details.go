@@ -9,8 +9,8 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/i18n"
-	"motty/internal/remotetools"
+	"octays/internal/i18n"
+	"octays/internal/remotetools"
 )
 
 var (

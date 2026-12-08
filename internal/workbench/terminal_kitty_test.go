@@ -8,7 +8,7 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/term"
+	"octays/internal/term"
 )
 
 func TestTerminalUsesTheKittyKeyboardProtocolTheProgramAsksFor(t *testing.T) {
@@ -82,7 +82,7 @@ func TestShiftPageScrollsOncePerPressWhenKeyReleasesEnabled(t *testing.T) {
 
 			size := gfx.Size{Width: 1000, Height: 600}
 			view, err := headless.Open(state.WindowConfig(app.Config{
-				Title: "Motty", Width: int(size.Width), Height: int(size.Height), Tree: Tree(),
+				Title: "Octays", Width: int(size.Width), Height: int(size.Height), Tree: Tree(),
 				Paint: state.Paint, OnKey: state.Key, OnShortcut: state.Shortcut, OnPointer: state.Pointer, OnScroll: state.Scroll, OnResize: state.Resize,
 			}), nil, headless.Options{Scale: 1})
 			if err != nil {

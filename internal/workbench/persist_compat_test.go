@@ -7,9 +7,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"motty/internal/backup"
-	"motty/internal/buildinfo"
-	"motty/internal/configstore"
+	"octays/internal/backup"
+	"octays/internal/buildinfo"
+	"octays/internal/configstore"
 )
 
 const futureHost = `{"o":1,"future_envelope":true,"d":{"id":"future-host","label":"Original","address":"127.0.0.1","port":22,"future_host":{"value":42},"proxy":{"kind":"socks5","address":"127.0.0.1:1080","future_proxy":true}}}`
@@ -130,7 +130,7 @@ func TestCompatibleBackupRestoreAndSyncPreserveRawRecords(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	document.Writer = "Motty 999.0.0"
+	document.Writer = "Octays 999.0.0"
 	sealed, err := backup.Seal(document, testBackupPassword)
 	if err != nil {
 		t.Fatal(err)
@@ -230,10 +230,10 @@ func TestDevelopmentProfileDoesNotImportProductionSyncOrCredentials(t *testing.T
 		t.Skip("development profile")
 	}
 	options := Options{}.withDefaults()
-	if filepath.Base(filepath.Dir(options.KnownHostsPath)) != "motty-dev" {
+	if filepath.Base(filepath.Dir(options.KnownHostsPath)) != "octays-dev" {
 		t.Fatalf("development uses production data: %s", options.KnownHostsPath)
 	}
-	if keyService("motty vault") == "motty vault" {
+	if keyService("octays vault") == "octays vault" {
 		t.Fatal("development uses production credential namespace")
 	}
 	source := futureConfigState(t, configFormat)

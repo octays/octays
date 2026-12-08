@@ -1,0 +1,103 @@
+---
+import { Code } from 'astro:components';
+import type { GetStaticPaths } from 'astro';
+import DocsLayout from '../../../layouts/DocsLayout.astro';
+import Preview from '../../../components/Preview.svelte';
+import CopyButton from '../../../components/CopyButton.svelte';
+import Icon from '../../../components/Icon.svelte';
+import ComponentAPI from '../../../components/ComponentAPI.astro';
+import { navigationFor, readCatalog } from '../../../lib/catalog';
+import { locales, messages, isLocale, localizePage, componentPath, categoryLabel, componentName } from '../../../lib/i18n';
+import { siteText } from '../../../lib/site';
+
+export const getStaticPaths = (() => locales.flatMap(lang => readCatalog().pages.map(page => ({ params: { lang, component: page.ID } })))) satisfies GetStaticPaths;
+const locale = Astro.params.lang;
+if (!isLocale(locale)) throw new Error('Unsupported locale');
+const catalog = readCatalog();
+const original = catalog.pages.find(entry => entry.ID === Astro.params.component)!;
+const page = localizePage(original, locale);
+const zhName = locale === 'zh' ? componentName(locale, page.ID, page.Title) : '';
+const text = messages[locale];
+const apiText = siteText(locale);
+const themes = { light: 'github-light', dark: 'github-dark' } as const;
+const sourceFile = `${page.ID.replaceAll('-', '_')}.go`;
+const sourcePath = page.PageUsage && page.PageSource ? page.PageSource : (page.Source || `components/${sourceFile}`);
+const sections = page.Sections.filter(section => section.ID !== 'source-ownership');
+const apiSymbols = page.api ?? [];
+const optionalImports = {
+  text: 'github.com/vivaui/viva/text',
+  gfx: 'github.com/vivaui/viva/gfx',
+  style: 'github.com/vivaui/viva/style',
+  base: 'github.com/vivaui/viva/base',
+  codeeditor: 'github.com/vivaui/viva/ui/codeeditor',
+  chart: 'github.com/vivaui/viva/ui/chart',
+  calendar: 'github.com/vivaui/viva/ui/calendar',
+  carousel: 'github.com/vivaui/viva/ui/carousel',
+  markdown: 'github.com/vivaui/viva/ui/markdown',
+  hovercard: 'github.com/vivaui/viva/ui/hovercard',
+  sidebar: 'github.com/vivaui/viva/ui/sidebar',
+  marker: 'github.com/vivaui/viva/ui/marker',
+  metriccard: 'github.com/vivaui/viva/ui/metriccard',
+  questionnaire: 'github.com/vivaui/viva/ui/questionnaire',
+  inputotp: 'github.com/vivaui/viva/ui/inputotp',
+  inputgroup: 'github.com/vivaui/viva/ui/inputgroup',
+  skeleton: 'github.com/vivaui/viva/ui/skeleton',
+  aspectratio: 'github.com/vivaui/viva/ui/aspectratio',
+  image: 'github.com/vivaui/viva/ui/image',
+  navigationmenu: 'github.com/vivaui/viva/ui/navigationmenu',
+  menubar: 'github.com/vivaui/viva/ui/menubar',
+  command: 'github.com/vivaui/viva/ui/command',
+  messagescroller: 'github.com/vivaui/viva/ui/messagescroller',
+  message: 'github.com/vivaui/viva/ui/message',
+  attachment: 'github.com/vivaui/viva/ui/attachment',
+  avatar: 'github.com/vivaui/viva/ui/avatar',
+  columnresize: 'github.com/vivaui/viva/ui/columnresize',
+  avatareditor: 'github.com/vivaui/viva/ui/avatareditor',
+  reordergrid: 'github.com/vivaui/viva/ui/reordergrid',
+  multiselect: 'github.com/vivaui/viva/ui/multiselect',
+  hierarchypicker: 'github.com/vivaui/viva/ui/hierarchypicker',
+};
+---
+
+<DocsLayout {locale} title={page.Title} summary={page.Summary} navigation={navigationFor(catalog, page)} currentID={page.ID}>
+  <div class="page-heading">
+    <div class="breadcrumb"><a href={componentPath(locale)}>{text.components}</a><Icon name="chevron" size={12} /><span>{categoryLabel(locale, page.Category)}</span></div>
+    <div class="title-line">
+      <h1>{page.Title}{zhName && zhName !== page.Title && <span class="title-zh">{zhName}</span>}</h1>
+      <a class="source-link" href={`https://github.com/vivaui/viva/blob/main/${sourcePath}`} target="_blank" rel="noopener noreferrer" aria-label={`${text.viewSource}: ${sourcePath}`}>
+        <span>{page.PageUsage && page.PageSource ? text.pageApiSource : text.componentSource}</span><code>{sourcePath}</code><Icon name="arrow" size={14} />
+      </a>
+    </div>
+  </div>
+  <div class="doc-section">
+    {page.Examples.map(example => <section class="example-section" aria-labelledby={`example-${example.ID}`}>
+      <h3 id={`example-${example.ID}`}>{example.Title}<a class="heading-anchor" href={`#example-${example.ID}`} aria-label={example.Title}>#</a></h3>
+      <p class="example-summary">{example.Description}</p>
+      <Preview {locale} componentID={page.ID} title={page.Title} example={example.Snippet && /components\.|Begin/.test(example.Snippet) ? {...example, Snippet: undefined} : example} revision={page.Revision} height={example.Height} client:load />
+      {(() => {
+        const own = example.Snippet && !/components\.|Begin/.test(example.Snippet);
+        const localized = locale === 'zh' ? example.PageSnippetZh : example.PageSnippet;
+        const usage = localized || example.PageSnippet || (own ? example.Snippet : '') || '';
+        if (!usage.trim()) throw new Error(`No page usage for ${page.ID}/${example.ID} (${locale})`);
+        const imports = Object.entries(optionalImports)
+          .filter(([name]) => new RegExp(`\\b${name}\\.`).test(usage))
+          .map(([, path]) => `import "${path}"`);
+        const shown = imports.length > 0 ? `${imports.join('\n')}\n\n${usage}` : usage;
+        return <div class="code-block usage-block">
+          <div class="code-toolbar"><span>{text.exampleUsage}</span><CopyButton text={shown} label={text.copyUsage} {locale} client:load /></div>
+          <div class="highlighted-code"><Code code={shown} lang="go" themes={themes} defaultColor={false} /></div>
+        </div>;
+      })()}
+    </section>)}
+  </div>
+  <section class="doc-section" aria-labelledby="installation">
+    <h2 id="installation">{text.installation}</h2><p class="section-intro">{page.InstallCommand ? text.installHint : text.installUnavailable}</p>
+    {page.InstallCommand && <div class="code-block"><div class="code-toolbar"><span>{text.repositoryCommand}</span><CopyButton text={page.InstallCommand} label={text.copyInstall} {locale} client:load /></div><pre class="source-code command-code" tabindex="0" role="region" aria-label={text.installCommand}><code>{page.InstallCommand}</code></pre></div>}
+  </section>
+  {sections.map(section => <section class="doc-section prose" aria-labelledby={`section-${section.ID}`}>
+    <h2 id={`section-${section.ID}`}>{section.Title}<a class="heading-anchor" href={`#section-${section.ID}`} aria-label={section.Title}>#</a></h2><p>{section.Text}</p>{section.Items && section.Items.length > 0 && <ul>{section.Items.map(item => <li>{item}</li>)}</ul>}
+  </section>)}
+  {apiSymbols.length > 0 && <ComponentAPI symbols={apiSymbols} {locale} />}
+  <section class="doc-section" aria-labelledby="page-keyboard"><h2 id="page-keyboard">{text.keyboard}</h2><p class="section-intro">{text.keyboardIntro}</p></section>
+  <nav slot="toc" aria-label={text.toc}><p class="toc-heading">{text.toc}</p>{page.Examples.map(example => <a class="toc-example" href={`#example-${example.ID}`}>{example.Title}</a>)}<a href="#installation">{text.installation}</a>{sections.map(section => <a href={`#section-${section.ID}`}>{section.Title}</a>)}{apiSymbols.length > 0 && <a href="#api">{apiText.apiTable}</a>}<a href="#page-keyboard">{text.keyboard}</a></nav>
+</DocsLayout>

@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 func TestALocalShellWithoutItsOwnMarkWearsTheSystemBadge(t *testing.T) {

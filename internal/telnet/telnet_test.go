@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/shellkind"
-	"motty/internal/termsize"
+	"octays/internal/shellkind"
+	"octays/internal/termsize"
 )
 
 // pair connects a Session to a raw peer the test plays the server on.

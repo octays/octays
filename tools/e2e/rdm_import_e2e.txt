@@ -3,7 +3,7 @@
 # becomes an RDP host with its Windows domain and folder.
 #
 #   make head
-#   XDG_CONFIG_HOME= MOTTY_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/rdm_import_e2e.txt
+#   XDG_CONFIG_HOME= OCTAYS_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/rdm_import_e2e.txt
 
 click "Import/Export"
 settle 300

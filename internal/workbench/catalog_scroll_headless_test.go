@@ -304,7 +304,7 @@ func TestCatalogPagesScrollLongLists(t *testing.T) {
 func openCatalogWindow(t *testing.T, state *State) *headless.Session {
 	t.Helper()
 	config := state.WindowConfig(app.Config{
-		Title: "Motty", Width: 1200, Height: 800, Tree: Tree(),
+		Title: "Octays", Width: 1200, Height: 800, Tree: Tree(),
 		Paint: state.Paint, OnPointer: state.Pointer, OnKey: state.Key, OnScroll: state.Scroll,
 	})
 	view, err := headless.Open(config, nil, headless.Options{Scale: 1})

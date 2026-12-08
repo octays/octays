@@ -15,7 +15,7 @@ import (
 	"github.com/vivaui/viva/keymap"
 	"github.com/vivaui/viva/text"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/filecontent"
+	"octays/internal/filecontent"
 )
 
 var documentHits = tree.Feature("document-window")

@@ -11,9 +11,9 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/ai/agent"
-	"motty/internal/i18n"
-	"motty/internal/sshconn"
+	"octays/internal/ai/agent"
+	"octays/internal/i18n"
+	"octays/internal/sshconn"
 )
 
 func TestAITargetComposerNativeLayoutAtDisplayScales(t *testing.T) {
@@ -81,7 +81,7 @@ func TestAITargetComposerNativeLayoutAtDisplayScales(t *testing.T) {
 				if editorText.Bounds.Y+editorText.Bounds.Height >= find(hitAISend).Bounds.Y {
 					t.Fatal("text overlaps bottom controls")
 				}
-				if dir := os.Getenv("MOTTY_AI_TARGET_SCREENSHOTS"); dir != "" && size == panelWide && scale == 1.25 {
+				if dir := os.Getenv("OCTAYS_AI_TARGET_SCREENSHOTS"); dir != "" && size == panelWide && scale == 1.25 {
 					must(os.MkdirAll(dir, 0700))
 					must(view.Screenshot(filepath.Join(dir, "ai-target-composer.png")))
 				}
@@ -122,7 +122,7 @@ func TestAITargetComposerNativeLayoutAtDisplayScales(t *testing.T) {
 				if !find(mention.ID).Selected || state.ai.input.Selection() != caretBefore {
 					t.Fatal("Down did not highlight the second suggestion without moving the caret")
 				}
-				if dir := os.Getenv("MOTTY_AI_TARGET_SCREENSHOTS"); dir != "" && size == panelWide && scale == 1.25 {
+				if dir := os.Getenv("OCTAYS_AI_TARGET_SCREENSHOTS"); dir != "" && size == panelWide && scale == 1.25 {
 					must(view.Screenshot(filepath.Join(dir, "ai-mention-keyboard.png")))
 				}
 				must(view.Keys("Enter"))

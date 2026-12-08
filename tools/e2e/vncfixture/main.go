@@ -1,6 +1,6 @@
 // Command vncfixture is a loopback VNC server for screenshots, in the style of
 // tools/e2esshd: it speaks the part of RFB 3.8 a reader needs to see a picture,
-// and draws a fixed desktop so a shot of Motty's VNC pane shows something other
+// and draws a fixed desktop so a shot of Octays's VNC pane shows something other
 // than a black rectangle. Nothing here ships.
 //
 //	go build -o /tmp/vncfixture ./tools/e2e/vncfixture
@@ -243,26 +243,26 @@ func paint() *image.RGBA {
 		text  string
 		color color.RGBA
 	}{
-		{48, "build@ci-runner:~/src/motty$ make check", text},
+		{48, "build@ci-runner:~/src/octays$ make check", text},
 		{72, "gofmt -l .", text},
 		{92, "go vet ./...", text},
 		{112, "go test ./...", text},
-		{140, "ok      motty/internal/rfb            0.42s", green},
-		{160, "ok      motty/internal/sshconn        0.67s", green},
-		{180, "ok      motty/internal/sftpclient     0.31s", green},
-		{200, "ok      motty/internal/forward        0.28s", green},
-		{220, "ok      motty/internal/workbench      2.11s", green},
-		{240, "FAIL    motty/internal/term           1.84s", red},
+		{140, "ok      octays/internal/rfb            0.42s", green},
+		{160, "ok      octays/internal/sshconn        0.67s", green},
+		{180, "ok      octays/internal/sftpclient     0.31s", green},
+		{200, "ok      octays/internal/forward        0.28s", green},
+		{220, "ok      octays/internal/workbench      2.11s", green},
+		{240, "FAIL    octays/internal/term           1.84s", red},
 		{264, "--- FAIL: TestAltScreenRestore (0.02s)", red},
 		{284, "    term_test.go:412: the restored screen kept the alt-screen run", text},
 		{304, "    want 0 runs, got 1", muted},
-		{328, "ok      motty/internal/desktop/vnc    0.55s", green},
-		{348, "ok      motty/internal/desktop/rdp    0.61s", green},
-		{368, "ok      motty/internal/ai             1.09s", green},
-		{388, "ok      motty/internal/scpclient      0.24s", green},
-		{408, "ok      motty/cmd/motty               0.38s", green},
+		{328, "ok      octays/internal/desktop/vnc    0.55s", green},
+		{348, "ok      octays/internal/desktop/rdp    0.61s", green},
+		{368, "ok      octays/internal/ai             1.09s", green},
+		{388, "ok      octays/internal/scpclient      0.24s", green},
+		{408, "ok      octays/cmd/octays               0.38s", green},
 		{432, "ran 1 of 96 packages, 95 passed, 1 failed", yellow},
-		{456, "build@ci-runner:~/src/motty$ ", accent},
+		{456, "build@ci-runner:~/src/octays$ ", accent},
 	}
 	for _, line := range lines {
 		drawString(img, 20, line.y, line.text, line.color)

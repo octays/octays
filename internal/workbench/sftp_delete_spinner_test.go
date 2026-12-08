@@ -8,7 +8,7 @@ import (
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/sftpclient"
+	"octays/internal/sftpclient"
 )
 
 // A deletion in a detached files window must look like work in progress: the

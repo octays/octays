@@ -9,7 +9,7 @@ import (
 
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/remotetools"
+	"octays/internal/remotetools"
 )
 
 var remoteColumnCounts = [...]int{remoteProcesses: 7, remoteContainers: 7, remoteImages: 4, remoteVolumes: 3, remoteNetworks: 5, remoteCompose: 3}

@@ -1,9 +1,9 @@
-# End to end: a private key pasted into Motty (never a file) signs in. The fixture
+# End to end: a private key pasted into Octays (never a file) signs in. The fixture
 # accepts only the public key in E2E_EXTRA_PUBKEY and refuses passwords.
 #
 #   ssh-keygen -q -t ed25519 -N "" -f /tmp/e2e-paste
-#   E2E_EXTRA_PUBKEY=/tmp/e2e-paste.pub /tmp/motty-e2esshd 2251
-#   MOTTY_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/paste_key_e2e.txt
+#   E2E_EXTRA_PUBKEY=/tmp/e2e-paste.pub /tmp/octays-e2esshd 2251
+#   OCTAYS_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/paste_key_e2e.txt
 
 click "Keychain"
 settle 300

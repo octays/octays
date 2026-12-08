@@ -5,7 +5,7 @@
 #
 #   cd tools/e2esshd && go build -o /tmp/e2esshd . && cd ../..
 #   E2E_SFTP_HOLD=1 /tmp/e2esshd 2297 2>/tmp/e2esshd-2297.log &
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
 #   python3 tools/headless_drive.py /tmp/close-stalled-home tools/e2e/close_tab_stalled_sftp_e2e.txt
 #
 # 之后 `grep sftp /tmp/e2esshd-2297.log` 应看到 opened、held open，以及连接

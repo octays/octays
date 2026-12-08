@@ -20,10 +20,10 @@ import (
 	"time"
 
 	"golang.org/x/crypto/ssh"
-	"motty/internal/ai/gate"
-	"motty/internal/ai/risk"
-	"motty/internal/ai/store"
-	"motty/internal/ai/tools"
+	"octays/internal/ai/gate"
+	"octays/internal/ai/risk"
+	"octays/internal/ai/store"
+	"octays/internal/ai/tools"
 )
 
 func TestAgentDirectoryTransfersAndShutdown(t *testing.T) {

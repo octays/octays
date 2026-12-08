@@ -5,7 +5,7 @@ package localshell
 import (
 	"strings"
 
-	"motty/internal/buildinfo"
+	"octays/internal/buildinfo"
 )
 
 // terminalTerm is the terminal type local shells are told they run in.

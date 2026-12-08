@@ -9,7 +9,7 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 // showIdentities opens the Keychain page on its identities tab.

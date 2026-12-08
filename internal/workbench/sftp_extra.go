@@ -15,11 +15,11 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/sftpclient"
-	"motty/internal/sshconn"
-	"motty/internal/term"
-	"motty/internal/update"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/sftpclient"
+	"octays/internal/sshconn"
+	"octays/internal/term"
+	"octays/internal/update"
+	layoutcore "octays/internal/workspace"
 )
 
 // What the file panel does beyond listing, moving and editing: links, bookmarks,

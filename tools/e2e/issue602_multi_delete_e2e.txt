@@ -1,6 +1,6 @@
 # Run tools/e2esshd on port 2333, then substitute the printed fixture path:
 # sed "s|[$]SFTP_ROOT|<sftp root>|g" tools/e2e/issue602_multi_delete_e2e.txt > /tmp/issue602-e2e.txt
-# MOTTY_LANG=en python3 tools/headless_drive.py <isolated-home> /tmp/issue602-e2e.txt
+# OCTAYS_LANG=en python3 tools/headless_drive.py <isolated-home> /tmp/issue602-e2e.txt
 # This removes only the fixture's alpha.txt and docs/guide.txt.
 # lang: en
 click "Search"
@@ -24,8 +24,8 @@ click "alpha.txt"
 keyup shift
 click "Delete"
 waitfor "Delete Selected Items" 3000
-shot /tmp/motty-602-confirm.png
+shot /tmp/octays-602-confirm.png
 click "Delete"
 waitfor "Deleted 2 items" 5000
-shot /tmp/motty-602-deleted.png
+shot /tmp/octays-602-deleted.png
 layout

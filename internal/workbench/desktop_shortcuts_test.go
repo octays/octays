@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/desktop"
+	"octays/internal/desktop"
 )
 
 // shortcutLog records what the window was asked about the system's shortcuts.
@@ -70,10 +70,10 @@ func TestTheSystemShortcutsFollowWhoHoldsTheKeyboard(t *testing.T) {
 		t.Fatal("the shortcuts did not return with the window")
 	}
 
-	state.modal = modalPassword // a Motty dialog is over the desktop
+	state.modal = modalPassword // a Octays dialog is over the desktop
 	state.Wake()
 	if log.held() {
-		t.Fatal("the shortcuts reached past a dialog of Motty's")
+		t.Fatal("the shortcuts reached past a dialog of Octays's")
 	}
 	state.modal = modalNone
 

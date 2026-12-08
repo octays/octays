@@ -10,9 +10,9 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/localshell"
-	"motty/internal/workbench/icons"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/localshell"
+	"octays/internal/workbench/icons"
+	layoutcore "octays/internal/workspace"
 )
 
 type workspaceDraftMode uint8
@@ -723,7 +723,7 @@ func (state *State) declareWorkspaceDraft(c ui.C) {
 				ui.Column(c).Height(60).MarginSides(0, 0, 8, 0).Children(func() {
 					ui.Text(c, m.WorkspaceDraftName).FontSize(metrics.FontSizeM).Weight(gfx.WeightMedium).
 						Color(theme.Foreground).LineHeight(metrics.FontSizeM + 4).Ellipsis()
-					ui.TextField(c, &draft.nameField, m.WorkspaceDraftName, m.WorkspaceDraftNamePlaceholder, ui.WithID(hitWorkspaceDraftName)).
+					ui.TextField(c, &draft.nameField, m.WorkspaceDraftName, m.WorkspaceDraftNamePlaceholder, ui.WithID(hitWorkspaceDraftName), ui.MaxLength(maxWorkspaceTemplateNameRunes)).
 						Height(metrics.ControlHeight).MarginSides(gap, 0, 0, 0)
 				})
 			}

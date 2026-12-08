@@ -4,8 +4,8 @@ import (
 	"errors"
 	"testing"
 
-	"motty/internal/desktop"
-	rdpcore "motty/internal/rdpcore"
+	"octays/internal/desktop"
+	rdpcore "octays/internal/rdpcore"
 )
 
 // A session can give the remote the picture on this computer's clipboard; a host

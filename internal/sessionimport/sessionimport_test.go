@@ -1110,7 +1110,7 @@ func TestXPipeVaultReadsSSHRDPAndVNCWithTheirFolders(t *testing.T) {
 		"stores/db/store.json":    `{"type":"ssh","host":"db.acme.test","port":22,"identity":{"type":"ref","ref":"ident"}}`,
 		"stores/ident/entry.json": `{"uuid":"ident","name":"root"}`,
 		"stores/ident/store.json": `{"type":"syncedIdentity","username":"root","password":{"type":"none"},"sshIdentity":{"type":"file","file":"<DATA>/keys/id_ed25519","publicKey":"ssh-ed25519 AAAA"}}`,
-		// RDP and VNC are hosts Motty can open; Docker is not a host.
+		// RDP and VNC are hosts Octays can open; Docker is not a host.
 		"stores/desk/entry.json":   `{"uuid":"desk","name":"Windows","categoryUuid":"acme"}`,
 		"stores/desk/store.json":   `{"type":"rdpSimple","host":"10.1.1.1","port":3389,"identity":{"type":"ref","ref":"ident"}}`,
 		"stores/vnc/entry.json":    `{"uuid":"vnc","name":"Desktop","categoryUuid":"ring-a"}`,

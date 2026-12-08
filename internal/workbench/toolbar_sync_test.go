@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/backup"
-	"motty/internal/configstore"
-	"motty/internal/i18n"
+	"octays/internal/backup"
+	"octays/internal/configstore"
+	"octays/internal/i18n"
 )
 
 func customSyncToolbars() toolbarPreferences {

@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"motty/internal/sshconn"
-	"motty/internal/x11fwd"
+	"octays/internal/sshconn"
+	"octays/internal/x11fwd"
 )
 
 func TestForwardX11IsOffUntilSwitchedOnAndSurvivesARestart(t *testing.T) {

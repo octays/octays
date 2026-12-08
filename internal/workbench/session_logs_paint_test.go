@@ -11,8 +11,8 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
-	"motty/internal/i18n"
-	"motty/internal/sessionlog"
+	"octays/internal/i18n"
+	"octays/internal/sessionlog"
 )
 
 // The session-log page's state and paint tests. The page is fed by a real

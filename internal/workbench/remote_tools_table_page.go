@@ -4,8 +4,8 @@ import (
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/sshconn"
-	"motty/internal/workbench/icons"
+	"octays/internal/sshconn"
+	"octays/internal/workbench/icons"
 )
 
 // remoteTableSortIconSize and remoteTableSortIconGap are components.Table's

@@ -10,9 +10,9 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
-	"motty/internal/sftpclient"
-	"motty/internal/sshconn"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/sftpclient"
+	"octays/internal/sshconn"
+	layoutcore "octays/internal/workspace"
 )
 
 func replaceSFTPFilter(t *testing.T, state *State, session *Session, local bool, value string) {

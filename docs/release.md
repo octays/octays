@@ -1,38 +1,26 @@
-# Releasing Motty
+# Releasing Octays
 
-A release is a version tag. The commit the tag points at carries the version bump
-and the release notes in `docs/releases/<version>.md`; the tag's body is those
-same notes. Pushing `v<version>` starts the release: a draft is created from the
-committed notes, the workflow waits for it, builds every package, signs what it
-has the secrets to sign, verifies the finished matrix, and publishes it. The tag
-is the approval — the notes were read in the commit, and the workflow checks the
-artifacts before anything goes public.
+Set the same version in `viva.toml` and `internal/buildinfo/buildinfo.go`.
+Commit the source, including the Viva fork under `third_party/github.com/vivaui/viva`.
+Add `docs/releases/<version>.md` to supply the release notes, or let GitHub
+generate them. From the commit to release, push its version tag.
 
 ```sh
-# 1. write docs/releases/<version>.md, then bump both version files and run the
-#    preflight (clean main, tag free, last release, exact-head tests):
-go run ./tools/releaseprep -version 0.1.7
-# 2. commit, and tag with the notes as the tag body. --cleanup=verbatim keeps
-#    the "## " headings that git tag would otherwise strip as comments:
-git commit -am "chore(release): 0.1.7"
-git push origin main
-git tag -a --cleanup=verbatim v0.1.7 -F docs/releases/0.1.7.md
-git push origin refs/tags/v0.1.7
-# 3. create the draft the workflow is waiting for, from the same notes:
-gh release create v0.1.7 --repo t8y2/motty --draft --verify-tag \
-  --title "Motty v0.1.7" --notes-file docs/releases/0.1.7.md
-# 4. when the workflow is green the packages are on the mirror, the release is
-#    public and the update feed names it; check it end to end:
-go run ./tools/releaseverify -tag v0.1.7
+tag="v$(awk -F'"' '/^const Version = / {print $2}' internal/buildinfo/buildinfo.go)"
+git tag "$tag"
+git push origin "refs/tags/$tag"
 ```
 
-`tools/releaseprep` refuses a dirty or non-main checkout, a tag that already
-exists, a version that is not newer than the last published release, and an
-exact-head `tests.yml` that is not green (`-allow-ci-pending` only skips queued or
-running tests, never a failure). It never commits, tags or creates anything.
-`tools/release.sh` still refuses a tag that is not `v` plus the version in
-`viva.toml`, and the *Release draft ready* job refuses a tag whose commit or body
-does not carry the committed notes.
+The **Release** workflow creates a draft, builds macOS, Linux and Windows for
+arm64 and amd64, verifies the complete set of 16 package files, and publishes
+the draft with `SHA256SUMS`. The workflow uses the repository's `GITHUB_TOKEN`
+with `contents: write`. Re-run failed jobs against the same draft. You can also
+run `gh workflow run release.yml --ref "$tag"` for an existing, unpublished tag.
+
+For direct GitHub downloads, the workflow runs without custom secrets. Set
+`OCTAYS_UPDATE_SIGNING_KEY` to add verified updater signatures. A configured
+Cloudflare update mirror requires the signing key and both Cloudflare secrets.
+Platform signing and notarization use the credentials described below.
 
 The application is built from a clean local clone with a real `.git` directory.
 Go 1.26 does not automatically stamp Git metadata from the `.git` file of a
@@ -59,40 +47,25 @@ need only the libraries they load at run time: Vulkan, XCB and Cairo.
 
 | Job | Runs on | Does |
 | --- | --- | --- |
-| Pin viva | Ubuntu | resolves `vivaui/viva` main to one commit |
-| Release draft ready | Ubuntu | checks the tag body is the committed notes, waits for the draft release, and holds its body to those notes |
-| macOS | macOS 15 (arm64) | `.dmg` and `.zip` for arm64 and amd64; signed, notarized and stapled |
-| Linux | Ubuntu | `.tar.gz` and `.deb` (amd64, arm64), and a `PKGBUILD` and `.SRCINFO` for each architecture; not code-signed |
-| Windows | Windows Server 2022 | an NSIS installer and a portable zip for amd64 and arm64; the programs and the installers signed, then checked to carry the certificate's signature (`windows-package.yml`) |
-| Checksums | Ubuntu | signs every package of the release, writes `SIGNATURES` and `SHA256SUMS`, and verifies the whole release |
-| Publish | Ubuntu | copies the packages to the mirror, publishes the verified draft, then flips `latest.json` |
-
-The *Publish* job runs in that order on purpose: the bytes go to the mirror while
-the release is still a draft, the release page goes public only once they are
-confirmed there, and `latest.json` — the file an installed copy updates from —
-changes last. Nothing public ever names a file the mirror does not hold, and a
-release that fails at any step before the last leaves the update feed on the
-previous version.
-
-The two build jobs run at the same time and upload to the same draft. Re-running
-a failed job replaces its files. The *Checksums* job is the only one that sees
-the whole matrix, so it is where the packages are signed into one `SIGNATURES`
-and where `SHA256SUMS` is written: a build job that signed only its own platform
-would have its manifest replaced by the other job's upload. The Linux packages
-are not code-signed.
+| Release draft ready | Ubuntu | Validates the tag and both version files, then creates or reuses the draft |
+| macOS | macOS 15 | Creates disk images and ZIP archives |
+| Linux | Ubuntu | Creates tarballs, Debian packages, PKGBUILDs and SRCINFO files |
+| Windows | Windows Server 2022 | Creates NSIS installers and portable ZIP archives and checks configured signatures |
+| Checksums | Ubuntu | Checks all package names and hashes and verifies configured updater signatures |
+| Publish | Ubuntu | Publishes the verified draft and updates configured mirrors |
 
 ## The Viva update feed
 
-Every release publishes two update feeds during the migration:
+A configured update mirror can publish two feeds during the migration:
 
-- `https://dl.motty.page/latest.json`, the existing one read by installed
+- `https://dl.octays.page/latest.json`, the existing one read by installed
   versions, with a minisign signature per package;
-- `https://dl.motty.page/viva/latest.json`, the signed Ed25519 feed
+- `https://dl.octays.page/viva/latest.json`, the signed Ed25519 feed
   `github.com/vivaui/viva/update` reads, with a patch per asset for the previous
   release (macOS zip, Linux tar.gz, Windows portable zip).
 
 `tools/mirror-release.sh --announce` writes the second one when
-`MOTTY_VIVA_UPDATE_KEY` is set. The key is the base64 64-byte Ed25519 private
+`OCTAYS_VIVA_UPDATE_KEY` is set. The key is the base64 64-byte Ed25519 private
 key (`viva update-keygen`); its public half is `VivaPublicKey` in
 `internal/update`. The private key lives only in CI secrets and the owner's
 offline copy. Without the secret only the existing feed is written, which is
@@ -102,7 +75,7 @@ The Viva feed names the release's own assets and patches at
 `releases/<tag>/`, so a patch URL is immutable. Patches are made from the
 previous published release's matching archives; a first release, or a failed
 download, simply has none and clients download the full archive. The Windows
-portable zip's `motty-data` folder is excluded from its patch, because it is
+portable zip's `octays-data` folder is excluded from its patch, because it is
 the user's data.
 
 Both feeds are published for 12 months after the first version that reads the
@@ -112,58 +85,25 @@ migration stages and decisions are in
 
 ## What the gate checks
 
-The tag is a promise that the artifacts are right, so the *Checksums* job proves
-it before *Publish* runs. `tools/release.sh --sums TAG --expect-viva SHA` stops
-the release unless
+A failed build or checksum check leaves the draft unpublished. The release
+script verifies that every expected package is present, the checksum manifest
+covers each file, and configured update signatures match the built-in public
+key. Published releases require a new tag for corrections.
 
-- the draft holds exactly the eighteen assets of the matrix and nothing else;
-- `SHA256SUMS` lists every package and matches the uploaded bytes;
-- `SIGNATURES` has one line per package and each signature verifies against the
-  key compiled into the app, bound to that file name and version;
-- the title is `Motty <tag>` and the notes name the Viva commit that was built;
-- the release is still a draft (a published release is never rewritten).
-
-`--verify TAG --expect-viva SHA` runs the same checks on a release without
-signing or uploading anything, and `--check-dir DIR --version V` runs the file
-checks on a build directory. What the gate cannot see is the app itself: tests
-and, when a change touches windows, input or updates, a headless run are still
-what keeps a release worth publishing.
-
-If a job fails, the draft stays and nothing is published. Fix the cause, delete
-the draft and the tag, and tag again. A missing draft is not a failure in the
-build: create it from the notes and rerun the workflow. Once the *Publish* job
-has published the release a fix is a new patch version, not an edit. The one step with a different
-recovery is *Announce*: if the copy and the publish went through but `latest.json`
-did not, the release is public on the previous feed — run *Actions → Mirror
-release → Run workflow* with the tag to finish it without touching the release.
+To check a downloaded directory, run
+`tools/release.sh --check-dir DIR --version VERSION`. For a GitHub release
+without updater signatures, add `--allow-unsigned`.
 
 ## The release notes
 
-`docs/releases/<version>.md` is the text of the GitHub release, in the same
-commit as the version bump; the annotated tag carries the same text verbatim, so
-the notes are what was reviewed, and the draft release is created from the file.
-The checksums job appends the `Built against vivaui/viva <sha>.` line, so the file
-itself never carries that line. Write it for the people who read the update
-dialog — what they can do now that they could not before — in Chinese. Use the
-`## 新功能`, `## 改进` and `## 修复` headings with one short sentence per `- ` item
-and no bold lead-in, followed by a `## 安装` table of platforms and packages; keep
-the summary paragraph, signer and log boilerplate out (the download page and
-README carry that). The notes in the update dialog are the `notes` field of
-`latest.json`, copied from this body.
+The workflow uses `docs/releases/<version>.md` when present and appends the
+vendored framework information to the draft. The website reads the Chinese
+headings `## 新功能`, `## 改进` and `## 修复` from the committed notes.
 
 ## The framework commit
 
-Motty is built against the sibling Viva checkout, so a release has to name which
-frame it was built on. The *Pin viva* job runs first and asks GitHub for
-`vivaui/viva` main's commit; both build jobs then check out that exact commit and
-pass it to `tools/release.sh --viva-ref`, and the checksums job writes a
-`Built against vivaui/viva <sha>.` line into the release notes. Main's tip at the
-start of the release is what gets used: a push to Viva while the release runs
-cannot hand the Mac job and the Linux job different frames, and the commit stays
-readable from the release afterwards.
-
-A local run uses whatever `../viva` holds unless told otherwise, so pass the same
-commit to compare with CI: `tools/release.sh --platforms linux --viva-ref <sha>`.
+Every build uses the copy of Viva in the tagged commit under
+`third_party/github.com/vivaui/viva`.
 
 The macOS runner's architecture does not decide the output architecture: the
 release script builds both arm64 and amd64, and Viva cross-builds the cgo/Metal
@@ -173,16 +113,15 @@ builds a cgo program for the other Mac architecture and checks its Mach-O slice.
 
 ## Secrets
 
-The platform certificates are optional: a platform without its secrets is built
-unsigned and the log says so in a warning. The update signing key is not — a
-release is not finalized without it. Set them in the repository's *Settings >
-Secrets and variables > Actions*, or with `gh secret set NAME`.
+Configure optional signing credentials in the repository's **Settings →
+Secrets and variables → Actions**. Without platform credentials, the workflow
+builds unsigned installers for direct download.
 
 **Update signing**
 
 | Secret | What |
 | --- | --- |
-| `MOTTY_UPDATE_SIGNING_KEY` | the contents of the file `tools/updatesign generate` writes (for example `~/.motty/updater-signing.key`), a minisign private key. The matching public key is compiled into `internal/updatesign` |
+| `OCTAYS_UPDATE_SIGNING_KEY` | the contents of the file `tools/updatesign generate` writes (for example `~/.octays/updater-signing.key`), a minisign private key. The matching public key is compiled into `internal/updatesign` |
 
 Keep the private key in a password manager or on an offline medium as well as in
 the secret. It is the trust root for every 0.1.2-or-later installation: if it is
@@ -242,18 +181,11 @@ Current certificates mostly keep the key where a file cannot reach it; check wha
 your certificate authority issues before buying one. Packages are timestamped by
 DigiCert's server unless `WINDOWS_TIMESTAMP_URL` says otherwise.
 
-**Viva**
-
-Motty builds against the `main` branch of `vivaui/viva`, checked out beside it. If that
-repository is private, add `REED_REPO_TOKEN`, a token that can read it. Because
-`main` moves, a rebuild of an old tag can differ from the original build; tag only
-when Viva's `main` is what you want to ship.
-
 **CNB mirror**
 
 | Secret | What |
 | --- | --- |
-| `CNB_TOKEN` | a CNB access token with write access to `dbxio.com/motty`, used by the code and release mirrors |
+| `CNB_TOKEN` | a CNB access token with write access to `dbxio.com/octays`, used by the code and release mirrors |
 
 Optional: a release without it skips the CNB copy with a notice. The code mirror
 and the repair workflow fail instead, because they exist only to mirror.
@@ -264,7 +196,7 @@ and the repair workflow fail instead, because they exist only to mirror.
 tools/release.sh                       # everything this machine can build, in build/release-<version>
 tools/release.sh --platforms linux,windows --out /tmp/out
 APPLE_SIGNING_IDENTITY="Developer ID Application: Name (TEAMID)" \
-APPLE_NOTARY_PROFILE=motty tools/release.sh --platforms mac
+APPLE_NOTARY_PROFILE=octays tools/release.sh --platforms mac
 ```
 
 A by-hand run only ever leaves a draft. Sign and verify it with
@@ -273,7 +205,7 @@ uploaded, and check a release at any time — including one that shipped — wit
 `tools/release.sh --verify v<version> --expect-viva <sha>`.
 
 On a Mac that is signed in to a keychain with the certificate, `APPLE_SIGNING_IDENTITY`
-and a profile made once with `xcrun notarytool store-credentials motty` are enough;
+and a profile made once with `xcrun notarytool store-credentials octays` are enough;
 no `.p12` is needed. See `viva help package` for every variable.
 
 ## The changelog page
@@ -291,12 +223,12 @@ in English and is used for the English page; without it that page shows the
 Chinese notes. Write it in the release commit when the English changelog should
 read as English — there is no post-release website commit either way.
 
-The release title carries the tag as-is (`Motty v0.1.2`, not `Motty 0.1.2`), so
+The release title carries the tag as-is (`Octays v0.1.2`, not `Octays 0.1.2`), so
 the version on GitHub reads the same as in the app and in the changelog.
 
 ## The Cloudflare mirror
 
-The *Publish* job is what puts a release on the `motty` R2 bucket on Cloudflare,
+The *Publish* job is what puts a release on the `octays` R2 bucket on Cloudflare,
 in three steps: `--copy` uploads every asset while the release is still a draft,
 then the draft is published, then `--announce` writes `latest.json`. Splitting it
 that way is what keeps the public release page, the website's download links and
@@ -305,7 +237,7 @@ keeps the feed — the one thing installed copies act on — as the last thing t
 changes. `--announce` also refuses unless the copied bytes are on the mirror: the
 versioned URL has to answer with the size the file has locally.
 
-The bucket answers on `https://dl.motty.page`; the GitHub release stays the source
+The bucket answers on `https://dl.octays.page`; the GitHub release stays the source
 of record and the copy is only a faster path to the same bytes. `.github/workflows/mirror.yml`
 is the repair path, not the trigger: *Actions → Mirror release → Run workflow*
 with the tag does the copy and the announce again for a release that is already
@@ -326,7 +258,7 @@ Object layout:
 | --- | --- | --- |
 | `latest.json` | five minutes | version, tag, and every file's name, size and SHA-256; the only file at the bucket root besides `robots.txt` |
 | `releases/<tag>/<asset>` | a year, immutable | the exact release asset |
-| `releases/latest/<stable>` | five minutes | the same bytes, version out of the name (`motty-0.1.2-darwin-arm64.dmg` → `motty-darwin-arm64.dmg`) |
+| `releases/latest/<stable>` | five minutes | the same bytes, version out of the name (`octays-0.1.2-darwin-arm64.dmg` → `octays-darwin-arm64.dmg`) |
 
 Everything a release is made of lives under `releases/`; the root only carries
 the feed and `robots.txt`. `releases/latest` is not a tag: it is the projection
@@ -347,14 +279,14 @@ Pages token from docs/website.md covers the site only) and `CLOUDFLARE_ACCOUNT_I
 
 ## The CNB mirror
 
-`https://cnb.cool/dbxio.com/motty` is a copy of this repository for readers in
+`https://cnb.cool/dbxio.com/octays` is a copy of this repository for readers in
 mainland China. GitHub stays the source of record; the copy only makes the code
 reachable from a faster link. `.github/workflows/sync-cnb.yml` force-pushes every
 branch and tag on each push to `main`, on a tag or a deleted ref, and on a
 three-times-daily schedule that repairs a missed run. A branch or tag deleted on
 GitHub is deleted on the mirror too.
 
-`https://atomgit.com/t8y2/motty` is the same kind of copy of the code only,
+`https://atomgit.com/t8y2/octays` is the same kind of copy of the code only,
 kept by `.github/workflows/sync-atomgit.yml` on the same triggers. It needs the
 `ATOMGIT_TOKEN` secret and does not carry release packages.
 
@@ -362,7 +294,7 @@ The CNB host also mirrors release packages: the *Copy the release to CNB* job ru
 after *Publish*, and `tools/sync-cnb-release.mjs` copies the GitHub release's
 metadata and every asset to CNB Releases, skipping files that are already there.
 An asset is then downloadable at
-`https://cnb.cool/dbxio.com/motty/-/releases/download/<tag>/<asset>`. The job also
+`https://cnb.cool/dbxio.com/octays/-/releases/download/<tag>/<asset>`. The job also
 attaches the signed Viva feed as `latest.json` and `latest.json.sig`, marks the
 release as CNB's latest, and that alias is what the app's CNB update source
 reads. The *Mirror release to CNB* workflow is the repair path: run it with the
@@ -371,7 +303,7 @@ It only uploads what CNB does not already hold, and only attaches the feed when
 the tag is the one the feed announces.
 
 Both workflows need `CNB_TOKEN` as a repository secret: a CNB access token with
-write access to `dbxio.com/motty`. The release job reports a missing token as a
+write access to `dbxio.com/octays`. The release job reports a missing token as a
 notice and skips the copy so a release does not depend on the mirror being set
 up; the repair workflow fails instead, because nothing was mirrored. `CNB_TOKEN`
 is not needed by the app or the R2 mirror. Without the token the code workflow
@@ -380,42 +312,23 @@ the workflows, and the jobs refuse to run from a fork.
 
 ## In-app updates
 
-The app updates itself from the mirror: it reads `https://dl.motty.page/latest.json`
-(GitHub's latest release is only the fallback, and carries no checksums, so it can
-send the user to the page but cannot install). The release notes in the update
-dialog are the `notes` field of that file, which `tools/mirror-release.sh` copies
-from the GitHub release body.
+Manual, startup and tray checks read the latest published stable release from
+`https://api.github.com/repos/octays/octays/releases/latest`. The update dialog
+shows its release notes and links to its GitHub release page. A release with a
+matching platform asset, SHA-256 digest and updater signature supports in-place
+installation. Download-only releases open the GitHub page for manual installation.
 
-The *Update source* choice on About and in the update dialog says where the
-check and the download go. **Official mirror** is the path above. **CNB** reads
-the same signed feed from
-`https://cnb.cool/dbxio.com/motty/-/releases/latest/download/latest.json`,
-verifies it with the same key, and downloads the package from the CNB copy of
-that release. The signed size and SHA-256 still hold the bytes, so only the host
-changes. The delta patches the feed lists are on CNB too: the release jobs fetch
-them from the official mirror, check them against the feed's size and SHA-256 and
-upload them beside the packages (`--feed` of `tools/sync-cnb-release.mjs`), and the
-app points each patch at that copy. A patch that is missing or does not apply is
-not a failed update; the full package is downloaded instead. The repair workflow
-adds patches only for the tag the feed announces, because the feed lists patches
-for its latest release alone. A CNB
-check that cannot read the feed falls back to the official feeds, which is why
-the choice cannot leave an installation unable to update.
-
-Every package carries a minisign signature from the release key, and the feed
-copies it into the `signature` field of that file. The signature's signed comment
-names the version and the file, so verification holds the bytes, the version the
-feed announced and the file the app resolved together; a changed feed cannot pass
-an older package off as a newer one. The app verifies this before it replaces
-anything and refuses a release without a signature.
+Selecting CNB changes the package download when its signed feed matches the
+GitHub release version, size and digest. If that copy is missing or stale, the
+app keeps the GitHub download.
 
 What the app downloads is chosen by name, so these must stay as they are:
 
-- the stable asset names in `update.StableNamePackage` (`motty-darwin-<arch>.zip`,
-  `motty-linux-<arch>.tar.gz`, `motty_<arch>.deb`,
-  `motty-windows-<arch>-setup.exe`, `motty-windows-<arch>.zip`) match what
+- the stable asset names in `update.StableNamePackage` (`octays-darwin-<arch>.zip`,
+  `octays-linux-<arch>.tar.gz`, `octays_<arch>.deb`,
+  `octays-windows-<arch>-setup.exe`, `octays-windows-<arch>.zip`) match what
   `viva package` produces, after the mirror takes the version out;
-- each Linux architecture also carries `motty-<version>-linux-<arch>.PKGBUILD`
+- each Linux architecture also carries `octays-<version>-linux-<arch>.PKGBUILD`
   and `.SRCINFO`, which install the released `tar.gz` under `/opt` and link it
   into `/usr/bin`; they are release assets, not packages the app downloads;
 - `latest.json` keeps `version`, `tag` (`v` plus the version) and, per file, `name`,
@@ -434,22 +347,22 @@ Only a user-owned installation replaces its own files (an app bundle in a writab
 the per-user Windows installer, a self-managed portable ZIP, a Linux `install.sh` prefix). On Windows, custom
 directories are recognised from the application's per-user uninstall registration
 and still require the uninstaller and write access. The helper passes that exact
-directory to the installer. A dpkg-registered `/usr/bin/motty` selects the signed
+directory to the installer. A dpkg-registered `/usr/bin/octays` selects the signed
 DEB for the installed architecture. After checksum and release-signature checks,
-Motty quits and its unprivileged helper requests administrator authorization via
-`pkexec /usr/bin/motty install-deb`. The privileged entrypoint copies the user-owned
+Octays quits and its unprivileged helper requests administrator authorization via
+`pkexec /usr/bin/octays install-deb`. The privileged entrypoint copies the user-owned
 package to a private root-owned directory and verifies the copy against the embedded
-release key before invoking `dpkg --install`. The helper starts Motty again as the
+release key before invoking `dpkg --install`. The helper starts Octays again as the
 original user, even after authorization is cancelled or installation fails. Failed
 attempts keep the downloaded package for a checked retry. This does not make dpkg
 transactional: a failure during package unpacking or maintainer scripts may require
 repair with the system package manager. Missing Polkit, unregistered system installs,
 Snap, Flatpak, and all-users Windows installations use the manual update path.
-An unregistered writable Windows copy with a writable `motty-data` marker selects
+An unregistered writable Windows copy with a writable `octays-data` marker selects
 the signed portable ZIP. The updater extracts and checks its executable before
-the helper replaces `motty.exe` and the `conpty` runtime folder; the data folder,
+the helper replaces `octays.exe` and the `conpty` runtime folder; the data folder,
 vault key and every other file are untouched.
-Scoop's version directories remain externally managed and use `scoop update motty`.
+Scoop's version directories remain externally managed and use `scoop update octays`.
 
 The replacement is made by a helper that outlives the app and waits for the
 desktop process to exit. On Windows, stdio MCP servers may still be using the
@@ -488,12 +401,12 @@ notarized and stapled separately, because the system judges the image itself
 when it is opened.
 
 The Windows `.zip` is the portable copy, made by `tools/portablezip` from the same
-signed program the installer carries: `motty.exe` beside the `conpty` runtime
-folder and a `motty-data` folder, which is what switches Motty to keeping its data
+signed program the installer carries: `octays.exe` beside the `conpty` runtime
+folder and a `octays-data` folder, which is what switches Octays to keeping its data
 next to itself (`internal/datadir`). The `conpty` folder is the Windows local
 terminal's ConPTY pair; the installer carries the same tree.
 Self-managed copies can update in place using this signed ZIP, without overwriting
-their data. Scoop-managed copies must use `scoop update motty`; read-only or otherwise
+their data. Scoop-managed copies must use `scoop update octays`; read-only or otherwise
 unsupported copies still go to the download page.
 
 A signed release also carries `SIGNATURES`, the minisign signature of every

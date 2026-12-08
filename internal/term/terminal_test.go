@@ -604,7 +604,7 @@ func TestRepliesToQueries(t *testing.T) {
 		"\x1b[?25;1$y", "\x1b[?2004;2$y", "\x1b[?9999;0$y", "\x1b[4;2$y",
 		"\x1b[?1;1$y",
 		"\x1b]10;rgb:aaaa/bbbb/cccc\x1b\\", "\x1b]11;rgb:0101/0202/0303\x1b\\",
-		"\x1bP>|motty\x1b\\", "\x1b[8;24;80t",
+		"\x1bP>|octays\x1b\\", "\x1b[8;24;80t",
 		"\x1b[6;21;10t", "\x1b[4;504;800t", "\x1b[5;504;800t", "\x1b[9;24;80t",
 	}
 	if strings.Join(replies, "|") != strings.Join(want, "|") {
@@ -1074,7 +1074,7 @@ func TestTokenAtFollowsSoftWrapsThroughTheScrollback(t *testing.T) {
 	// The path wraps at 20 columns and its first row scrolls out of the
 	// two-row view: pointing at either row still names the whole path, as the
 	// right-click menu's copy row does.
-	const path = "/var/log/motty/report-final.txt"
+	const path = "/var/log/octays/report-final.txt"
 	screen := New(20, 2, 100)
 	screen.Write([]byte(path + "\r\n"))
 	for _, at := range []Position{{Row: 0, Column: 0}, {Row: 0, Column: 5}, {Row: 0, Column: 10}} {

@@ -14,8 +14,8 @@ import (
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/remotestats"
-	"motty/internal/sshconn"
+	"octays/internal/remotestats"
+	"octays/internal/sshconn"
 )
 
 func TestMonitorHostAddressCopyFeedback(t *testing.T) {
@@ -42,7 +42,7 @@ func TestMonitorHostAddressCopyFeedback(t *testing.T) {
 	if len(state.fileNotices.items) != 1 || state.fileNotices.items[0].kind != components.ToastSuccess || !view.HasText(state.messages.Monitor.AddressCopied) {
 		t.Fatalf("copy did not show the Viva toast: %+v", state.fileNotices.items)
 	}
-	if dir := os.Getenv("MOTTY_MONITOR_SCREENSHOTS"); dir != "" {
+	if dir := os.Getenv("OCTAYS_MONITOR_SCREENSHOTS"); dir != "" {
 		if err = view.Rest(); err != nil {
 			t.Fatal(err)
 		}
@@ -101,7 +101,7 @@ func TestMonitorGPUIsDefaultAndChartsRenderHeadless(t *testing.T) {
 	if _, ok := view.Hit(state.messages.Monitor.Interval); !ok {
 		t.Fatal("interval control is missing")
 	}
-	if dir := os.Getenv("MOTTY_MONITOR_SCREENSHOTS"); dir != "" {
+	if dir := os.Getenv("OCTAYS_MONITOR_SCREENSHOTS"); dir != "" {
 		if err = view.Screenshot(filepath.Join(dir, "monitor-issue1113-gpu-default.png")); err != nil {
 			t.Fatal(err)
 		}
@@ -143,7 +143,7 @@ func TestMonitorGPUIsDefaultAndChartsRenderHeadless(t *testing.T) {
 	if view.HasText(state.messages.SudoCommandsEnable) {
 		t.Fatal("interval menu still contains the sudo command")
 	}
-	if dir := os.Getenv("MOTTY_MONITOR_SCREENSHOTS"); dir != "" {
+	if dir := os.Getenv("OCTAYS_MONITOR_SCREENSHOTS"); dir != "" {
 		if err = view.Screenshot(filepath.Join(dir, "monitor-issue1113-interval-menu.png")); err != nil {
 			t.Fatal(err)
 		}
@@ -188,7 +188,7 @@ func TestMonitorGPUIsDefaultAndChartsRenderHeadless(t *testing.T) {
 	if bottomGap < 20 {
 		t.Fatalf("the final hardware card ends %vpx above the viewport bottom, want at least %vpx", bottomGap, monitorBottomPadding)
 	}
-	if dir := os.Getenv("MOTTY_MONITOR_SCREENSHOTS"); dir != "" {
+	if dir := os.Getenv("OCTAYS_MONITOR_SCREENSHOTS"); dir != "" {
 		if err = view.Screenshot(filepath.Join(dir, "monitor-issue1113-hardware.png")); err != nil {
 			t.Fatal(err)
 		}
@@ -225,7 +225,7 @@ func TestMonitorNativePanelAtDifferentScales(t *testing.T) {
 					t.Fatalf("missing %q", id.label)
 				}
 			}
-			if dir := os.Getenv("MOTTY_MONITOR_SCREENSHOTS"); dir != "" {
+			if dir := os.Getenv("OCTAYS_MONITOR_SCREENSHOTS"); dir != "" {
 				if err = view.Screenshot(filepath.Join(dir, fmt.Sprintf("monitor-tabs-%g.png", scale))); err != nil {
 					t.Fatal(err)
 				}
@@ -249,7 +249,7 @@ func TestMonitorNativePanelAtDifferentScales(t *testing.T) {
 				if state.contextSession().stats.panel.page != page {
 					t.Fatalf("navigation page=%d, want %d", state.contextSession().stats.panel.page, page)
 				}
-				if dir := os.Getenv("MOTTY_MONITOR_SCREENSHOTS"); dir != "" && scale == 1.5 {
+				if dir := os.Getenv("OCTAYS_MONITOR_SCREENSHOTS"); dir != "" && scale == 1.5 {
 					if err = view.Screenshot(filepath.Join(dir, fmt.Sprintf("monitor-page-%d.png", page))); err != nil {
 						t.Fatal(err)
 					}
@@ -286,7 +286,7 @@ func TestMonitorNativePanelAtDifferentScales(t *testing.T) {
 						t.Fatalf("tab outside elastic panel: %+v", hit)
 					}
 				}
-				if dir := os.Getenv("MOTTY_MONITOR_SCREENSHOTS"); dir != "" && scale == 1.5 {
+				if dir := os.Getenv("OCTAYS_MONITOR_SCREENSHOTS"); dir != "" && scale == 1.5 {
 					if err = view.Screenshot(filepath.Join(dir, fmt.Sprintf("monitor-width-%g.png", width))); err != nil {
 						t.Fatal(err)
 					}
@@ -318,7 +318,7 @@ func TestMonitorNativePanelAtDifferentScales(t *testing.T) {
 			if state.monitorRect.X <= state.contextRect.X+state.contextRect.Width {
 				t.Fatal("independent monitor overlaps Files")
 			}
-			if dir := os.Getenv("MOTTY_MONITOR_SCREENSHOTS"); dir != "" {
+			if dir := os.Getenv("OCTAYS_MONITOR_SCREENSHOTS"); dir != "" {
 				if err = view.Screenshot(filepath.Join(dir, fmt.Sprintf("monitor-independent-%g.png", scale))); err != nil {
 					t.Fatal(err)
 				}
@@ -354,7 +354,7 @@ func TestMonitorNativePanelAtDifferentScales(t *testing.T) {
 			if !view.HasText(p.data.Kernel) || p.scroll <= 0 {
 				t.Fatal("expanded content is unreachable")
 			}
-			if dir := os.Getenv("MOTTY_MONITOR_SCREENSHOTS"); dir != "" {
+			if dir := os.Getenv("OCTAYS_MONITOR_SCREENSHOTS"); dir != "" {
 				if err = view.Screenshot(filepath.Join(dir, fmt.Sprintf("monitor-narrow-dark-%g.png", scale))); err != nil {
 					t.Fatal(err)
 				}
@@ -388,7 +388,7 @@ func TestMonitorLoginSessionsScrollAndCollapse(t *testing.T) {
 			t.Fatalf("login sessions section is missing %q", text)
 		}
 	}
-	if dir := os.Getenv("MOTTY_MONITOR_SCREENSHOTS"); dir != "" {
+	if dir := os.Getenv("OCTAYS_MONITOR_SCREENSHOTS"); dir != "" {
 		if err = view.Screenshot(filepath.Join(dir, "monitor-login-sessions.png")); err != nil {
 			t.Fatal(err)
 		}
@@ -466,7 +466,7 @@ func TestMonitorSpecialServerNativeStates(t *testing.T) {
 			if kind == "partial" && (p.cpuText != "—" || p.diskText != "—" || p.downText != "—") {
 				t.Fatal("unavailable counters were represented as zero")
 			}
-			if dir := os.Getenv("MOTTY_MONITOR_SCREENSHOTS"); dir != "" {
+			if dir := os.Getenv("OCTAYS_MONITOR_SCREENSHOTS"); dir != "" {
 				if err = view.Screenshot(filepath.Join(dir, "monitor-server-"+kind+".png")); err != nil {
 					t.Fatal(err)
 				}
@@ -493,7 +493,7 @@ func TestMonitorIdleHostNativeRendering(t *testing.T) {
 	state, session := monitorFixture(t)
 	p := &session.stats.panel
 	p.data.CPUCount, p.data.Load = 18, [3]float64{.01, .01, 0}
-	p.data.Disks = []remotestats.Disk{{Path: "/", Used: 38 << 30, Total: 10069 * (1 << 30) / 10, Percent: 4}, {Path: "/home/motty", Used: 38 << 30, Total: 10069 * (1 << 30) / 10, Percent: 4}, {Path: "/run", Used: 1024, Total: 1 << 30, Virtual: true}}
+	p.data.Disks = []remotestats.Disk{{Path: "/", Used: 38 << 30, Total: 10069 * (1 << 30) / 10, Percent: 4}, {Path: "/home/octays", Used: 38 << 30, Total: 10069 * (1 << 30) / 10, Percent: 4}, {Path: "/run", Used: 1024, Total: 1 << 30, Virtual: true}}
 	p.data.Networks = nil
 	p.count = 0
 	for i := range 6 {
@@ -514,7 +514,7 @@ func TestMonitorIdleHostNativeRendering(t *testing.T) {
 	if view.HasText("CPU 0%") {
 		t.Fatal("the visible monitor duplicates its metrics in the terminal header")
 	}
-	if dir := os.Getenv("MOTTY_MONITOR_SCREENSHOTS"); dir != "" {
+	if dir := os.Getenv("OCTAYS_MONITOR_SCREENSHOTS"); dir != "" {
 		if err = view.Screenshot(filepath.Join(dir, "monitor-idle-1.5.png")); err != nil {
 			t.Fatal(err)
 		}

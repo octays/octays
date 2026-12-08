@@ -2,7 +2,7 @@
 # connection stays alive, against the loopback SSH fixture on port 2222.
 #
 #   (cd tools/e2esshd && go build -o /tmp/e2esshd . && /tmp/e2esshd 2222) &
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
 #   python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/tray_e2e.txt
 #
 # Every "windows" line is a check to read: hidden=true is a window the user
@@ -40,7 +40,7 @@ type echo alive-$((6*7))
 key enter
 waitfor "alive-42" 4000
 
-# Show Motty (entry 6 now that two sessions are listed) brings the window back.
+# Show Octays (entry 6 now that two sessions are listed) brings the window back.
 statusselect 1 6
 windows
 

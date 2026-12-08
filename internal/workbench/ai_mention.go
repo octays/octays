@@ -7,8 +7,8 @@ import (
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
-	"motty/internal/ai/agent"
-	"motty/internal/ai/gate"
+	"octays/internal/ai/agent"
+	"octays/internal/ai/gate"
 )
 
 // An @name in a message to the assistant brings that session's recent terminal

@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"motty/internal/scpclient"
+	"octays/internal/scpclient"
 )
 
 // DeviceRunner is what an Android device's adb connection offers the file

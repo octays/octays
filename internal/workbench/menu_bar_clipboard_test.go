@@ -5,8 +5,8 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/components"
-	"motty/internal/i18n"
-	"motty/internal/term"
+	"octays/internal/i18n"
+	"octays/internal/term"
 )
 
 // AppKit invokes OnSelect for the Copy menu's key equivalent, bypassing the

@@ -14,7 +14,7 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"golang.org/x/crypto/ssh"
 	sshknownhosts "golang.org/x/crypto/ssh/knownhosts"
-	"motty/internal/knownhosts"
+	"octays/internal/knownhosts"
 )
 
 func TestKnownHostsWorkspacePaintsEntriesAndInteractiveHits(t *testing.T) {

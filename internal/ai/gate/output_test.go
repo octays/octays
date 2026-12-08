@@ -8,7 +8,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"motty/internal/ai/tools"
+	"octays/internal/ai/tools"
 )
 
 func TestOutputStorePagesUTF8AndRejectsOtherOwners(t *testing.T) {

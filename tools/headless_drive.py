@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Drive a motty headless build from a script file, no window involved.
+"""Drive a octays headless build from a script file, no window involved.
 
-    go build -tags vivahead,dev -o /tmp/motty-head ./cmd/motty
+    go build -tags vivahead,dev -o /tmp/octays-head ./cmd/octays
     python3 tools/headless_drive.py /tmp/some-home commands.txt
     python3 tools/headless_drive.py --build /tmp/some-home commands.txt
     python3 tools/headless_drive.py --watch /tmp/some-home commands.txt
@@ -14,8 +14,8 @@ directory for a first-run state. Output is each command followed by its reply.
 A reply starting with "error" is printed and also makes the exit status 1.
 
 A script is written against one interface language, and the run gives it that one on every
-machine (MOTTY_LANG, which stands in for the system's language): a `# lang: zh-CN` comment line
-in the script names it, else MOTTY_LANG from the environment, else Chinese when the script's
+machine (OCTAYS_LANG, which stands in for the system's language): a `# lang: zh-CN` comment line
+in the script names it, else OCTAYS_LANG from the environment, else Chinese when the script's
 commands contain Chinese text and English when they do not.
 
 Besides looking (texts, layout, tree), a script can check: `expect text "Connected" within
@@ -42,13 +42,13 @@ import shutil
 import sys
 import time
 
-BINARY = os.environ.get("MOTTY_HEAD", "/tmp/motty-head")
+BINARY = os.environ.get("OCTAYS_HEAD", "/tmp/octays-head")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def build() -> bool:
     started = time.time()
-    result = subprocess.run(["go", "build", "-tags", "vivahead,dev", "-o", BINARY, "./cmd/motty"],
+    result = subprocess.run(["go", "build", "-tags", "vivahead,dev", "-o", BINARY, "./cmd/octays"],
                             cwd=ROOT, capture_output=True, text=True)
     if result.returncode != 0:
         print("build failed:\n" + result.stdout + result.stderr)
@@ -106,11 +106,11 @@ def script_language(script: str, from_environment: str) -> str:
 
 def run(home: str, script: str, fail_fast: bool = False) -> int:
     os.makedirs(home, exist_ok=True)
-    data = os.path.join(home, "motty-data")
+    data = os.path.join(home, "octays-data")
     os.makedirs(data, exist_ok=True)
     binary = BINARY
-    env = dict(os.environ, VIVA_HEADLESS="1", HOME=home, MOTTY_DATA_DIR=data)
-    env["MOTTY_LANG"] = script_language(script, env.get("MOTTY_LANG", ""))
+    env = dict(os.environ, VIVA_HEADLESS="1", HOME=home, OCTAYS_DATA_DIR=data)
+    env["OCTAYS_LANG"] = script_language(script, env.get("OCTAYS_LANG", ""))
     proc = subprocess.Popen([binary], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                             stderr=subprocess.PIPE, env=env, text=True, bufsize=1)
     try:

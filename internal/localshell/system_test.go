@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"motty/internal/systemid"
+	"octays/internal/systemid"
 )
 
 func TestParseOSReleaseID(t *testing.T) {

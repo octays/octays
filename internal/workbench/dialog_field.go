@@ -8,6 +8,9 @@ import (
 	"github.com/vivaui/viva/ui"
 )
 
+// displayNameMaxRunes caps user-entered labels in the workbench.
+const displayNameMaxRunes = 128
+
 // dialogRowGap is the air a dialog's form leaves under a field's control,
 // between the control and the title of the row below it, and dialogCheckHeight
 // is the room a checkbox row and its margins take. They are the dialog rhythm
@@ -48,6 +51,7 @@ type dialogFieldSpec struct {
 	ID                                     gfx.ID
 	Label, Description, Placeholder, Error string
 	Secret, Invalid, Disabled, Multiline   bool
+	MaxRunes                               int
 	Height                                 float32
 	Trailing                               func()
 	Anchor                                 *gfx.Rect
@@ -76,7 +80,7 @@ func (f *dialogField) declare(c ui.C, state *State, editor *text.Editor, spec di
 	}
 	ui.FormField(c, &f.row, spec.Label).FillWidth().Height(spec.Height).Children(func() {
 		declareField := func(grow bool) {
-			box := ui.TextField(c, &f.input, spec.Label, spec.Placeholder, ui.WithID(spec.ID))
+			box := ui.TextField(c, &f.input, spec.Label, spec.Placeholder, ui.WithID(spec.ID), ui.MaxLength(spec.MaxRunes))
 			if grow {
 				box = box.Grow(1)
 			}

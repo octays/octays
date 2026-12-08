@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/desktop"
+	"octays/internal/desktop"
 )
 
 // sentKeys is what the fake remote was given, in order.

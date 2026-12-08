@@ -1,9 +1,9 @@
 # End to end: with one host's right-click menu open, a right click on another host
 # moves the menu there in a single press, without a click to close the first.
 #
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
 #   dir=$(mktemp -d)
-#   MOTTY_LANG=en MOTTY_DATA_DIR=$dir python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/host_menu_move_e2e.txt
+#   OCTAYS_LANG=en OCTAYS_DATA_DIR=$dir python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/host_menu_move_e2e.txt
 #
 # The shots show the menu on "alpha", then on "beta" after the second right click;
 # the texts at the end list one menu only, at the second click.

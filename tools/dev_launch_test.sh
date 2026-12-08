@@ -14,8 +14,8 @@ write() {
 	chmod +x "$dir/$name"
 }
 
-write started 'echo "motty: started pid=$$"; exec sleep 30'
-write handoff "echo 'Motty Dev: launch handed to the running copy; this development build did not start.' >&2; echo 'motty: secondary launch handed off' >&2"
+write started 'echo "octays: started pid=$$"; exec sleep 30'
+write handoff "echo 'Octays Dev: launch handed to the running copy; this development build did not start.' >&2; echo 'octays: secondary launch handed off' >&2"
 write failed "echo boom >&2; exit 7"
 write silent 'exec sleep 30'
 write chatter 'while :; do echo noise; sleep 0.2; done'
@@ -38,7 +38,7 @@ expect() {
 		fi
 		;;
 	handoff)
-		if ! grep -q "motty: secondary launch handed off" "$dir/$binary.log"; then
+		if ! grep -q "octays: secondary launch handed off" "$dir/$binary.log"; then
 			printf '%s: handoff was not logged\n' "$binary" >&2
 			exit 1
 		fi

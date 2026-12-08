@@ -61,6 +61,7 @@ var (
 		"terminal_line_height", "terminal_line_height_percent", "terminal_padding", "terminal_gutter", "terminal_intense", "terminal_scrollback",
 		"terminal_scrollbar_size", "terminal_cursor", "terminal_cursor_program", "terminal_cursor_steady",
 		"terminal_cursor_thickness", "terminal_clipboard", "terminal_copy_on_select", "terminal_word_separators",
+		"terminal_detect_trzsz", "terminal_detect_zmodem",
 		"terminal_right_click_paste", "terminal_input_click_off", "terminal_link_plain_click", "terminal_bell_off",
 		"tab_title_mode", "terminal_tab_title", "terminal_show_latency", "terminal_paste_image",
 		"terminal_paste_confirm_off", "terminal_paste_line_delay_ms", "terminal_close_confirm", "close_window_confirm", "terminal_password_hint",
@@ -156,9 +157,6 @@ func (state *State) restoreSettingsDefaults(category settingsCategory) {
 	language, position := state.language, state.terminalToolbarPosition
 	saved := state.snapshot()
 	defaults.apply(&saved, &state.pristine)
-	if state.elevated {
-		saved.TerminalOnly = state.terminalOnly // an elevated window is only ever a terminal
-	}
 	state.restoreSettings(saved)
 	state.validateTerminalFont()
 	state.validateInterfaceFont()

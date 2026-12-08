@@ -6,7 +6,7 @@ import (
 	"sync"
 
 	"github.com/vivaui/viva/gfx"
-	layoutcore "motty/internal/workspace"
+	layoutcore "octays/internal/workspace"
 )
 
 // Windows of one process that let a tab move between them. A Group is created

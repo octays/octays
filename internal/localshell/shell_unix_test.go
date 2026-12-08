@@ -11,7 +11,7 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"motty/internal/termsize"
+	"octays/internal/termsize"
 )
 
 func start(t *testing.T, config Config) (*Shell, chan struct{}) {

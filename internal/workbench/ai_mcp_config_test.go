@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/i18n"
+	"octays/internal/i18n"
 )
 
 func TestMCPClientConfigurationSchemas(t *testing.T) {
@@ -17,17 +17,17 @@ func TestMCPClientConfigurationSchemas(t *testing.T) {
 		path              []string
 		urlKey, transport string
 	}{
-		{aiMCPCursor, []string{"mcpServers", "motty"}, "url", ""},
-		{aiMCPZCode, []string{"mcp", "servers", "motty"}, "url", "http"},
-		{aiMCPTrae, []string{"mcpServers", "motty"}, "url", "http"},
-		{aiMCPVSCode, []string{"servers", "motty"}, "url", "http"},
-		{aiMCPWindsurf, []string{"mcpServers", "motty"}, "serverUrl", ""},
-		{aiMCPOpenCode, []string{"mcp", "motty"}, "url", "remote"},
-		{aiMCPCherry, []string{"mcpServers", "motty"}, "baseUrl", "streamableHttp"},
-		{aiMCPQoder, []string{"mcpServers", "motty"}, "url", "http"},
-		{aiMCPWorkBuddy, []string{"mcpServers", "motty"}, "url", "http"},
-		{aiMCPPi, []string{"mcpServers", "motty"}, "url", ""},
-		{aiMCPAntigravity, []string{"mcpServers", "motty"}, "serverUrl", ""},
+		{aiMCPCursor, []string{"mcpServers", "octays"}, "url", ""},
+		{aiMCPZCode, []string{"mcp", "servers", "octays"}, "url", "http"},
+		{aiMCPTrae, []string{"mcpServers", "octays"}, "url", "http"},
+		{aiMCPVSCode, []string{"servers", "octays"}, "url", "http"},
+		{aiMCPWindsurf, []string{"mcpServers", "octays"}, "serverUrl", ""},
+		{aiMCPOpenCode, []string{"mcp", "octays"}, "url", "remote"},
+		{aiMCPCherry, []string{"mcpServers", "octays"}, "baseUrl", "streamableHttp"},
+		{aiMCPQoder, []string{"mcpServers", "octays"}, "url", "http"},
+		{aiMCPWorkBuddy, []string{"mcpServers", "octays"}, "url", "http"},
+		{aiMCPPi, []string{"mcpServers", "octays"}, "url", ""},
+		{aiMCPAntigravity, []string{"mcpServers", "octays"}, "serverUrl", ""},
 	} {
 		t.Run(aiMCPClientNames[tc.client], func(t *testing.T) {
 			var config map[string]any
@@ -59,10 +59,10 @@ func TestMCPClientConfigurationSchemas(t *testing.T) {
 			}
 		})
 	}
-	if got := aiMCPConfig(aiMCPCodeBuddy, endpoint, token); got != `codebuddy mcp add --scope local --transport http --header "Authorization: Bearer test_secret-123" -- motty http://127.0.0.1:49845/mcp` {
+	if got := aiMCPConfig(aiMCPCodeBuddy, endpoint, token); got != `codebuddy mcp add --scope local --transport http --header "Authorization: Bearer test_secret-123" -- octays http://127.0.0.1:49845/mcp` {
 		t.Fatalf("CodeBuddy command = %s", got)
 	}
-	want := "- insert:\n    - id: mcp-motty\n      name: '@deepseek-ai/dsh-mcp-client'\n      config:\n        serverName: motty\n        transport: streamable-http\n        url: \"http://127.0.0.1:49845/mcp\"\n        headers:\n          Authorization: \"Bearer test_secret-123\""
+	want := "- insert:\n    - id: mcp-octays\n      name: '@deepseek-ai/dsh-mcp-client'\n      config:\n        serverName: octays\n        transport: streamable-http\n        url: \"http://127.0.0.1:49845/mcp\"\n        headers:\n          Authorization: \"Bearer test_secret-123\""
 	if got := aiMCPConfig(aiMCPDeepSeek, endpoint, token); got != want {
 		t.Fatalf("DeepSeek patch = %s", got)
 	}
@@ -87,7 +87,7 @@ func TestMCPPreviewHeaderMatchesThePayload(t *testing.T) {
 				t.Fatalf("%s: JSON is expected, got %q", name, payload)
 			}
 		case "TOML":
-			if !strings.HasPrefix(payload, "[mcp_servers.motty]") {
+			if !strings.HasPrefix(payload, "[mcp_servers.octays]") {
 				t.Fatalf("%s: TOML is expected, got %q", name, payload)
 			}
 		case "YAML":

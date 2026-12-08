@@ -13,10 +13,10 @@ import (
 	"strings"
 	"time"
 
-	"motty/internal/ai/store"
-	"motty/internal/buildinfo"
-	"motty/internal/configstore"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/ai/store"
+	"octays/internal/buildinfo"
+	"octays/internal/configstore"
+	layoutcore "octays/internal/workspace"
 )
 
 // The configuration lives in a configstore as records: one per host, per
@@ -107,6 +107,7 @@ const (
 // development builds. Workspace identity travels with its deck; all other
 // settings remain shared in local state.
 type savedWorkspace struct {
+	KubeViews        *savedKubeViews        `json:"kube_views,omitempty"`
 	NoteSidebars     *savedNoteSidebars     `json:"note_sidebars,omitempty"`
 	Workspace        string                 `json:"workspace,omitempty"`
 	Sessions         []savedSession         `json:"sessions,omitempty"`
@@ -122,6 +123,7 @@ func clearSavedWorkspace(saved *savedState) {
 	saved.Deck = nil
 	saved.WorkspaceLayouts = nil
 	saved.NoteSidebars = nil
+	saved.KubeViews = nil
 }
 
 func applySavedWorkspace(saved *savedState, raw json.RawMessage) error {
@@ -151,6 +153,7 @@ func applySavedWorkspace(saved *savedState, raw json.RawMessage) error {
 	saved.Deck = workspace.Deck
 	saved.WorkspaceLayouts = workspace.WorkspaceLayouts
 	saved.NoteSidebars = workspace.NoteSidebars
+	saved.KubeViews = workspace.KubeViews
 	return nil
 }
 
@@ -276,6 +279,8 @@ var syncedSettings = map[string]bool{
 	"terminal_show_latency":        true,
 	"toolbars":                     true,
 	"toast_position":               true,
+	"terminal_detect_trzsz":        true,
+	"terminal_detect_zmodem":       true,
 	"terminal_bell_off":            true,
 	"terminal_link_plain_click":    true,
 	"terminal_input_click_off":     true,
@@ -331,7 +336,7 @@ var stateVersionFields = map[string]bool{"version": true, "host_catalog_version"
 // so two windows of one process never write each other's tabs.
 var windowStateFields = map[string]bool{
 	"sessions": true, "active_session": true, "deck": true, "note_sidebars": true,
-	"workspace": true, "workspace_layouts": true,
+	"workspace": true, "workspace_layouts": true, "kube_views": true,
 	"window_x": true, "window_y": true, "window_width": true, "window_height": true, "window_maximized": true,
 }
 
@@ -1116,7 +1121,7 @@ type localWrite struct {
 
 func isWorkspaceField(name string) bool {
 	switch name {
-	case "workspace", "sessions", "active_session", "deck", "workspace_layouts", "note_sidebars":
+	case "kube_views", "workspace", "sessions", "active_session", "deck", "workspace_layouts", "note_sidebars":
 		return true
 	default:
 		return false

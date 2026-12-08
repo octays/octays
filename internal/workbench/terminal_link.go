@@ -5,7 +5,7 @@ import (
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/keymap"
-	"motty/internal/term"
+	"octays/internal/term"
 )
 
 func (state *State) openTerminalLink(target string) {

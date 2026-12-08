@@ -2,9 +2,9 @@
 # Needs a headless Viva with the `clipimage` command. The picture is any PNG of an
 # otpauth:// QR code (the workbench tests make one with writeQRImage).
 #
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
 #   dir=$(mktemp -d)
-#   MOTTY_LANG=en MOTTY_DATA_DIR=$dir python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/otp_paste_e2e.txt
+#   OCTAYS_LANG=en OCTAYS_DATA_DIR=$dir python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/otp_paste_e2e.txt
 #
 # Look at the two shots: the first shows the one-line "No image on the clipboard"
 # message, the second the secret field holding the otpauth:// address.

@@ -9,7 +9,7 @@ import (
 	"github.com/vivaui/viva/text/collation"
 	"github.com/vivaui/viva/ui"
 	textlanguage "golang.org/x/text/language"
-	"motty/internal/i18n"
+	"octays/internal/i18n"
 )
 
 type hostOrderMode uint8

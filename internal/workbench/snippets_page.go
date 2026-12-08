@@ -12,8 +12,8 @@ import (
 	"github.com/vivaui/viva/keymap"
 	"github.com/vivaui/viva/text"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/term"
-	"motty/internal/workbench/icons"
+	"octays/internal/term"
+	"octays/internal/workbench/icons"
 )
 
 const (
@@ -952,7 +952,7 @@ func (state *State) declareSnippetInlineEditor(c ui.C, width float32, narrow boo
 			}
 			inline.nameField.Invalid = inline.error == m.SnippetErrorName
 			ui.FormField(c, &inline.nameForm, m.SnippetName).FillWidth().Height(dialogRowHeight(c.Theme())).Children(func() {
-				field := ui.TextField(c, &inline.nameField, m.SnippetName, m.SnippetNamePlaceholder, ui.WithID(hitSnippetInlineName))
+				field := ui.TextField(c, &inline.nameField, m.SnippetName, m.SnippetNamePlaceholder, ui.WithID(hitSnippetInlineName), ui.MaxLength(maxSnippetName))
 				if field.Changed() {
 					state.applyInlineSnippetEdits()
 				}
@@ -1028,6 +1028,19 @@ func (state *State) paintSnippetsWorkspace(canvas *gfx.Canvas) {
 // pending inline snippet edits when leaving the Snippets page.
 func (state *State) setActiveSection(section uint8) {
 	section = state.terminalOnlySection(section)
+	if state.activeSection == sectionKubernetes && section != sectionKubernetes {
+		state.kubernetes.menu = kubeMenu{}
+		if state.modal == modalKubeManifest && state.kubernetes.editor != nil && state.kubernetes.editor.writing {
+			return
+		}
+		if state.modal == modalKubeAdd || state.modal == modalKubeManifest {
+			state.closeModal()
+		}
+		state.kubernetes.importJob.stop()
+		for _, k := range state.kubernetes.clusters {
+			k.stopReads()
+		}
+	}
 	if state.activeSection == sectionSnippets && section != sectionSnippets {
 		state.leaveSnippetsSection()
 	}

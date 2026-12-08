@@ -15,8 +15,8 @@ import (
 
 	"github.com/vivaui/viva/app/proxy"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/sshconn"
-	"motty/internal/update"
+	"octays/internal/sshconn"
+	"octays/internal/update"
 )
 
 func TestLaunchTextReadsWhatPeopleTypeAtACommandLine(t *testing.T) {
@@ -959,7 +959,7 @@ func TestUpdateCheckOffersDirectRetryWhenProxyCannotBeReached(t *testing.T) {
 		if client == nil {
 			client = &http.Client{Transport: transport, Timeout: time.Second}
 		}
-		request, err := http.NewRequestWithContext(context.Background(), http.MethodGet, "https://dl.motty.page/latest.json", nil)
+		request, err := http.NewRequestWithContext(context.Background(), http.MethodGet, "https://dl.octays.page/latest.json", nil)
 		if err != nil {
 			return update.Release{}, err
 		}

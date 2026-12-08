@@ -9,11 +9,11 @@ import (
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 // The keychain's Deploy button opens this dialog. It is the one place a key's
-// public half leaves Motty for a host: the dialog picks hosts, shows the exact
+// public half leaves Octays for a host: the dialog picks hosts, shows the exact
 // key and fingerprint, and reports every host separately. Only supported stored
 // keys are offered; a key that is a file path or a security-key handle has no
 // private material in the vault to verify with afterwards.

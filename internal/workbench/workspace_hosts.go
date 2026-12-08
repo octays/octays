@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"motty/internal/localshell"
+	"octays/internal/localshell"
 )
 
 // A space keeps this reference outside the catalog ID namespace. Bare, it

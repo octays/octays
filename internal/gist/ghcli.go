@@ -16,7 +16,7 @@ import (
 
 // Errors of the GitHub CLI credential source; test with errors.Is.
 var (
-	// ErrNoCLI means the GitHub CLI (gh) is not installed where Motty can find it.
+	// ErrNoCLI means the GitHub CLI (gh) is not installed where Octays can find it.
 	ErrNoCLI = errors.New("gist: the GitHub CLI (gh) was not found")
 	// ErrCLINotSignedIn means gh has no login for the GitHub host.
 	ErrCLINotSignedIn = errors.New("gist: the GitHub CLI is not signed in to that host")
@@ -96,7 +96,7 @@ func UseGitHubCLIForTests(token func(host string) (string, error)) (restore func
 
 // cliToken asks the GitHub CLI for the token it holds for host. The token is
 // read for every request and never kept, so a login the user refreshes or
-// switches in gh applies at once, and Motty does not store a second copy.
+// switches in gh applies at once, and Octays does not store a second copy.
 func cliToken(ctx context.Context, host string) (string, error) {
 	path, err := ghPath()
 	if err != nil {

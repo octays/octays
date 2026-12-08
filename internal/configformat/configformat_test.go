@@ -157,12 +157,12 @@ func TestFormatYAMLPreservesBlankLinesCommentsOrderAndReportsError(t *testing.T)
 }
 
 func TestFormatTOMLPreservesCommentsOrderAndReportsSemanticErrors(t *testing.T) {
-	input := "# global\ntitle = \"motty\"\n[server]\nhost=\"127.0.0.1\"\nports = [\n8080,\n8443,\n]\n# tls comment\n[server.tls]\nenabled=true # keep\n"
+	input := "# global\ntitle = \"octays\"\n[server]\nhost=\"127.0.0.1\"\nports = [\n8080,\n8443,\n]\n# tls comment\n[server.tls]\nenabled=true # keep\n"
 	got, err := Format(KindTOML, input, 2)
 	if err != nil {
 		t.Fatalf("Format(TOML) error = %v", err)
 	}
-	want := "# global\ntitle = \"motty\"\n\n[server]\nhost = \"127.0.0.1\"\nports = [\n  8080,\n  8443,\n]\n# tls comment\n[server.tls]\nenabled = true # keep\n"
+	want := "# global\ntitle = \"octays\"\n\n[server]\nhost = \"127.0.0.1\"\nports = [\n  8080,\n  8443,\n]\n# tls comment\n[server.tls]\nenabled = true # keep\n"
 	if got != want {
 		t.Fatalf("Format(TOML) =\n%q\nwant\n%q", got, want)
 	}

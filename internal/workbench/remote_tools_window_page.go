@@ -6,8 +6,8 @@ import (
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/i18n"
-	"motty/internal/sshconn"
+	"octays/internal/i18n"
+	"octays/internal/sshconn"
 )
 
 // remoteToolsWindowPageSeq names each tools window's page root: every window

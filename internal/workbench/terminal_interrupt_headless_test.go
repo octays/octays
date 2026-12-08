@@ -15,8 +15,8 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
 	"github.com/vivaui/viva/keymap"
-	"motty/internal/sshconn"
-	"motty/internal/term"
+	"octays/internal/sshconn"
+	"octays/internal/term"
 )
 
 // Exercise OnShortcut before OnKey, as native windows do. Calling Key alone
@@ -73,9 +73,9 @@ func TestTerminalInterruptPassesTheCopyShortcut(t *testing.T) {
 // Opt in with comma-separated host:port endpoints and a test identity. This
 // uses the product's SSH/PTTY transport and shortcut routing against real sshd.
 func TestTerminalInterruptSSH(t *testing.T) {
-	endpoints := os.Getenv("MOTTY_TEST_SSH_ENDPOINTS")
+	endpoints := os.Getenv("OCTAYS_TEST_SSH_ENDPOINTS")
 	if endpoints == "" {
-		t.Skip("set MOTTY_TEST_SSH_ENDPOINTS to run against test sshd")
+		t.Skip("set OCTAYS_TEST_SSH_ENDPOINTS to run against test sshd")
 	}
 	for _, endpoint := range strings.Split(endpoints, ",") {
 		t.Run(endpoint, func(t *testing.T) {
@@ -94,7 +94,7 @@ func TestTerminalInterruptSSH(t *testing.T) {
 				default:
 				}
 			}
-			conn := sshconn.Dial(sshconn.Config{Host: host, Port: uint16(port), User: os.Getenv("MOTTY_TEST_SSH_USER"), IdentityFiles: []string{os.Getenv("MOTTY_TEST_SSH_KEY")}, KnownHostsPath: os.Getenv("MOTTY_TEST_SSH_KNOWN_HOSTS"), DialTimeout: 5 * time.Second, Notify: notify})
+			conn := sshconn.Dial(sshconn.Config{Host: host, Port: uint16(port), User: os.Getenv("OCTAYS_TEST_SSH_USER"), IdentityFiles: []string{os.Getenv("OCTAYS_TEST_SSH_KEY")}, KnownHostsPath: os.Getenv("OCTAYS_TEST_SSH_KNOWN_HOSTS"), DialTimeout: 5 * time.Second, Notify: notify})
 			defer conn.Close()
 			deadline := time.After(15 * time.Second)
 			for conn.Status().Phase != sshconn.PhaseConnected {

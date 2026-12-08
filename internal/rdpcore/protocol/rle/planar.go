@@ -162,7 +162,7 @@ func decodePlaneRLEStrided(dst []byte, src []byte, width, height, stride int) (i
 
 			total := nRun + cRaw
 			if total == 0 {
-				continue // Motty fix: a zero-length run indexed dst[-stride] (found by fuzzing)
+				continue // Octays fix: a zero-length run indexed dst[-stride] (found by fuzzing)
 			}
 			if x+total > width {
 				return 0, errPlanarOverrun
@@ -211,7 +211,7 @@ func decodePlaneRLEStrided(dst []byte, src []byte, width, height, stride int) (i
 
 			total := nRun + cRaw
 			if total == 0 {
-				continue // Motty fix (fuzzing): dst[-stride]
+				continue // Octays fix (fuzzing): dst[-stride]
 			}
 			if x+total > width {
 				return 0, errPlanarOverrun

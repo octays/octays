@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"motty/internal/desktop"
-	"motty/internal/sshconn"
+	"octays/internal/desktop"
+	"octays/internal/sshconn"
 )
 
 func TestRDPHostDisconnectConfirmationTargetsItsWindowAndConnection(t *testing.T) {

@@ -338,7 +338,7 @@ func (c *Catalog) Encode() []byte {
 	sum := sha256.Sum256(bodyBytes)
 
 	var out strings.Builder
-	fmt.Fprintf(&out, "motty-completion\t%d\n", FormatVersion)
+	fmt.Fprintf(&out, "octays-completion\t%d\n", FormatVersion)
 	fmt.Fprintf(&out, "source\t%s\n", c.Source)
 	fmt.Fprintf(&out, "release\t%s\n", c.Release)
 	fmt.Fprintf(&out, "commit\t%s\n", c.Commit)
@@ -427,8 +427,8 @@ func Decode(data []byte) (*Catalog, error) {
 		}
 		meta[key] = value
 	}
-	if meta["motty-completion"] != strconv.Itoa(FormatVersion) {
-		return nil, fmt.Errorf("completion: unsupported catalog format %q", meta["motty-completion"])
+	if meta["octays-completion"] != strconv.Itoa(FormatVersion) {
+		return nil, fmt.Errorf("completion: unsupported catalog format %q", meta["octays-completion"])
 	}
 	want := make(map[string]int, 4)
 	for _, key := range []string{"roots", "nodes", "flags", "values"} {

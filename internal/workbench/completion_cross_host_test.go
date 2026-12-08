@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/cmdhistory"
+	"octays/internal/cmdhistory"
 )
 
 // A command another host knows joins the automatic list after the host's own

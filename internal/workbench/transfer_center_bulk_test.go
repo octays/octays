@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/sftpclient"
+	"octays/internal/sftpclient"
 )
 
 func TestTransferCenterFailedFilterExcludesCanceledAndOtherStates(t *testing.T) {

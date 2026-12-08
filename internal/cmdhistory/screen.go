@@ -3,7 +3,7 @@ package cmdhistory
 import (
 	"strings"
 
-	"motty/internal/term"
+	"octays/internal/term"
 )
 
 // Screen is what the recorder reads of a terminal: the cursor and the text of

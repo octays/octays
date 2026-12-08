@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/serial"
+	"octays/internal/serial"
 )
 
 // A dialog's segmented choices are page controls now: their options carry the

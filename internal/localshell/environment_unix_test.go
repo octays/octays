@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/buildinfo"
+	"octays/internal/buildinfo"
 )
 
 func TestShellLocaleFillsOnlyAnEnvironmentThatNamesNoLocale(t *testing.T) {

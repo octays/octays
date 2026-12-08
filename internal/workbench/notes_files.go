@@ -14,7 +14,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/vivaui/viva/app"
-	"motty/internal/configstore"
+	"octays/internal/configstore"
 )
 
 func (s *State) importNotes() {

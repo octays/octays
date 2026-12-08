@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 
-	"motty/internal/rdpcore/util"
+	"octays/internal/rdpcore/util"
 )
 
 // Licensing message types

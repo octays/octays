@@ -16,8 +16,8 @@ import (
 	"sync"
 	"time"
 
-	"motty/internal/fidoaskpass"
-	"motty/internal/sshconn"
+	"octays/internal/fidoaskpass"
+	"octays/internal/sshconn"
 )
 
 // A hardware security key (OpenSSH sk-*) signs on the device, so the identity
@@ -114,7 +114,7 @@ func (agent *securityKeyAgent) startLocked() error {
 	if err != nil {
 		return err
 	}
-	dir, err := os.MkdirTemp("", "motty-sk-")
+	dir, err := os.MkdirTemp("", "octays-sk-")
 	if err != nil {
 		return fmt.Errorf("create a security-key directory: %w", err)
 	}
@@ -266,7 +266,7 @@ func (agent *securityKeyAgent) stopLocked() {
 // findSSHAgent prefers a user-mode agent, which can be started with the
 // askpass environment a verify-required key needs.
 func findSSHAgent() (string, error) {
-	if path := strings.TrimSpace(os.Getenv("MOTTY_SSH_AGENT")); path != "" {
+	if path := strings.TrimSpace(os.Getenv("OCTAYS_SSH_AGENT")); path != "" {
 		return path, nil
 	}
 	var candidates []string
@@ -332,7 +332,7 @@ func gitAgentCandidates(gitPath string) []string {
 // findSSHAdd finds the ssh-add that belongs to the agent, so a Git agent on
 // Windows is not paired with the system one.
 func findSSHAdd(agentPath string) (string, error) {
-	if path := strings.TrimSpace(os.Getenv("MOTTY_SSH_ADD")); path != "" {
+	if path := strings.TrimSpace(os.Getenv("OCTAYS_SSH_ADD")); path != "" {
 		return path, nil
 	}
 	base := "ssh-add"
@@ -508,9 +508,9 @@ func (prompts *securityKeyPrompts) env() []string {
 	return []string{
 		"SSH_ASKPASS=" + prompts.exe,
 		"SSH_ASKPASS_REQUIRE=force",
-		"MOTTY_FIDO_ASKPASS=1",
-		"MOTTY_FIDO_ASKPASS_SOCKET=" + prompts.address,
-		"MOTTY_FIDO_ASKPASS_TOKEN=" + prompts.token,
+		"OCTAYS_FIDO_ASKPASS=1",
+		"OCTAYS_FIDO_ASKPASS_SOCKET=" + prompts.address,
+		"OCTAYS_FIDO_ASKPASS_TOKEN=" + prompts.token,
 	}
 }
 

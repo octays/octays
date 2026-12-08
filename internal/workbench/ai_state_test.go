@@ -11,11 +11,11 @@ import (
 	"sync"
 	"testing"
 
-	"motty/internal/ai/agent"
-	"motty/internal/ai/attach"
-	"motty/internal/ai/llm"
-	"motty/internal/ai/tools"
-	"motty/internal/i18n"
+	"octays/internal/ai/agent"
+	"octays/internal/ai/attach"
+	"octays/internal/ai/llm"
+	"octays/internal/ai/tools"
+	"octays/internal/i18n"
 )
 
 // shellThatRuns makes a fake shell that runs what it is typed with /bin/sh and

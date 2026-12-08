@@ -24,7 +24,7 @@ func filterLineX(t *testing.T, state *State, query string) float32 {
 	return 0
 }
 
-// issue t8y2/motty#1722: the file window's filter keeps its query in view of the caret.
+// issue t8y2/octays#1722: the file window's filter keeps its query in view of the caret.
 // Before this, the field drew its glyphs from the line's own origin however long the
 // query was, so the panel clipped the tail: everything typed past the edge, and the
 // caret itself, were out of sight, and End did not bring them back.

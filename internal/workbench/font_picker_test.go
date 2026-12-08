@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/i18n"
+	"octays/internal/i18n"
 )
 
 var testFonts = []string{"Fira Code", "Iosevka", "JetBrains Mono", "Menlo"}

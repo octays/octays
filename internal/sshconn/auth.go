@@ -16,8 +16,8 @@ import (
 	"golang.org/x/crypto/ssh"
 	"golang.org/x/crypto/ssh/agent"
 
-	"motty/internal/keyidentity"
-	"motty/internal/ppk"
+	"octays/internal/keyidentity"
+	"octays/internal/ppk"
 )
 
 // defaultIdentities are the private keys OpenSSH tries without configuration.

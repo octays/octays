@@ -6,8 +6,8 @@ import (
 	"net"
 	"testing"
 
-	"motty/internal/desktop"
-	rdpcore "motty/internal/rdpcore"
+	"octays/internal/desktop"
+	rdpcore "octays/internal/rdpcore"
 )
 
 // Standard RDP security has no certificate step to ask the password at, so the

@@ -3,9 +3,9 @@
 # fuzzy query and inserts it without pressing Enter. Against the loopback SSH
 # fixture on port 2236:
 #
-#   go build -tags vivahead -o /tmp/motty-head-hist ./cmd/motty
+#   go build -tags vivahead -o /tmp/octays-head-hist ./cmd/octays
 #   cd tools/e2esshd && go build -o /tmp/e2esshd-hist . && E2E_ALLOW_EXEC=1 /tmp/e2esshd-hist 2236 &
-#   MOTTY_HEAD=/tmp/motty-head-hist python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/history_e2e.txt
+#   OCTAYS_HEAD=/tmp/octays-head-hist python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/history_e2e.txt
 #
 # Then check the history file: `strings <home>/**/history.db | grep s3cret-pw`
 # must find nothing. The headless clock only moves on request, so each step

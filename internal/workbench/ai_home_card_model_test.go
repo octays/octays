@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"motty/internal/ai/store"
+	"octays/internal/ai/store"
 )
 
 // The model menu is a window-level popup: beside the home card it may open

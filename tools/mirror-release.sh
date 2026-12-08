@@ -1,6 +1,6 @@
 #!/bin/bash
-# Copies a GitHub release to the motty Cloudflare R2 bucket, which is served from
-# https://dl.motty.page. GitHub Releases stays the source of record; this copy
+# Copies a GitHub release to the octays Cloudflare R2 bucket, which is served from
+# https://dl.octays.page. GitHub Releases stays the source of record; this copy
 # exists so a download does not have to cross a slow link.
 #
 #   releases/<tag>/<asset>    the exact release bytes, cached for a year
@@ -26,8 +26,8 @@
 # in CI, or a local `wrangler login`. WRANGLER overrides the wrangler command.
 set -eu
 
-bucket=motty
-mirror=https://dl.motty.page
+bucket=octays
+mirror=https://dl.octays.page
 
 tag=${1:-}
 [ -n "$tag" ] || { echo "usage: tools/mirror-release.sh TAG [--dir DIR] [--copy | --announce]" >&2; exit 2; }
@@ -132,8 +132,8 @@ content_type() {
 	esac
 }
 
-# motty-0.1.2-darwin-arm64.dmg -> motty-darwin-arm64.dmg
-# motty_0.1.2_amd64.deb        -> motty_amd64.deb
+# octays-0.1.2-darwin-arm64.dmg -> octays-darwin-arm64.dmg
+# octays_0.1.2_amd64.deb        -> octays_amd64.deb
 stable_name() {
 	printf '%s' "$1" | sed -E "s/-${version_re}-/-/; s/_${version_re}_/_/"
 }
@@ -292,24 +292,18 @@ fi
 
 # publish_viva_feed writes the signed Ed25519 feed the Viva update package
 # reads, beside the existing one, and copies its patches to the mirror. It runs
-# only when MOTTY_VIVA_UPDATE_KEY is set; without a key the release keeps the
+# only when OCTAYS_VIVA_UPDATE_KEY is set; without a key the release keeps the
 # old feed only, which is what old app versions read.
 publish_viva_feed() {
-	[ -n "${MOTTY_VIVA_UPDATE_KEY:-}" ] || {
-		echo "Viva update feed: MOTTY_VIVA_UPDATE_KEY is not set; only the existing feed is published" >&2
+	[ -n "${OCTAYS_VIVA_UPDATE_KEY:-}" ] || {
+		echo "Viva update feed: OCTAYS_VIVA_UPDATE_KEY is not set; only the existing feed is published" >&2
 		return 0
 	}
 	command -v go >/dev/null 2>&1 || { echo "Viva update feed: go is not installed" >&2; return 1; }
-	viva_ref=${VIVA_REF:-}
-	if [ -z "$viva_ref" ]; then
-		viva_ref=$(gh release view "$tag" --repo "$repo" --json body --jq .body 2>/dev/null \
-			| sed -n 's/.*Built against vivaui\/viva `\([0-9a-f]\{7,40\}\)`.*/\1/p' | head -1)
-	fi
-	[ -n "$viva_ref" ] || { echo "Viva update feed: the release does not name the Viva commit (set VIVA_REF)" >&2; return 1; }
 	work=$(mktemp -d)
 	trap 'rm -rf "$work"' EXIT INT TERM
 	viva_key=$work/update.key
-	(umask 077 && printf '%s\n' "$MOTTY_VIVA_UPDATE_KEY" >"$viva_key")
+	(umask 077 && printf '%s\n' "$OCTAYS_VIVA_UPDATE_KEY" >"$viva_key")
 
 	# The most recent published releases are each the base of a patch, so a
 	# client a few versions behind still updates by delta; releases come out
@@ -328,8 +322,8 @@ publish_viva_feed() {
 		mkdir -p "$work/previous/$prev_version"
 		(
 			gh release download "$previous_tag" --dir "$work/previous/$prev_version" \
-				--pattern 'motty-*-darwin-*.zip' --pattern 'motty-*-linux-*.tar.gz' \
-				--pattern 'motty-*-windows-*.zip' 2>/dev/null ||
+				--pattern 'octays-*-darwin-*.zip' --pattern 'octays-*-linux-*.tar.gz' \
+				--pattern 'octays-*-windows-*.zip' 2>/dev/null ||
 				touch "$work/previous/$prev_version.failed"
 		) &
 	done
@@ -343,17 +337,17 @@ publish_viva_feed() {
 			echo "Viva update feed: could not download $previous_tag; its patches are skipped" >&2
 			continue
 		fi
-		for file in "$dir"/motty-*; do
+		for file in "$dir"/octays-*; do
 			[ -f "$file" ] || continue
 			name=$(basename "$file")
 			case $name in
-			motty-"$version"-darwin-arm64.zip | motty-"$version"-darwin-amd64.zip | \
-				motty-"$version"-linux-arm64.tar.gz | motty-"$version"-linux-amd64.tar.gz | \
-				motty-"$version"-windows-arm64.zip | motty-"$version"-windows-amd64.zip) ;;
+			octays-"$version"-darwin-arm64.zip | octays-"$version"-darwin-amd64.zip | \
+				octays-"$version"-linux-arm64.tar.gz | octays-"$version"-linux-amd64.tar.gz | \
+				octays-"$version"-windows-arm64.zip | octays-"$version"-windows-amd64.zip) ;;
 			*) continue ;;
 			esac
-			target=$(printf '%s' "$name" | sed -E "s/^motty-${version_re}-//")
-			old=$basedir/motty-$prev_version-$target
+			target=$(printf '%s' "$name" | sed -E "s/^octays-${version_re}-//")
+			old=$basedir/octays-$prev_version-$target
 			[ -f "$old" ] || continue
 			case $name in
 			*-darwin-*) os=darwin ;;
@@ -364,7 +358,7 @@ publish_viva_feed() {
 			if [ "$os" = windows ] && version_lt "$prev_version" "$first_windows_delta_version"; then
 				continue
 			fi
-			arch=$(printf '%s' "$name" | sed -E "s/^motty-${version_re}-(darwin|linux|windows)-//; s/\.(zip|tar\.gz)$//")
+			arch=$(printf '%s' "$name" | sed -E "s/^octays-${version_re}-(darwin|linux|windows)-//; s/\.(zip|tar\.gz)$//")
 			patch_args+=(--patch-from "$os/$arch=$prev_version=$old")
 		done
 	done
@@ -372,16 +366,19 @@ publish_viva_feed() {
 	viva_dir=$work/viva
 	mkdir -p "$viva_dir"
 	module_dir=$(cd "$(dirname "$0")/.." && pwd)
-	echo "Viva update feed: $tag ($viva_ref), bases ready after ${SECONDS}s"
-	if ! (cd "$work" && go run "github.com/vivaui/viva/cmd/viva@$viva_ref" feed \
-		-C "$module_dir" -dir "$dir" -base-url "$mirror/releases/$tag" -version "$version" -app "dev.motty.app" \
+	echo "Viva update feed: $tag, bases ready after ${SECONDS}s"
+	# The feed tool is the vendored frame of this repository.
+	(cd "$module_dir" && go build -o "$work/viva-cli" github.com/vivaui/viva/cmd/viva) || \
+		{ echo "Viva update feed: building the vendored viva tool failed" >&2; return 1; }
+	if ! (cd "$work" && "$work/viva-cli" feed \
+		-C "$module_dir" -dir "$dir" -base-url "$mirror/releases/$tag" -version "$version" -app "dev.octays.app" \
 		-channel stable -key "$viva_key" -out "$viva_dir/latest.json" \
-		--patch-exclude motty-data --patch-max-ratio 0.6 "${patch_args[@]}"); then
+		--patch-exclude octays-data --patch-max-ratio 0.6 "${patch_args[@]}"); then
 		echo "Viva update feed: viva feed failed" >&2
 		return 1
 	fi
 	echo "Viva update feed: feed built after ${SECONDS}s"
-	for patch in "$dir"/motty-*.patch; do
+	for patch in "$dir"/octays-*.patch; do
 		[ -f "$patch" ] || continue
 		name=$(basename "$patch")
 		upload "releases/$tag/$name" "$patch" 'application/octet-stream' 'public, max-age=31536000, immutable'

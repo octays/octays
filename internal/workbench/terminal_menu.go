@@ -13,9 +13,9 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/keymap"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/sshconn"
-	"motty/internal/term"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/sshconn"
+	"octays/internal/term"
+	layoutcore "octays/internal/workspace"
 )
 
 // terminalMenuHits is the place of the controls this file paints.

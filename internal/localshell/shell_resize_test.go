@@ -8,7 +8,7 @@ import (
 	"testing/synctest"
 	"time"
 
-	"motty/internal/termsize"
+	"octays/internal/termsize"
 )
 
 type resizeTestIO struct{ write func([]byte) }

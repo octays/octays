@@ -5,7 +5,7 @@ import (
 	"time"
 )
 
-// encodeTerminalRecording writes the binary .mottyrec format earlier releases
+// encodeTerminalRecording writes the binary .octaysrec format earlier releases
 // exported, so the reader that still opens those files has fixtures.
 func encodeTerminalRecording(recording *terminalRecording) []byte {
 	flags := uint16(0)

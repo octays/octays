@@ -38,7 +38,7 @@ def request(path, params):
     url = API + path + "?" + urllib.parse.urlencode(params)
     headers = {
         "Accept": "application/vnd.github+json",
-        "User-Agent": "motty-competitor-issues",
+        "User-Agent": "octays-competitor-issues",
     }
     token = os.environ.get("GITHUB_TOKEN")
     if token:
@@ -152,7 +152,7 @@ def main():
     parser.add_argument("--repo", action="append", choices=REPOS, help="repeatable; default both")
     parser.add_argument("--state", default="closed", choices=("open", "closed", "all"))
     parser.add_argument("--label", help="e.g. enhancement; fewer issues, one request window")
-    parser.add_argument("--out", default="/tmp/motty-competitor-issues", help="output directory")
+    parser.add_argument("--out", default="/tmp/octays-competitor-issues", help="output directory")
     parser.add_argument("--summary", action="store_true", help="print counts for --out instead of fetching")
     args = parser.parse_args()
 

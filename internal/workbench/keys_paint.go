@@ -175,7 +175,7 @@ func (state *State) keyCan(action keyAction) bool {
 		// A security key keeps its private half in the device: there is none to copy.
 		return usable && !selected.SecurityKey
 	case keyActionEdit:
-		// Only a key Motty keeps is Motty's to rewrite.
+		// Only a key Octays keeps is Octays's to rewrite.
 		return usable && !selected.SecurityKey && selected.Stored
 	case keyActionDeploy:
 		return usableDeployIdentity(selected)

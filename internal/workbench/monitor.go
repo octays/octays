@@ -10,9 +10,9 @@ import (
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/remotestats"
-	"motty/internal/sshconn"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/remotestats"
+	"octays/internal/sshconn"
+	layoutcore "octays/internal/workspace"
 )
 
 var monitorHits = tree.Feature("connection-monitor")

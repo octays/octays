@@ -6,9 +6,9 @@ import (
 	"time"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/cmdhistory"
-	"motty/internal/completion"
-	"motty/internal/i18n"
+	"octays/internal/cmdhistory"
+	"octays/internal/completion"
+	"octays/internal/i18n"
 )
 
 // completionWorld is a live SSH terminal with shell integration: the prompt

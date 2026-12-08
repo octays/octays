@@ -9,16 +9,16 @@ import (
 	"unicode"
 )
 
-// The block Motty keeps in the configuration is fenced by two comment lines, so
+// The block Octays keeps in the configuration is fenced by two comment lines, so
 // it can be found again, and holds ordinary Host blocks: the user may edit
-// them, and what they change comes back into Motty. Everything outside the
+// them, and what they change comes back into Octays. Everything outside the
 // fence is the user's and is only ever edited where the user already put a
 // Host block of exactly one name.
 const (
-	managedBegin       = "# --- motty: begin synced hosts (edits here sync back into Motty) ---"
-	managedEnd         = "# --- motty: end synced hosts ---"
-	managedBeginPrefix = "# --- motty: begin"
-	managedEndPrefix   = "# --- motty: end"
+	managedBegin       = "# --- octays: begin synced hosts (edits here sync back into Octays) ---"
+	managedEnd         = "# --- octays: end synced hosts ---"
+	managedBeginPrefix = "# --- octays: begin"
+	managedEndPrefix   = "# --- octays: end"
 )
 
 var (
@@ -28,10 +28,10 @@ var (
 	// ErrExists means a host of that name is already in the configuration.
 	ErrExists = errors.New("a host of that name already exists")
 	// ErrNotManaged means a host asked to be removed was written by the user.
-	ErrNotManaged = errors.New("host is not in the block Motty keeps")
-	// ErrMarkers means the fence of the block Motty keeps is damaged, so nothing
+	ErrNotManaged = errors.New("host is not in the block Octays keeps")
+	// ErrMarkers means the fence of the block Octays keeps is damaged, so nothing
 	// can safely be added to it.
-	ErrMarkers = errors.New("the markers of the block Motty keeps are damaged")
+	ErrMarkers = errors.New("the markers of the block Octays keeps are damaged")
 )
 
 // Ownership says where a host's block is.
@@ -40,7 +40,7 @@ type Ownership uint8
 const (
 	// Absent: no block names the host.
 	Absent Ownership = iota
-	// Managed: the host has a block of its own inside the fence Motty keeps.
+	// Managed: the host has a block of its own inside the fence Octays keeps.
 	Managed
 	// Own: the host has a block of its own that the user wrote.
 	Own
@@ -167,7 +167,7 @@ func (c *Config) Ownership(alias string) Ownership {
 	return Absent
 }
 
-// Apply makes the edit. A host no block names is added to the block Motty
+// Apply makes the edit. A host no block names is added to the block Octays
 // keeps, created if need be; a host with a block of its own is edited where it
 // is; a host only named by shared blocks is ErrShared and untouched.
 func (c *Config) Apply(edit Edit) error {
@@ -311,7 +311,7 @@ func (c *Config) create(edit Edit) error {
 
 // placement is where the fence goes in a new file of blocks: before the first
 // block that is general (a Match, or a Host with a pattern), with the comments
-// directly above it, because OpenSSH uses the first value it finds and Motty's
+// directly above it, because OpenSSH uses the first value it finds and Octays's
 // specific hosts must come before the defaults; or at the end.
 func placement(d *doc) int {
 	for _, section := range d.sections() {
@@ -354,7 +354,7 @@ func (c *Config) Rename(from, to string) error {
 	return nil
 }
 
-// Remove deletes the block of a host from the block Motty keeps. It reports
+// Remove deletes the block of a host from the block Octays keeps. It reports
 // whether there was one. A host the user wrote is ErrNotManaged and untouched.
 func (c *Config) Remove(alias string) (bool, error) {
 	blocks := c.ownBlocks(alias)

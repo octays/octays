@@ -7,13 +7,13 @@ import (
 	"strings"
 	"sync"
 
-	"motty/internal/ai/gate"
-	"motty/internal/ai/llm"
-	"motty/internal/ai/tools"
+	"octays/internal/ai/gate"
+	"octays/internal/ai/llm"
+	"octays/internal/ai/tools"
 )
 
 // SessionProvider runs a native agent loop, but delegates every application
-// tool to Motty. Tool events in its output are diagnostics, not instructions.
+// tool to Octays. Tool events in its output are diagnostics, not instructions.
 type SessionProvider interface {
 	RunSession(context.Context, llm.Request, func(context.Context, llm.ToolCall) gate.Result, func(llm.Event)) error
 }

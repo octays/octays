@@ -7,8 +7,8 @@ import (
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/keymap"
-	"motty/internal/shellkind"
-	"motty/internal/term"
+	"octays/internal/shellkind"
+	"octays/internal/term"
 )
 
 func TestShortcutCaptureRejectsConflictsAndPersistsTypedBinding(t *testing.T) {

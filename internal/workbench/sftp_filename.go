@@ -3,8 +3,8 @@ package workbench
 import (
 	"fmt"
 
-	"motty/internal/charset"
-	"motty/internal/sftpclient"
+	"octays/internal/charset"
+	"octays/internal/sftpclient"
 )
 
 // A server's file names are bytes, in the encoding its host is set to. The

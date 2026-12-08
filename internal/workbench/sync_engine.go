@@ -8,11 +8,11 @@ import (
 	"strings"
 	"time"
 
-	"motty/internal/backup"
-	"motty/internal/cloudsync"
-	"motty/internal/configstore"
-	"motty/internal/sshconn"
-	"motty/internal/vault"
+	"octays/internal/backup"
+	"octays/internal/cloudsync"
+	"octays/internal/configstore"
+	"octays/internal/sshconn"
+	"octays/internal/vault"
 )
 
 // Syncing. The server keeps one sealed file holding every shared record, every

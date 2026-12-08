@@ -22,7 +22,7 @@ import (
 
 const (
 	token = "gitea-e2e"
-	file  = "/api/v1/repos/alice/backups/contents/motty/backup.mottybak"
+	file  = "/api/v1/repos/alice/backups/contents/octays/backup.octaysbak"
 )
 
 type repository struct {

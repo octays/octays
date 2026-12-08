@@ -7,18 +7,18 @@ import (
 	"log/slog"
 	"testing"
 
-	"motty/internal/rdpcore/protocol/audin"
-	"motty/internal/rdpcore/protocol/clearcodec"
-	"motty/internal/rdpcore/protocol/egfx"
-	"motty/internal/rdpcore/protocol/fastpath"
-	"motty/internal/rdpcore/protocol/mppc"
-	"motty/internal/rdpcore/protocol/nscodec"
-	"motty/internal/rdpcore/protocol/rfx"
-	"motty/internal/rdpcore/protocol/rle"
-	"motty/internal/rdpcore/protocol/zgfx"
+	"octays/internal/rdpcore/protocol/audin"
+	"octays/internal/rdpcore/protocol/clearcodec"
+	"octays/internal/rdpcore/protocol/egfx"
+	"octays/internal/rdpcore/protocol/fastpath"
+	"octays/internal/rdpcore/protocol/mppc"
+	"octays/internal/rdpcore/protocol/nscodec"
+	"octays/internal/rdpcore/protocol/rfx"
+	"octays/internal/rdpcore/protocol/rle"
+	"octays/internal/rdpcore/protocol/zgfx"
 )
 
-// The decoders read bytes from the server, which Motty does not trust: none of
+// The decoders read bytes from the server, which Octays does not trust: none of
 // them may panic or allocate without bound, whatever it sends. These fuzz targets
 // feed each of them the sizes and payloads of a hostile server; their seed
 // corpus runs with the ordinary tests. Run longer with

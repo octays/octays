@@ -1,10 +1,10 @@
-# realwin: driving Motty on the physical Windows machine
+# realwin: driving Octays on the physical Windows machine
 
 Scripts for the physical Windows 11 machine used for platform testing (real GPU,
 2880x1800, 200% scale): a real event loop, GPU timing, refresh rate and high DPI.
 Developer-only; nothing here ships.
 
-The endpoint is `MOTTY_WIN_REAL_HOST` / `MOTTY_WIN_REAL_USER`, read from `local.sh` here
+The endpoint is `OCTAYS_WIN_REAL_HOST` / `OCTAYS_WIN_REAL_USER`, read from `local.sh` here
 (git-ignored). Login is by SSH key, no password. See `local.example.sh`.
 
 ## Why two kinds of remote command
@@ -49,8 +49,8 @@ compositor delay: that needs a camera or a present-statistics probe.
 
 ## Safety
 
-- The installed Motty and its data are never touched: the probe is `motty-trace.exe` with
-  `MOTTY_DATA_DIR` set, and `stop` / `start` only act on that name.
+- The installed Octays and its data are never touched: the probe is `octays-trace.exe` with
+  `OCTAYS_DATA_DIR` set, and `stop` / `start` only act on that name.
 - Input is real. Do not run a scenario while someone is using the machine; check
   `realwin.sh status` first.
 - Anything uploaded lands in `%USERPROFILE%\mt-probe`.

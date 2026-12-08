@@ -12,7 +12,7 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/i18n"
+	"octays/internal/i18n"
 )
 
 func TestHostGroupHierarchyNativeMenusAndDialogs(t *testing.T) {
@@ -73,7 +73,7 @@ func TestHostGroupHierarchyNativeMenusAndDialogs(t *testing.T) {
 					shot := func(name string) {
 						t.Helper()
 						must(view.Rest())
-						if dir := os.Getenv("MOTTY_HIERARCHY_SCREENSHOTS"); dir != "" {
+						if dir := os.Getenv("OCTAYS_HIERARCHY_SCREENSHOTS"); dir != "" {
 							must(os.MkdirAll(dir, 0700))
 							must(view.Screenshot(filepath.Join(dir, fmt.Sprintf("%s-%dx%d-view%d-light%v.png", name, int(size.Width), int(size.Height), mode, light))))
 						}

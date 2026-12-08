@@ -18,7 +18,7 @@ import (
 
 	"golang.org/x/crypto/ssh"
 	"golang.org/x/crypto/ssh/knownhosts"
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 func TestHostKeyDeploymentReusesJumpAuthenticationForVerification(t *testing.T) {
@@ -204,7 +204,7 @@ func serveDeployTarget(t *testing.T, listener net.Listener, config *ssh.ServerCo
 						status = 1
 					} else {
 						installed.Store(true)
-						_, _ = io.WriteString(channel, "motty-key-installed\n")
+						_, _ = io.WriteString(channel, "octays-key-installed\n")
 					}
 					_, _ = channel.SendRequest("exit-status", false, ssh.Marshal(struct{ Status uint32 }{status}))
 					return

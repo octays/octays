@@ -21,7 +21,7 @@ import (
 	"golang.org/x/crypto/ssh"
 	"golang.org/x/crypto/ssh/agent"
 
-	"motty/internal/x11fwd"
+	"octays/internal/x11fwd"
 )
 
 // Phase is where a connection is in its life.
@@ -1033,7 +1033,7 @@ func (conn *Conn) handshake(endpoint Endpoint, socket net.Conn, known *hostKeys)
 			return nil
 		},
 		HostKeyAlgorithms: hostKeyAlgorithms(known.algorithms(address), wanted.HostKeys),
-		ClientVersion:     "SSH-2.0-Motty",
+		ClientVersion:     "SSH-2.0-Octays",
 	}
 
 	if authentication.RequirePublicKey || interactive != nil {

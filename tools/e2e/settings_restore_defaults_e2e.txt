@@ -1,7 +1,7 @@
 # End to end: a settings page's Restore defaults asks first, then puts that
 # page's options back to their defaults.
 #
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
 #   python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/settings_restore_defaults_e2e.txt
 
 # lang: en

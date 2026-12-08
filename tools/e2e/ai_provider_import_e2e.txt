@@ -3,10 +3,10 @@
 # its key is a fake that the result must never show.
 #
 #   make head
-#   mkdir -p /tmp/motty-e2e-ai
-#   cp tools/e2e/fixtures/ai_provider_import.json /tmp/motty-e2e-ai/providers.json
-#   sqlite3 /tmp/motty-e2e-ai/cc-switch.db "CREATE TABLE providers (id TEXT PRIMARY KEY, app_type TEXT, name TEXT, settings_config TEXT, meta TEXT, sort_index INTEGER, created_at INTEGER); INSERT INTO providers(id,app_type,name,settings_config,meta,sort_index,created_at) VALUES('cc','claude','CC Relay','{\"env\":{\"ANTHROPIC_BASE_URL\":\"https://cc.example.com/anthropic\",\"ANTHROPIC_AUTH_TOKEN\":\"e2e-cc-key\",\"ANTHROPIC_MODEL\":\"cc-model\"}}','{\"apiKeyField\":\"ANTHROPIC_AUTH_TOKEN\"}',1,1);"
-#   XDG_CONFIG_HOME= MOTTY_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/ai_provider_import_e2e.txt
+#   mkdir -p /tmp/octays-e2e-ai
+#   cp tools/e2e/fixtures/ai_provider_import.json /tmp/octays-e2e-ai/providers.json
+#   sqlite3 /tmp/octays-e2e-ai/cc-switch.db "CREATE TABLE providers (id TEXT PRIMARY KEY, app_type TEXT, name TEXT, settings_config TEXT, meta TEXT, sort_index INTEGER, created_at INTEGER); INSERT INTO providers(id,app_type,name,settings_config,meta,sort_index,created_at) VALUES('cc','claude','CC Relay','{\"env\":{\"ANTHROPIC_BASE_URL\":\"https://cc.example.com/anthropic\",\"ANTHROPIC_AUTH_TOKEN\":\"e2e-cc-key\",\"ANTHROPIC_MODEL\":\"cc-model\"}}','{\"apiKeyField\":\"ANTHROPIC_AUTH_TOKEN\"}',1,1);"
+#   XDG_CONFIG_HOME= OCTAYS_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/ai_provider_import_e2e.txt
 #
 # The preview lists the magpie gateway and the upstream Relay entry. Import
 # creates both; the final texts list Relay and magpie, the model e2e-model, the
@@ -22,7 +22,7 @@ click "Import"
 settle 400
 waitfor "Import providers" 2000
 shot /tmp/ai-import-sources.png
-openfiles /tmp/motty-e2e-ai/providers.json
+openfiles /tmp/octays-e2e-ai/providers.json
 click "Choose file..."
 settle 500
 waitfor "Choose what to import" 2000
@@ -39,7 +39,7 @@ texts
 # A scratch cc-switch database with one Claude provider.
 click "Import"
 settle 400
-openfiles /tmp/motty-e2e-ai/cc-switch.db
+openfiles /tmp/octays-e2e-ai/cc-switch.db
 click "Choose file..."
 settle 500
 waitfor "Choose what to import" 2000

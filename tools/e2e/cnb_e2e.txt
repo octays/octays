@@ -7,8 +7,8 @@
 # vault here is not the operating system's keychain.
 #
 #   go build -o /tmp/fakecnb ./tools/fakecnb && /tmp/fakecnb 19002 &
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
-#   export MOTTY_LANG=en
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
+#   export OCTAYS_LANG=en
 #   python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/cnb_e2e.txt
 #
 # The run ends with the settings page showing where the backup is kept; the fake
@@ -45,7 +45,7 @@ settle 7500
 click "Settings"
 click "Backup & sync"
 settle 300
-texts alice/backups/motty/backup.mottybak
+texts alice/backups/octays/backup.octaysbak
 texts Last synced
 layout
 shot /tmp/cnb-sync.png

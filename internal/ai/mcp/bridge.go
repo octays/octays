@@ -200,7 +200,7 @@ func startSession(ctx context.Context, client *http.Client, endpoint, token stri
 		ID      string          `json:"id"`
 		Method  string          `json:"method"`
 		Params  json.RawMessage `json:"params"`
-	}{"2.0", "motty-bridge", "initialize", params})
+	}{"2.0", "octays-bridge", "initialize", params})
 	if err != nil {
 		return "", err
 	}
@@ -211,11 +211,11 @@ func startSession(ctx context.Context, client *http.Client, endpoint, token stri
 	_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, maxBridgeReply))
 	resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return "", fmt.Errorf("Motty answered HTTP %d", resp.StatusCode)
+		return "", fmt.Errorf("Octays answered HTTP %d", resp.StatusCode)
 	}
 	id := resp.Header.Get("Mcp-Session-Id")
 	if id == "" {
-		return "", errors.New("Motty answered initialize without a session id")
+		return "", errors.New("Octays answered initialize without a session id")
 	}
 	notice := []byte(`{"jsonrpc":"2.0","method":"notifications/initialized"}`)
 	resp, err = send(ctx, client, endpoint, token, id, notice)
@@ -224,7 +224,7 @@ func startSession(ctx context.Context, client *http.Client, endpoint, token stri
 	}
 	resp.Body.Close()
 	if resp.StatusCode >= http.StatusBadRequest {
-		return "", fmt.Errorf("Motty answered HTTP %d", resp.StatusCode)
+		return "", fmt.Errorf("Octays answered HTTP %d", resp.StatusCode)
 	}
 	return id, nil
 }
@@ -271,7 +271,7 @@ func forward(ctx context.Context, client *http.Client, endpoint, token string, l
 		if ctx.Err() != nil {
 			return
 		}
-		fail("cannot reach Motty: " + errText(err))
+		fail("cannot reach Octays: " + errText(err))
 		return
 	}
 	if resp.StatusCode == http.StatusNotFound && used != "" {
@@ -280,7 +280,7 @@ func forward(ctx context.Context, client *http.Client, endpoint, token string, l
 		// cannot repeat work.
 		resp.Body.Close()
 		if rerr := session.renew(ctx, client, endpoint, token, used); rerr != nil {
-			fail("Motty forgot the session and the bridge could not start a new one: " + errText(rerr))
+			fail("Octays forgot the session and the bridge could not start a new one: " + errText(rerr))
 			return
 		}
 		resp, err = send(ctx, client, endpoint, token, session.sessionID(), line)
@@ -288,7 +288,7 @@ func forward(ctx context.Context, client *http.Client, endpoint, token string, l
 			if ctx.Err() != nil {
 				return
 			}
-			fail("cannot reach Motty: " + errText(err))
+			fail("cannot reach Octays: " + errText(err))
 			return
 		}
 	}
@@ -298,7 +298,7 @@ func forward(ctx context.Context, client *http.Client, endpoint, token string, l
 	}
 	if mt, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type")); err == nil && mt == "text/event-stream" {
 		if resp.StatusCode != http.StatusOK {
-			fail(fmt.Sprintf("Motty answered HTTP %d", resp.StatusCode))
+			fail(fmt.Sprintf("Octays answered HTTP %d", resp.StatusCode))
 			return
 		}
 		streamEvents(resp.Body, id, write)
@@ -313,7 +313,7 @@ func forward(ctx context.Context, client *http.Client, endpoint, token string, l
 		return
 	}
 	if resp.StatusCode != http.StatusOK {
-		fail(fmt.Sprintf("Motty answered HTTP %d", resp.StatusCode))
+		fail(fmt.Sprintf("Octays answered HTTP %d", resp.StatusCode))
 		return
 	}
 	if len(body) > maxBridgeReply {
@@ -322,7 +322,7 @@ func forward(ctx context.Context, client *http.Client, endpoint, token string, l
 	}
 	var compact bytes.Buffer
 	if json.Compact(&compact, body) != nil {
-		fail("Motty sent a reply that is not JSON")
+		fail("Octays sent a reply that is not JSON")
 		return
 	}
 	write(compact.Bytes())
@@ -338,7 +338,7 @@ func streamEvents(body io.Reader, id json.RawMessage, write func([]byte)) {
 		}
 		var compact bytes.Buffer
 		if json.Compact(&compact, payload) != nil {
-			return errors.New("Motty sent a reply that is not JSON")
+			return errors.New("Octays sent a reply that is not JSON")
 		}
 		if lineID(compact.Bytes()) != nil {
 			sawResponse = true

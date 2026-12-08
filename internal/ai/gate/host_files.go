@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"strings"
 
-	"motty/internal/ai/risk"
-	"motty/internal/ai/tools"
+	"octays/internal/ai/risk"
+	"octays/internal/ai/tools"
 )
 
 type FileInfo struct {

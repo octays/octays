@@ -15,8 +15,8 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/i18n"
-	"motty/internal/sftpclient"
+	"octays/internal/i18n"
+	"octays/internal/sftpclient"
 )
 
 func TestTransferCenterPopupRoutesClicksAndFitsSmallWindows(t *testing.T) {
@@ -28,7 +28,7 @@ func TestTransferCenterPopupRoutesClicksAndFitsSmallWindows(t *testing.T) {
 				state.chooseAppearanceMode(appearancePinnedLight)
 			}
 			view, err := headless.Open(state.WindowConfig(app.Config{
-				Title: "Motty", Width: int(size.Width), Height: int(size.Height), Tree: Tree(),
+				Title: "Octays", Width: int(size.Width), Height: int(size.Height), Tree: Tree(),
 				Paint: state.Paint, OnPointer: state.Pointer, OnKey: state.Key, OnScroll: state.Scroll,
 			}), nil, headless.Options{Scale: 1})
 			if err != nil {
@@ -65,7 +65,7 @@ func TestTransferCenterPopupRoutesClicksAndFitsSmallWindows(t *testing.T) {
 			if hit, ok := findSnapshotHit(view.Snapshot(), hitTransferCenter); !ok || hit.Bounds.X >= state.chrome.bar.assistant.Rect().X {
 				t.Fatal("transfer button is not left of the assistant")
 			}
-			if dir := os.Getenv("MOTTY_TRANSFER_SCREENSHOTS"); dir != "" {
+			if dir := os.Getenv("OCTAYS_TRANSFER_SCREENSHOTS"); dir != "" {
 				if err := os.MkdirAll(dir, 0o755); err != nil {
 					t.Fatal(err)
 				}
@@ -154,7 +154,7 @@ func TestTransferCenterCompactCardDoesNotStealFocusOrConsumeOutsidePress(t *test
 	state.activeSection = sectionTerminal
 	state.transfers.compact = true
 	view, err := headless.Open(state.WindowConfig(app.Config{
-		Title: "Motty", Width: 900, Height: 600, Tree: Tree(),
+		Title: "Octays", Width: 900, Height: 600, Tree: Tree(),
 		Paint: state.Paint, OnPointer: state.Pointer, OnKey: state.Key, OnScroll: state.Scroll,
 	}), nil, headless.Options{Scale: 1})
 	if err != nil {
@@ -192,7 +192,7 @@ func TestTransferCenterHoverPreviewPreservesFocusAndClickSemantics(t *testing.T)
 	state.transfers.close()
 	state.activeSection = sectionTerminal
 	view, err := headless.Open(state.WindowConfig(app.Config{
-		Title: "Motty", Width: 900, Height: 600, Tree: Tree(),
+		Title: "Octays", Width: 900, Height: 600, Tree: Tree(),
 		Paint: state.Paint, OnPointer: state.Pointer, OnKey: state.Key, OnScroll: state.Scroll,
 	}), nil, headless.Options{Scale: 1})
 	if err != nil {
@@ -329,7 +329,7 @@ func TestTransferCenterHoverPreviewFollowsToolbarDock(t *testing.T) {
 			state.moveToolbarDockTool(hitTransferCenter, test.zone, before, true)
 			size := gfx.Size{Width: float32(test.width), Height: float32(test.height)}
 			view, err := headless.Open(state.WindowConfig(app.Config{
-				Title: "Motty", Width: int(size.Width), Height: int(size.Height), Tree: Tree(),
+				Title: "Octays", Width: int(size.Width), Height: int(size.Height), Tree: Tree(),
 				Paint: state.Paint, OnPointer: state.Pointer, OnKey: state.Key, OnScroll: state.Scroll,
 			}), nil, headless.Options{Scale: 1})
 			if err != nil {
@@ -402,7 +402,7 @@ func TestTransferCenterCompactCardExpandsAndFitsSmallWindows(t *testing.T) {
 			state.activeSection = sectionTerminal
 			state.transfers.compact = true
 			view, err := headless.Open(state.WindowConfig(app.Config{
-				Title: "Motty", Width: int(size.Width), Height: int(size.Height), Tree: Tree(),
+				Title: "Octays", Width: int(size.Width), Height: int(size.Height), Tree: Tree(),
 				Paint: state.Paint, OnPointer: state.Pointer, OnKey: state.Key, OnScroll: state.Scroll,
 			}), nil, headless.Options{Scale: 1})
 			if err != nil {
@@ -435,7 +435,7 @@ func TestTransferCenterCompactCardExpandsAndFitsSmallWindows(t *testing.T) {
 				t.Fatalf("expand button %+v spills out of card %+v", expand.Bounds, compact)
 			}
 			writeTransferPreview(t, view, compact, fmt.Sprintf("transfer-compact-%dx%d.png", int(size.Width), int(size.Height)))
-			if dir := os.Getenv("MOTTY_TRANSFER_SCREENSHOTS"); dir != "" {
+			if dir := os.Getenv("OCTAYS_TRANSFER_SCREENSHOTS"); dir != "" {
 				if err := os.MkdirAll(dir, 0o755); err != nil {
 					t.Fatal(err)
 				}
@@ -509,7 +509,7 @@ func TestTransferCenterCompactCardShowsThreeTasksAndScrolls(t *testing.T) {
 	state.activeSection = sectionTerminal
 	state.transfers.compact = true
 	view, err := headless.Open(state.WindowConfig(app.Config{
-		Title: "Motty", Width: 900, Height: 600, Tree: Tree(),
+		Title: "Octays", Width: 900, Height: 600, Tree: Tree(),
 		Paint: state.Paint, OnPointer: state.Pointer, OnKey: state.Key, OnScroll: state.Scroll,
 	}), nil, headless.Options{Scale: 1})
 	if err != nil {
@@ -565,7 +565,7 @@ func TestTransferCenterCompactCardKeepsHistoryAndShrinksWhenCleared(t *testing.T
 	state.activeSection = sectionTerminal
 	state.transfers.compact = true
 	config := state.WindowConfig(app.Config{
-		Title: "Motty", Width: 900, Height: 600, Tree: Tree(),
+		Title: "Octays", Width: 900, Height: 600, Tree: Tree(),
 		Paint: state.Paint, OnPointer: state.Pointer, OnKey: state.Key, OnScroll: state.Scroll,
 	})
 	view, err := headless.Open(config, nil, headless.Options{Scale: 1})
@@ -676,7 +676,7 @@ func TestTransferCenterCompactCardReportsTerminalOutcomes(t *testing.T) {
 			state.activeSection = sectionTerminal
 			state.transfers.compact = true
 			view, err := headless.Open(state.WindowConfig(app.Config{
-				Title: "Motty", Width: 900, Height: 600, Tree: Tree(),
+				Title: "Octays", Width: 900, Height: 600, Tree: Tree(),
 				Paint: state.Paint, OnPointer: state.Pointer, OnKey: state.Key, OnScroll: state.Scroll,
 			}), nil, headless.Options{Scale: 1})
 			if err != nil {
@@ -702,7 +702,7 @@ func TestTransferCenterCompactCardReportsTerminalOutcomes(t *testing.T) {
 			if counts[state.messages.Transfers.Ended] != 0 {
 				t.Fatalf("terminal outcomes still report generic ended state: %q", state.messages.Transfers.Ended)
 			}
-			if dir := os.Getenv("MOTTY_TRANSFER_SCREENSHOTS"); dir != "" {
+			if dir := os.Getenv("OCTAYS_TRANSFER_SCREENSHOTS"); dir != "" {
 				if err := os.MkdirAll(dir, 0o755); err != nil {
 					t.Fatal(err)
 				}
@@ -743,7 +743,7 @@ func TestTransferCenterClipsRowActionsToList(t *testing.T) {
 	state.describeTransferSummary()
 
 	view, err := headless.Open(state.WindowConfig(app.Config{
-		Title: "Motty", Width: 1400, Height: 900, Tree: Tree(),
+		Title: "Octays", Width: 1400, Height: 900, Tree: Tree(),
 		Paint: state.Paint, OnPointer: state.Pointer, OnKey: state.Key, OnScroll: state.Scroll,
 	}), nil, headless.Options{Scale: 1})
 	if err != nil {
@@ -784,7 +784,7 @@ func TestTransferCenterShowsAnInterruptedTransfer(t *testing.T) {
 	state.describeTransferSummary()
 
 	view, err := headless.Open(state.WindowConfig(app.Config{
-		Title: "Motty", Width: 1400, Height: 900, Tree: Tree(),
+		Title: "Octays", Width: 1400, Height: 900, Tree: Tree(),
 		Paint: state.Paint, OnPointer: state.Pointer, OnKey: state.Key, OnScroll: state.Scroll,
 	}), nil, headless.Options{Scale: 1})
 	if err != nil {
@@ -822,7 +822,7 @@ func TestTransferCenterNativeRevealUsesVivaWithoutOpeningTheFile(t *testing.T) {
 		t.Fatal(err)
 	}
 	entry.snapshot.Destination = file
-	view, err := headless.Open(state.WindowConfig(app.Config{Title: "Motty", Width: 900, Height: 600,
+	view, err := headless.Open(state.WindowConfig(app.Config{Title: "Octays", Width: 900, Height: 600,
 		Tree: Tree(), Paint: state.Paint, OnPointer: state.Pointer, OnKey: state.Key, OnScroll: state.Scroll}),
 		nil, headless.Options{Scale: 1})
 	if err != nil {
@@ -875,7 +875,7 @@ func TestTransferCenterNativeBulkRecoveryAndHostSelection(t *testing.T) {
 			_, target := bulkConflict(t, state, first, remote, "first", "mine")
 			bulkConflict(t, state, second, other, "other", "keep")
 			state.transfers.open = true
-			view, err := headless.Open(state.WindowConfig(app.Config{Title: "Motty", Width: 560, Height: 640, Tree: Tree(), Paint: state.Paint, OnPointer: state.Pointer, OnKey: state.Key, OnScroll: state.Scroll}), nil, headless.Options{Scale: 1})
+			view, err := headless.Open(state.WindowConfig(app.Config{Title: "Octays", Width: 560, Height: 640, Tree: Tree(), Paint: state.Paint, OnPointer: state.Pointer, OnKey: state.Key, OnScroll: state.Scroll}), nil, headless.Options{Scale: 1})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -966,7 +966,7 @@ func TestTransferCenterNativeBulkRecoveryAndHostSelection(t *testing.T) {
 			if contents, _ := os.ReadFile(target); string(contents) != "mine" {
 				t.Fatal("Escape confirmed a replacement")
 			}
-			if dir := os.Getenv("MOTTY_TRANSFER_SCREENSHOTS"); dir != "" {
+			if dir := os.Getenv("OCTAYS_TRANSFER_SCREENSHOTS"); dir != "" {
 				if err := os.MkdirAll(dir, 0o755); err != nil {
 					t.Fatal(err)
 				}
@@ -975,7 +975,7 @@ func TestTransferCenterNativeBulkRecoveryAndHostSelection(t *testing.T) {
 				}
 			}
 			click(bulkAction("replace-visible"))
-			if dir := os.Getenv("MOTTY_TRANSFER_SCREENSHOTS"); dir != "" {
+			if dir := os.Getenv("OCTAYS_TRANSFER_SCREENSHOTS"); dir != "" {
 				if err := view.Screenshot(filepath.Join(dir, fmt.Sprintf("confirmation-%v-560.png", language))); err != nil {
 					t.Fatal(err)
 				}
@@ -1013,7 +1013,7 @@ func TestTransferCenterHostMenuRevealsSelectedHost(t *testing.T) {
 	state.rebuildTransferCenter()
 	state.transfers.host = state.transfers.hosts[len(state.transfers.hosts)-1]
 	state.describeTransferScope()
-	view, err := headless.Open(state.WindowConfig(app.Config{Title: "Motty", Width: 560, Height: 640, Tree: Tree(), Paint: state.Paint, OnPointer: state.Pointer, OnKey: state.Key, OnScroll: state.Scroll}), nil, headless.Options{Scale: 1})
+	view, err := headless.Open(state.WindowConfig(app.Config{Title: "Octays", Width: 560, Height: 640, Tree: Tree(), Paint: state.Paint, OnPointer: state.Pointer, OnKey: state.Key, OnScroll: state.Scroll}), nil, headless.Options{Scale: 1})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1032,7 +1032,7 @@ func TestTransferCenterHostMenuRevealsSelectedHost(t *testing.T) {
 func TestTransferCenterPreviewAndFilters(t *testing.T) {
 	state := transferDesignPreview(t)
 	view, err := headless.Open(state.WindowConfig(app.Config{
-		Title: "Motty", Width: 1400, Height: 900, Tree: Tree(), Paint: state.Paint,
+		Title: "Octays", Width: 1400, Height: 900, Tree: Tree(), Paint: state.Paint,
 		OnPointer: state.Pointer, OnKey: state.Key, OnScroll: state.Scroll,
 	}), nil, headless.Options{Scale: 1})
 	if err != nil {
@@ -1217,7 +1217,7 @@ func TestTransferCenterEmptyPreview(t *testing.T) {
 	state.setLanguage(i18n.Chinese)
 	state.chooseAppearanceMode(appearancePinnedDark)
 	view, err := headless.Open(state.WindowConfig(app.Config{
-		Title: "Motty", Width: 1400, Height: 900, Tree: Tree(), Paint: state.Paint,
+		Title: "Octays", Width: 1400, Height: 900, Tree: Tree(), Paint: state.Paint,
 		OnPointer: state.Pointer, OnKey: state.Key, OnScroll: state.Scroll,
 	}), nil, headless.Options{Scale: 1})
 	if err != nil {
@@ -1250,7 +1250,7 @@ func TestTransferCenterEmptyPreview(t *testing.T) {
 // Save the panel's actual pixels without the unrelated workspace around it.
 func writeTransferPreview(t *testing.T, view *headless.Session, panel gfx.Rect, name string) {
 	t.Helper()
-	dir := os.Getenv("MOTTY_TRANSFER_SCREENSHOTS")
+	dir := os.Getenv("OCTAYS_TRANSFER_SCREENSHOTS")
 	if dir == "" {
 		return
 	}
@@ -1308,7 +1308,7 @@ func clickSnapshotLabel(t *testing.T, view *headless.Session, role gfx.Role, lab
 func TestTransferCenterDirectionMenuOpensAbovePopover(t *testing.T) {
 	state := transferDesignPreview(t)
 	view, err := headless.Open(state.WindowConfig(app.Config{
-		Title: "Motty", Width: 1400, Height: 900, Tree: Tree(), Paint: state.Paint,
+		Title: "Octays", Width: 1400, Height: 900, Tree: Tree(), Paint: state.Paint,
 		OnPointer: state.Pointer, OnKey: state.Key, OnScroll: state.Scroll,
 	}), nil, headless.Options{Scale: 1})
 	if err != nil {

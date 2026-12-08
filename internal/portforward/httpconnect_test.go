@@ -49,7 +49,7 @@ func TestHTTPConnectTunnelsTargetsAndPreservesBufferedPayload(t *testing.T) {
 				t.Fatal(err)
 			}
 			payload := []byte("payload after headers")
-			request := []byte("CONNECT " + test.target + " HTTP/1.1\r\nHost: " + test.target + "\r\nUser-Agent: motty-test\r\n\r\n")
+			request := []byte("CONNECT " + test.target + " HTTP/1.1\r\nHost: " + test.target + "\r\nUser-Agent: octays-test\r\n\r\n")
 			request = append(request, payload...)
 			if _, err := client.Write(request); err != nil {
 				t.Fatal(err)

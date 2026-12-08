@@ -6,8 +6,8 @@ import (
 	"strconv"
 
 	"github.com/vivaui/viva/components"
-	"motty/internal/desktop/pins"
-	"motty/internal/sshconn"
+	"octays/internal/desktop/pins"
+	"octays/internal/sshconn"
 )
 
 func canForgetServerIdentity(session *Session) bool {

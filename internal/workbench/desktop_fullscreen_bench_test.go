@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 // fullscreenDesktopState is a state whose one page is a fullscreen desktop: the

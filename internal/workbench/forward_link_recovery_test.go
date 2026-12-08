@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/linkwatch"
-	"motty/internal/sshconn"
+	"octays/internal/linkwatch"
+	"octays/internal/sshconn"
 )
 
 func addResumingForward(t *testing.T, state *State, label string) *forwardRecord {

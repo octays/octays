@@ -62,7 +62,7 @@ func TestLocalProxyDialogJourneyInBothLanguages(t *testing.T) {
 				if issues := headless.CheckLayout(view.Snapshot()); len(issues) > 0 {
 					t.Fatalf("%s layout: %+v", name, issues)
 				}
-				if dir := os.Getenv("MOTTY_PROXY_SCREENSHOTS"); dir != "" {
+				if dir := os.Getenv("OCTAYS_PROXY_SCREENSHOTS"); dir != "" {
 					if err := view.Screenshot(filepath.Join(dir, language+"-"+name+".png")); err != nil {
 						t.Fatal(err)
 					}

@@ -18,9 +18,9 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
 	"github.com/vivaui/viva/text"
-	"motty/internal/configstore"
-	"motty/internal/sshconn"
-	"motty/internal/systemproxy"
+	"octays/internal/configstore"
+	"octays/internal/sshconn"
+	"octays/internal/systemproxy"
 )
 
 type localProxyTestLender struct {

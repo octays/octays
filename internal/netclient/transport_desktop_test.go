@@ -97,13 +97,13 @@ func TestProxyLookupFailsClosedWhenSystemProxyUnavailable(t *testing.T) {
 func TestIsProxyFailureDistinguishesProxyAndDestinationFailures(t *testing.T) {
 	proxyDNS := &url.Error{
 		Op:  "Get",
-		URL: "https://dl.motty.page/latest.json",
+		URL: "https://dl.octays.page/latest.json",
 		Err: &net.OpError{Op: "proxyconnect", Net: "tcp", Err: &net.DNSError{Err: "no such host", Name: "http", IsNotFound: true}},
 	}
 	destinationDNS := &url.Error{
 		Op:  "Get",
-		URL: "https://dl.motty.page/latest.json",
-		Err: &net.OpError{Op: "dial", Net: "tcp", Err: &net.DNSError{Err: "no such host", Name: "dl.motty.page", IsNotFound: true}},
+		URL: "https://dl.octays.page/latest.json",
+		Err: &net.OpError{Op: "dial", Net: "tcp", Err: &net.DNSError{Err: "no such host", Name: "dl.octays.page", IsNotFound: true}},
 	}
 	for _, test := range []struct {
 		name string

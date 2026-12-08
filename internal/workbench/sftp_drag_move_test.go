@@ -13,7 +13,7 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/sftpclient"
+	"octays/internal/sftpclient"
 )
 
 func TestValidFileMoveTarget(t *testing.T) {

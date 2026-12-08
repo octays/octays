@@ -6,9 +6,9 @@ import (
 	"sync"
 	"time"
 
-	"motty/internal/rdpcore/protocol/mcs"
-	"motty/internal/rdpcore/protocol/sec"
-	"motty/internal/rdpcore/protocol/x224"
+	"octays/internal/rdpcore/protocol/mcs"
+	"octays/internal/rdpcore/protocol/sec"
+	"octays/internal/rdpcore/protocol/x224"
 )
 
 // MS-RDPBCGR 2.2.14: the server measures RTT; the client answers requests

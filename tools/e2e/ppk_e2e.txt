@@ -3,12 +3,12 @@
 # (E2E_EXTRA_PUBKEY) and refuses the password method, so the shell prompt is
 # the PPK's doing.
 #
-#   E2E_EXTRA_PUBKEY=/tmp/motty-e2e.pub /tmp/motty-e2esshd 2247
-#   MOTTY_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/ppk_e2e.txt
+#   E2E_EXTRA_PUBKEY=/tmp/octays-e2e.pub /tmp/octays-e2esshd 2247
+#   OCTAYS_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/ppk_e2e.txt
 
 click "Keychain"
 settle 400
-openfiles /tmp/motty-e2e.ppk
+openfiles /tmp/octays-e2e.ppk
 click "Add Key"
 click "Import from File"
 settle 400

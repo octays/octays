@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/vivaui/viva/app"
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 type notifyWorld struct {

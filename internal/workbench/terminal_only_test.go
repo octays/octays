@@ -34,7 +34,7 @@ func TestTerminalOnlyWindowShowsOnlyTerminals(t *testing.T) {
 	if state.toolbarVisible(toolbarTerminal, hitSFTPOpen) || state.toolbarVisible(toolbarWindow, hitHostsPanel) {
 		t.Fatal("a tool of a left-out panel is in the terminal-only window")
 	}
-	for _, id := range []gfx.ID{hitAIToggle, hitTerminalOnlyToggle, hitWindowSettings} {
+	for _, id := range []gfx.ID{hitAIToggle, hitWindowSettings} {
 		if !state.toolbarVisible(toolbarWindow, id) {
 			t.Fatalf("the terminal-only window lost window tool %v", id)
 		}
@@ -75,7 +75,7 @@ func TestClosingTheLastTerminalOnlyTabClosesTheWindow(t *testing.T) {
 // second one.
 func TestHiddenTerminalOnlyWindowComesBackOnATerminal(t *testing.T) {
 	options := testOptions(t)
-	options.CloseWindow = func() {} // hidden to the status area, as cmd/motty does
+	options.CloseWindow = func() {} // hidden to the status area, as cmd/octays does
 	state := newTestState(t, options)
 	closeShells(t, state)
 	state.closeConfirmOff = true
@@ -107,31 +107,12 @@ func TestTerminalOnlyWindowOpensOnATerminal(t *testing.T) {
 	again := newTestState(t, options)
 	closeShells(t, again)
 	again.PrepareInitialLocalSessions()
-	if !again.terminalOnly {
-		t.Fatal("the terminal-only interface did not outlive the app")
+	// The mode is an elevated window's, not a saved preference: a window the
+	// next run opens is the full interface again.
+	if again.terminalOnly {
+		t.Fatal("the terminal-only interface outlived the app")
 	}
-	if len(again.sessions) != 1 || !again.sessions[0].isLocal() || !again.terminalPage() {
-		t.Fatalf("reopened with %d sessions on section %d, want a local terminal in front", len(again.sessions), again.activeSection)
-	}
-}
-
-// Going local-terminal only hides much of the window at once, so the switch
-// asks first and changes nothing until confirmed; going back does not ask.
-func TestSwitchingToTerminalOnlyAsksFirst(t *testing.T) {
-	state := newTestState(t, testOptions(t))
-	closeShells(t, state)
-
-	state.Click(hitTerminalOnlyToggle)
-	if state.terminalOnly || state.modal != modalForm {
-		t.Fatalf("switch: terminal only %v, modal %v; want a question and no change yet", state.terminalOnly, state.modal)
-	}
-	state.submitForm()
-	if !state.terminalOnly || state.modal != modalNone || !state.terminalPage() {
-		t.Fatalf("confirmed: terminal only %v, modal %v, terminal page %v", state.terminalOnly, state.modal, state.terminalPage())
-	}
-
-	state.Click(hitTerminalOnlyToggle)
-	if state.terminalOnly || state.modal != modalNone {
-		t.Fatalf("switch back: terminal only %v, modal %v; want the full window at once", state.terminalOnly, state.modal)
+	if !again.toolbarVisible(toolbarWindow, hitHostsPanel) {
+		t.Fatal("the reopened window lost the hosts tool of the full interface")
 	}
 }

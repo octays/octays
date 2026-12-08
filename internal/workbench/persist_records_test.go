@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/configstore"
-	"motty/internal/monitoring"
+	"octays/internal/configstore"
+	"octays/internal/monitoring"
 )
 
 // Every field of the saved state is either shared between devices or belongs to
@@ -20,7 +20,7 @@ func TestEverySavedStateFieldIsSharedOrKeptOnThisDevice(t *testing.T) {
 	ownDevice := map[string]bool{
 		"application_theme": true,
 		"notes_view":        true, "note_sidebars": true, "recent_connect_sort": true, "recent_connections": true,
-		"monitor_panels": true, "monitor_active": true,
+		"monitor_panels": true, "monitor_active": true, "kube_profiles": true, "kube_views": true,
 		"language": true, "theme": true, "corners": true, "terminal_transparency": true, "d3d11_low_memory_uploads": true, "icon_color": true, "network_proxy": true, "terminal_font_size": true, "text_scale": true, "interface_text_size": true, "interface_font": true, "interface_font_main_weight": true, "interface_font_bold_weight": true, "terminal_font_face": true, "terminal_font_family": true, "terminal_font_main_weight": true, "terminal_font_bold_weight": true, "terminal_font_fallbacks": true,
 		"restore_connect": true, "share_connections": true, "update_check": true, "close_action": true, "keep_windows_on_exit": true, "relaunch_action": true, "tray_hint_shown": true, "update_skipped": true, "ai_panel_width": true, "ai_composer_height": true,
 		// Whether the icon shows in this computer's notification area is its
@@ -114,9 +114,6 @@ func TestEverySavedStateFieldIsSharedOrKeptOnThisDevice(t *testing.T) {
 		// absence in a saved state means on, which a shared setting could not
 		// express when another device turns it back on.
 		"terminal_paste_confirm_off": true,
-		// The local-terminal-only interface is how this computer's window is
-		// laid out; another device keeps its own host management.
-		"terminal_only": true,
 		// Ligatures depend on the font this computer has installed, which is
 		// its own choice, like the font itself.
 		"terminal_ligatures_off": true,

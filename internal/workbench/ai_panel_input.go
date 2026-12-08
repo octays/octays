@@ -7,9 +7,9 @@ import (
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/ai/agent"
-	"motty/internal/ai/risk"
-	"motty/internal/ai/store"
+	"octays/internal/ai/agent"
+	"octays/internal/ai/risk"
+	"octays/internal/ai/store"
 )
 
 const (

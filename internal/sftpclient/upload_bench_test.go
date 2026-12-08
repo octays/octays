@@ -99,18 +99,18 @@ func delayedCopy(dst, src net.Conn, delay time.Duration) {
 // needs a running server, so it runs only when one is named:
 //
 //	cd tools/e2esshd && go build -o /tmp/e2esshd . && /tmp/e2esshd 2395 &
-//	MOTTY_E2E_SSHD=127.0.0.1:2395 MOTTY_E2E_DELAY=25ms MOTTY_E2E_SIZE=64 \
+//	OCTAYS_E2E_SSHD=127.0.0.1:2395 OCTAYS_E2E_DELAY=25ms OCTAYS_E2E_SIZE=64 \
 //	    go test ./internal/sftpclient -run '^$' -bench DelayedSSH -benchtime 3x
 //
-// MOTTY_E2E_DELAY is the one-way delay (the round trip is twice that) and
-// MOTTY_E2E_SIZE the file size in MiB.
+// OCTAYS_E2E_DELAY is the one-way delay (the round trip is twice that) and
+// OCTAYS_E2E_SIZE the file size in MiB.
 func BenchmarkUploadOverDelayedSSH(b *testing.B) {
-	target := os.Getenv("MOTTY_E2E_SSHD")
+	target := os.Getenv("OCTAYS_E2E_SSHD")
 	if target == "" {
-		b.Skip("MOTTY_E2E_SSHD is not set")
+		b.Skip("OCTAYS_E2E_SSHD is not set")
 	}
 	delay := 25 * time.Millisecond
-	if text := os.Getenv("MOTTY_E2E_DELAY"); text != "" {
+	if text := os.Getenv("OCTAYS_E2E_DELAY"); text != "" {
 		parsed, err := time.ParseDuration(text)
 		if err != nil {
 			b.Fatal(err)
@@ -118,7 +118,7 @@ func BenchmarkUploadOverDelayedSSH(b *testing.B) {
 		delay = parsed
 	}
 	sizeMiB := 64
-	if text := os.Getenv("MOTTY_E2E_SIZE"); text != "" {
+	if text := os.Getenv("OCTAYS_E2E_SIZE"); text != "" {
 		parsed, err := strconv.Atoi(text)
 		if err != nil {
 			b.Fatal(err)
@@ -170,17 +170,17 @@ func BenchmarkUploadOverDelayedSSH(b *testing.B) {
 // BenchmarkUploadManySmallFilesOverDelayedSSH uploads one directory of many
 // KB-sized files, where the per-file round trips, not the sliding window, set
 // the pace. It uses the same server and delay as BenchmarkUploadOverDelayedSSH,
-// with MOTTY_E2E_FILES and MOTTY_E2E_SMALL (bytes per file) naming the load:
+// with OCTAYS_E2E_FILES and OCTAYS_E2E_SMALL (bytes per file) naming the load:
 //
-//	MOTTY_E2E_SSHD=127.0.0.1:2395 MOTTY_E2E_DELAY=5ms \
+//	OCTAYS_E2E_SSHD=127.0.0.1:2395 OCTAYS_E2E_DELAY=5ms \
 //	    go test ./internal/sftpclient -run '^$' -bench ManySmall -benchtime 1x
 func BenchmarkUploadManySmallFilesOverDelayedSSH(b *testing.B) {
-	target := os.Getenv("MOTTY_E2E_SSHD")
+	target := os.Getenv("OCTAYS_E2E_SSHD")
 	if target == "" {
-		b.Skip("MOTTY_E2E_SSHD is not set")
+		b.Skip("OCTAYS_E2E_SSHD is not set")
 	}
 	delay := 5 * time.Millisecond
-	if text := os.Getenv("MOTTY_E2E_DELAY"); text != "" {
+	if text := os.Getenv("OCTAYS_E2E_DELAY"); text != "" {
 		parsed, err := time.ParseDuration(text)
 		if err != nil {
 			b.Fatal(err)
@@ -188,18 +188,18 @@ func BenchmarkUploadManySmallFilesOverDelayedSSH(b *testing.B) {
 		delay = parsed
 	}
 	files := 100
-	if text := os.Getenv("MOTTY_E2E_FILES"); text != "" {
+	if text := os.Getenv("OCTAYS_E2E_FILES"); text != "" {
 		parsed, err := strconv.Atoi(text)
 		if err != nil || parsed <= 0 {
-			b.Fatalf("MOTTY_E2E_FILES = %q", text)
+			b.Fatalf("OCTAYS_E2E_FILES = %q", text)
 		}
 		files = parsed
 	}
 	size := 2 << 10
-	if text := os.Getenv("MOTTY_E2E_SMALL"); text != "" {
+	if text := os.Getenv("OCTAYS_E2E_SMALL"); text != "" {
 		parsed, err := strconv.Atoi(text)
 		if err != nil || parsed <= 0 {
-			b.Fatalf("MOTTY_E2E_SMALL = %q", text)
+			b.Fatalf("OCTAYS_E2E_SMALL = %q", text)
 		}
 		size = parsed
 	}

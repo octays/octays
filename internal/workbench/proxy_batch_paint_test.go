@@ -29,7 +29,7 @@ func openProxyBatchFromHostMenuOverHosts(t testing.TB, hosts, existingRoutes int
 
 	canvas := new(gfx.Canvas)
 	driver, err := app.NewDriver(app.Config{
-		Title: "Motty", Width: 1400, Height: 900, Tree: Tree(),
+		Title: "Octays", Width: 1400, Height: 900, Tree: Tree(),
 		Paint: state.Paint, OnPointer: state.Pointer, OnKey: state.Key,
 		OnShortcut: state.Shortcut, OnResize: state.Resize,
 	}, canvas)

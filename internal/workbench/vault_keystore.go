@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 
 	"github.com/vivaui/viva/app"
-	"motty/internal/buildinfo"
-	"motty/internal/vault"
+	"octays/internal/buildinfo"
+	"octays/internal/vault"
 )
 
 // systemKeystore is the vault's key store on the real machine: the system's own

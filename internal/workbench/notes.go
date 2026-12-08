@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"motty/internal/i18n"
+	"octays/internal/i18n"
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/components"
@@ -80,7 +80,7 @@ type noteFolderLink struct {
 	// Root marks the directory the user linked; the folders below it are found by
 	// reading it.
 	Root bool `json:"root,omitempty"`
-	// Hidden are files, as paths below the root, that the user removed from Motty
+	// Hidden are files, as paths below the root, that the user removed from Octays
 	// and that must not come back when the directory is read again.
 	Hidden []string `json:"hidden,omitempty"`
 }
@@ -178,7 +178,7 @@ func (s *State) logNoteSaveFailure(err error) {
 	if s.options.Log == nil {
 		return
 	}
-	fmt.Fprintf(s.options.Log, "motty: notes: save refused: %v\n", err)
+	fmt.Fprintf(s.options.Log, "octays: notes: save refused: %v\n", err)
 }
 
 func noteID() string {

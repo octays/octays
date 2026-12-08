@@ -4,7 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"motty/internal/desktop"
+	"octays/internal/desktop"
 	"os"
 	"os/user"
 	"slices"
@@ -13,16 +13,16 @@ import (
 	"sync/atomic"
 	"time"
 
-	"motty/internal/buildinfo"
-	"motty/internal/configstore"
-	"motty/internal/highlight"
-	"motty/internal/i18n"
-	"motty/internal/localshell"
-	"motty/internal/sessionlog"
-	"motty/internal/sshbrowser"
-	"motty/internal/sshconn"
-	"motty/internal/systemproxy"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/buildinfo"
+	"octays/internal/configstore"
+	"octays/internal/highlight"
+	"octays/internal/i18n"
+	"octays/internal/localshell"
+	"octays/internal/sessionlog"
+	"octays/internal/sshbrowser"
+	"octays/internal/sshconn"
+	"octays/internal/systemproxy"
+	layoutcore "octays/internal/workspace"
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/components"
@@ -38,6 +38,8 @@ var (
 	hitKeychain                = tree.ID(shellHits, "keychain")
 	hitProxies                 = tree.ID(shellHits, "proxies")
 	hitSnippets                = tree.ID(shellHits, "snippets")
+	hitKubernetes              = tree.ID(shellHits, "kubernetes")
+	hitStorage                 = tree.ID(shellHits, "storage")
 	hitPortForwarding          = tree.ID(shellHits, "port-forwarding")
 	hitKnownHosts              = tree.ID(shellHits, "known-hosts")
 	hitSettings                = tree.ID(shellHits, "settings")
@@ -470,6 +472,10 @@ const (
 	// sectionWorkspaces is the saved-workspace library. It follows the existing
 	// section values so adding it does not renumber them.
 	sectionWorkspaces
+	// sectionStorage is the object-storage page. It comes last so the section
+	// values above stay stable.
+	sectionStorage
+	sectionKubernetes
 )
 
 // State owns the complete interactive state of the window.
@@ -1069,6 +1075,7 @@ type State struct {
 	terminalToolbarSize     terminalToolbarSize
 	// terminalBellOff silences the terminal bell, and terminalLinkPlainClick
 	// opens a link on a click without the modifier key (see terminalLinkOpens).
+	detectTrzsz, detectZmodem               bool
 	terminalBellOff, terminalLinkPlainClick bool
 	// terminalInputClickOff stops a click on the line being typed from moving
 	// the shell's cursor (see moveInputCursor).
@@ -1206,15 +1213,19 @@ type State struct {
 	noteWatches    map[string]*app.DirectoryWatch
 	noteWatchNames []string
 	// noteTreeWatches follows each linked folder, noteScans reads them.
-	noteTreeWatches  map[string]*app.DirectoryWatch
-	noteScans        map[string]*noteFolderScanState
-	noteExit         *noteExitRequest
-	noteTarget       *notesUI
-	snippets         snippetsUI
-	snippetGroups    snippetGroupsUI
-	commands         commandsUI
-	snippetSend      snippetSender
-	snippetPrompt    snippetPromptState
+	noteTreeWatches map[string]*app.DirectoryWatch
+	noteScans       map[string]*noteFolderScanState
+	noteExit        *noteExitRequest
+	noteTarget      *notesUI
+	snippets        snippetsUI
+	snippetGroups   snippetGroupsUI
+	commands        commandsUI
+	snippetSend     snippetSender
+	snippetPrompt   snippetPromptState
+	// storage is the object-storage page: its accounts, the connection of the
+	// selected one and the bucket and objects it browses (see storage.go).
+	kubernetes       kubeCatalog
+	storage          storageUI
 	snippetVarValues map[string]map[string]string
 	history          historyUI
 	completion       completionUI
@@ -1362,6 +1373,7 @@ func (state *State) Close() {
 	if state.cancelLockAction != nil {
 		state.cancelLockAction()
 	}
+	state.kubernetes.stop()
 	state.cancelProfileSync()
 	state.keepAwakeForDesktop(false)
 	state.flushNoteDraft()
@@ -2344,6 +2356,18 @@ func (state *State) click(id gfx.ID, feedback bool) {
 	case modalLocalProxy:
 		state.clickLocalProxy(id)
 		return
+	case modalKubeManifest:
+		state.clickManifest(id)
+		return
+	case modalKubeAdd:
+		state.clickKubeAddDialog(id)
+		return
+	case modalStorageEditor:
+		state.clickStorageDialog(id)
+		return
+	case modalStorageDetails:
+		state.clickStorageDetails(id)
+		return
 	case modalCopyCredentialConfirm:
 		state.clickCopyCredentialConfirmDialog(id)
 		return
@@ -2439,8 +2463,6 @@ func (state *State) click(id gfx.ID, feedback bool) {
 		} else {
 			state.openConnectPicker()
 		}
-	case id == hitTerminalOnlyToggle:
-		state.chooseTerminalOnly(!state.terminalOnly)
 	case id == hitWindowBarTabsPrevious:
 		state.scrollWindowBarTabs(-1)
 	case id == hitWindowBarTabsNext:
@@ -2468,6 +2490,14 @@ func (state *State) click(id gfx.ID, feedback bool) {
 	case id == hitSnippets:
 		state.clearBroadcast()
 		state.setActiveSection(sectionSnippets)
+		state.save()
+	case id == hitKubernetes:
+		state.clearBroadcast()
+		state.setActiveSection(sectionKubernetes)
+		state.activateKubeCluster(state.kubernetes.active)
+	case id == hitStorage:
+		state.clearBroadcast()
+		state.setActiveSection(sectionStorage)
 		state.save()
 	case id == hitKnownHosts:
 		state.openKnownHosts()
@@ -2581,6 +2611,8 @@ func (state *State) click(id gfx.ID, feedback bool) {
 	case tree.Within(id.Scope(), proxiesHits):
 		state.clickProxies(id)
 	case state.clickSnippetsPage(id):
+	case state.clickKubernetes(id):
+	case state.clickStoragePage(id):
 	case state.clickCredentialPage(id):
 	case id == hitInterfaceFontChoose:
 		state.openInterfaceFontPicker()
@@ -3126,7 +3158,7 @@ func (state *State) Pointer(event gfx.PointerEvent) (outcome gfx.EventResult) {
 	}
 	if event.Kind == gfx.PointerDown && event.Target.IsZero() {
 		// A press on bare ground blurs the window; with a desktop holding the keyboard the
-		// keyboard stays the desktop's, as after a click on one of Motty's controls.
+		// keyboard stays the desktop's, as after a click on one of Octays's controls.
 		defer func() {
 			if outcome.Focus.IsZero() && !outcome.Blur && state.desktopHoldsTheKeyboard() {
 				outcome.Focus = state.activeTerminalFocusHit()

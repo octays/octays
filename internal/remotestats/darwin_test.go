@@ -221,7 +221,7 @@ const darwinDisks = `/dev/disk3s1s1 on / (apfs, sealed, local, read-only, journa
 /dev/disk6s2 on /Volumes/Backup Disk 2 (apfs, local, journaled)
 /dev/disk7s1 on /Volumes/USB Stick (exfat, local, nodev, nosuid, noowners)
 map -hosts on /net (autofs, nosuid, automounted, nobrowse)
-__MOTTY_DF__
+__OCTAYS_DF__
 Filesystem 1024-blocks Used Available Capacity Mounted on
 /dev/disk3s1s1 482797652 10989144 46501892 20% /
 /dev/disk3s6 482797652 13632984 46501892 23% /System/Volumes/VM

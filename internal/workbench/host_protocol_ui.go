@@ -9,8 +9,8 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/serial"
-	"motty/internal/sshconn"
+	"octays/internal/serial"
+	"octays/internal/sshconn"
 )
 
 // The protocol part of the host dialog: which way the host is reached, and for
@@ -190,6 +190,8 @@ func (state *State) hostProtocolChoiceLabel(protocol hostProtocol) string {
 		return state.messages.Desktop.ProtocolVNC
 	case protocolRDP:
 		return state.messages.Desktop.ProtocolRDP
+	case protocolKubeExec:
+		return "Kubernetes"
 	case protocolADB:
 		return state.messages.Tools.ProtocolADB
 	case protocolWSL:

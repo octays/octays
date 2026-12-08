@@ -11,9 +11,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"motty/internal/monitoring"
-	"motty/internal/remotestats"
-	"motty/internal/sshconn"
+	"octays/internal/monitoring"
+	"octays/internal/remotestats"
+	"octays/internal/sshconn"
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"

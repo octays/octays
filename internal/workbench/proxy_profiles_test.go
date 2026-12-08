@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/vivaui/viva/text"
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 func addProxyProfile(t *testing.T, state *State, name, address, user, password string) string {

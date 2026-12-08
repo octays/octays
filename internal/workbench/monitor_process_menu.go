@@ -8,8 +8,8 @@ import (
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/remotetools"
-	"motty/internal/sshconn"
+	"octays/internal/remotetools"
+	"octays/internal/sshconn"
 )
 
 var (

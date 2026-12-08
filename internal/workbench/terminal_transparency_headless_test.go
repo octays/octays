@@ -12,7 +12,7 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 func TestHeadlessTransparentTerminalClearsPreviousFrames(t *testing.T) {
@@ -92,9 +92,9 @@ func TestHeadlessTransparentTerminalClearsPreviousFrames(t *testing.T) {
 }
 
 func TestHeadlessTransparentTerminalLoopbackSSH(t *testing.T) {
-	portText := os.Getenv("MOTTY_TEST_TRANSPARENCY_SSH_PORT")
+	portText := os.Getenv("OCTAYS_TEST_TRANSPARENCY_SSH_PORT")
 	if portText == "" {
-		t.Skip("set MOTTY_TEST_TRANSPARENCY_SSH_PORT to the loopback tools/e2esshd port")
+		t.Skip("set OCTAYS_TEST_TRANSPARENCY_SSH_PORT to the loopback tools/e2esshd port")
 	}
 	port, err := strconv.ParseUint(portText, 10, 16)
 	if err != nil || port == 0 {

@@ -8,7 +8,7 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/i18n"
+	"octays/internal/i18n"
 )
 
 // Opening a selected deep host filter uses the same hierarchy menu as the
@@ -28,7 +28,7 @@ func TestDeepHostFilterMenuKeepsAncestorRowsReachable(t *testing.T) {
 	if !state.chipMenu.open || state.chipMenu.tree.Depth() != 4 {
 		t.Fatalf("selected group did not open its five menu panels: open=%v depth=%d", state.chipMenu.open, state.chipMenu.tree.Depth())
 	}
-	if dir := os.Getenv("MOTTY_CHIP_MENU_SCREENSHOTS"); dir != "" {
+	if dir := os.Getenv("OCTAYS_CHIP_MENU_SCREENSHOTS"); dir != "" {
 		if err := os.MkdirAll(dir, 0700); err != nil {
 			t.Fatal(err)
 		}

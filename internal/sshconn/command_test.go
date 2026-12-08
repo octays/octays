@@ -418,10 +418,10 @@ func TestBastionRefusedExecReturnsErrCommandRefused(t *testing.T) {
 	harness.conn.SubmitPassword("pw")
 	harness.phase(PhaseConnected)
 
-	script := "# motty-container-runtime\ncommand -v docker"
+	script := "# octays-container-runtime\ncommand -v docker"
 	if _, err := harness.conn.RunCommand(context.Background(), script, 1024); !errors.Is(err, ErrCommandRefused) {
 		t.Fatalf("RunCommand err = %v, want ErrCommandRefused", err)
-	} else if strings.Contains(err.Error(), "motty-container-runtime") {
+	} else if strings.Contains(err.Error(), "octays-container-runtime") {
 		t.Fatalf("RunCommand error leaked script: %q", err.Error())
 	}
 	if _, err := harness.conn.Exec(context.Background(), script, 1024); !errors.Is(err, ErrCommandRefused) {

@@ -1,13 +1,13 @@
 # End to end: a server whose file names are GBK bytes (#1853), next to a folder
 # a newer tool named in UTF-8. With the host's remote encoding set to GBK the
-# panel shows both kinds by their names, and what Motty writes there (a new
+# panel shows both kinds by their names, and what Octays writes there (a new
 # folder, an uploaded file, an uploaded folder's contents, a rename) is written
 # in GBK, which the fixture logs as hex:
 #
 #   cd tools/e2esshd && go build -o /tmp/e2esshd . && cd ../..
 #   E2E_SFTP_GBK=1 /tmp/e2esshd 2291 > /tmp/e2esshd-gbk.log 2>&1 &
 #   mkdir -p /tmp/gbk-up/资料/子目录 && echo up > /tmp/gbk-up/报告2.txt && echo doc > /tmp/gbk-up/资料/子目录/说明.md
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
 #   python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/sftp_legacy_names_e2e.txt
 #   grep legacy-write /tmp/e2esshd-gbk.log
 #

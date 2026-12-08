@@ -1,35 +1,35 @@
 #!/usr/bin/env bash
-# Manage Motty's private, persistent macOS development signing identity.
+# Manage Octays's private, persistent macOS development signing identity.
 #
 # The identity is deliberately separate from release certificates and from the
 # application vault. It proves only that successive local development builds
 # came from the same developer certificate.
 
 MDS_FORMAT=1
-MDS_IDENTIFIER=dev.motty.app.development
+MDS_IDENTIFIER=dev.octays.app.development
 MDS_CONFIG_NAME=identity.conf
 MDS_KEYCHAIN_NAME=development-signing.keychain-db
 MDS_PASSWORD_NAME=keychain-password
 MDS_LOCK_NAME=init.lock
 
 mds_error() {
-	printf 'motty development signing: %s\n' "$*" >&2
+	printf 'octays development signing: %s\n' "$*" >&2
 }
 
 mds_security() {
-	"${MOTTY_DEV_SIGN_SECURITY:-/usr/bin/security}" "$@"
+	"${OCTAYS_DEV_SIGN_SECURITY:-/usr/bin/security}" "$@"
 }
 
 mds_openssl() {
-	"${MOTTY_DEV_SIGN_OPENSSL:-/usr/bin/openssl}" "$@"
+	"${OCTAYS_DEV_SIGN_OPENSSL:-/usr/bin/openssl}" "$@"
 }
 
 mds_uname() {
-	"${MOTTY_DEV_SIGN_UNAME:-/usr/bin/uname}" "$@"
+	"${OCTAYS_DEV_SIGN_UNAME:-/usr/bin/uname}" "$@"
 }
 
 mds_codesign() {
-	"${MOTTY_DEV_SIGN_CODESIGN:-/usr/bin/codesign}" "$@"
+	"${OCTAYS_DEV_SIGN_CODESIGN:-/usr/bin/codesign}" "$@"
 }
 
 mds_mode_owner() {
@@ -63,17 +63,17 @@ mds_private_path() {
 }
 
 mds_prepare_directory() {
-	local requested=${MOTTY_DEV_SIGNING_DIR:-}
+	local requested=${OCTAYS_DEV_SIGNING_DIR:-}
 	local default_parent current owner
 	local stat_output mode
 	local old_umask
 
 	if [ -z "$requested" ]; then {
 		if [ -z "${HOME:-}" ]; then
-			mds_error "HOME is unset; set MOTTY_DEV_SIGNING_DIR or restore the user configuration path"
+			mds_error "HOME is unset; set OCTAYS_DEV_SIGNING_DIR or restore the user configuration path"
 			return 1
 		fi
-		requested="$HOME/Library/Application Support/motty/development-signing"
+		requested="$HOME/Library/Application Support/octays/development-signing"
 	}; fi
 	case "$requested" in
 	/*) ;;
@@ -494,8 +494,8 @@ distinguished_name = subject
 x509_extensions = signing
 
 [subject]
-CN = Motty Development Signing
-O = Motty Development
+CN = Octays Development Signing
+O = Octays Development
 
 [signing]
 basicConstraints = critical,CA:FALSE
@@ -517,7 +517,7 @@ EOF
 	}; fi
 	if ! mds_run_sensitive "packaging the development identity" \
 		mds_openssl pkcs12 -export -inkey "$key" -in "$certificate" \
-		-out "$p12" -name "Motty Development Signing" -passout "pass:$p12_password"; then {
+		-out "$p12" -name "Octays Development Signing" -passout "pass:$p12_password"; then {
 		return 1
 	}; fi
 	if ! mds_run_sensitive "creating the private development keychain" \

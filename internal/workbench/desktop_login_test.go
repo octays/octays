@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"motty/internal/desktop"
+	"octays/internal/desktop"
 )
 
 // loginDesktop is a remote desktop whose server authenticated a system account

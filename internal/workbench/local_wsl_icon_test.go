@@ -3,8 +3,8 @@ package workbench
 import (
 	"testing"
 
-	"motty/internal/localshell"
-	"motty/internal/sshconn"
+	"octays/internal/localshell"
+	"octays/internal/sshconn"
 )
 
 func TestAWSLShellIsMonitoredAsItsDistribution(t *testing.T) {

@@ -6,10 +6,10 @@ import (
 	"strings"
 	"testing"
 
-	"motty/internal/ai/agent"
-	"motty/internal/ai/llm"
-	"motty/internal/ai/risk"
-	"motty/internal/ai/tools"
+	"octays/internal/ai/agent"
+	"octays/internal/ai/llm"
+	"octays/internal/ai/risk"
+	"octays/internal/ai/tools"
 )
 
 // The commands in this test run in a real POSIX shell (assistantSession), as

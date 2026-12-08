@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 // This exercises the settings actions, the actual hub and HTTP JSON-RPC gate,

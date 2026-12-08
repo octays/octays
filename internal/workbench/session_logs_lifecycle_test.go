@@ -10,8 +10,8 @@ import (
 	"time"
 
 	"github.com/vivaui/viva/app"
-	"motty/internal/sessionlog"
-	"motty/internal/sshconn"
+	"octays/internal/sessionlog"
+	"octays/internal/sshconn"
 )
 
 // sessionLogTestOptions is newWorld with a fixed wall clock and a controllable

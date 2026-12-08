@@ -6,7 +6,7 @@ import (
 )
 
 func TestAgentImportReadsTheCatalogOutOfWhatAnAgentPrinted(t *testing.T) {
-	catalog := `{"format":"motty-host-catalog","version":1,"hosts":[{"label":"web","address":"web.example.com","group":"Prod"}]}`
+	catalog := `{"format":"octays-host-catalog","version":1,"hosts":[{"label":"web","address":"web.example.com","group":"Prod"}]}`
 	for name, text := range map[string]string{
 		"bare":   catalog,
 		"fenced": "Here you go:\n```json\n" + catalog + "\n```\nDone.",
@@ -52,7 +52,7 @@ func TestAgentImportFromTheImportMenu(t *testing.T) {
 	}
 
 	state.options.ClipboardText = func() (string, error) {
-		return "```json\n" + `{"format":"motty-host-catalog","version":1,"hosts":[{"label":"web","address":"web.example.com"},{"label":"db","address":"db.example.com","port":2222}]}` + "\n```", nil
+		return "```json\n" + `{"format":"octays-host-catalog","version":1,"hosts":[{"label":"web","address":"web.example.com"},{"label":"db","address":"db.example.com","port":2222}]}` + "\n```", nil
 	}
 	state.Click(hitImportAgentPaste)
 	if len(state.hosts) != 2 || state.modal != modalNone {

@@ -36,11 +36,11 @@ jobs:
       # one the command still runs, commenting as github-actions[bot].
       - name: Create the bot token
         id: bot-token
-        if: ${{ vars.MOTTY_BOT_APP_ID != '' }}
+        if: ${{ vars.OCTAYS_BOT_APP_ID != '' }}
         uses: actions/create-github-app-token@v3
         with:
-          app-id: ${{ vars.MOTTY_BOT_APP_ID }}
-          private-key: ${{ secrets.MOTTY_BOT_PRIVATE_KEY }}
+          app-id: ${{ vars.OCTAYS_BOT_APP_ID }}
+          private-key: ${{ secrets.OCTAYS_BOT_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
           repositories: ${{ github.event.repository.name }}
           permission-issues: write

@@ -11,8 +11,8 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/ai/gate"
-	"motty/internal/i18n"
+	"octays/internal/ai/gate"
+	"octays/internal/i18n"
 )
 
 func TestMCPAllowAllConsentThroughNativeInput(t *testing.T) {
@@ -67,7 +67,7 @@ func TestMCPAllowAllConsentThroughNativeInput(t *testing.T) {
 				}
 				shot := func(name string) {
 					t.Helper()
-					if dir := os.Getenv("MOTTY_MCP_PERMISSION_SCREENSHOTS"); dir != "" && scale == 1 {
+					if dir := os.Getenv("OCTAYS_MCP_PERMISSION_SCREENSHOTS"); dir != "" && scale == 1 {
 						if err := os.MkdirAll(dir, 0700); err != nil {
 							t.Fatal(err)
 						}

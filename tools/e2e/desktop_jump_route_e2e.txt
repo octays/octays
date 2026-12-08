@@ -3,7 +3,7 @@
 # No desktop server is started: this drives the host form and the route page up
 # to the saved route and the form that shows it.
 #
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
 #   python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/desktop_jump_route_e2e.txt
 
 click "新建主机"

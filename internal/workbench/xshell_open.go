@@ -6,12 +6,12 @@ import (
 	"path/filepath"
 	"strings"
 
-	"motty/internal/sessionimport"
-	"motty/internal/sshconn"
+	"octays/internal/sessionimport"
+	"octays/internal/sshconn"
 )
 
 // xshellLaunchPath reports whether args name one existing .xsh file to open.
-// File association and "motty path/to/session.xsh" both arrive that way. A bare
+// File association and "octays path/to/session.xsh" both arrive that way. A bare
 // name that is not a file is left for the usual target parser.
 func xshellLaunchPath(args []string) (string, bool) {
 	var path string
@@ -92,7 +92,7 @@ func hostFromSessionEntry(entry sessionimport.Entry) Host {
 	return host
 }
 
-// applyLoopbackTunnelPolicy is how Motty reaches a one-shot bastion tunnel on
+// applyLoopbackTunnelPolicy is how Octays reaches a one-shot bastion tunnel on
 // this computer: compatible algorithms, password authentication (empty Enter
 // allowed), and no private-key attempt for a placeholder UserKey.
 func applyLoopbackTunnelPolicy(host *Host) {

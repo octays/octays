@@ -44,30 +44,30 @@ import (
 
 	utls "github.com/refraction-networking/utls"
 
-	"motty/internal/rdpcore/protocol/audin"
-	"motty/internal/rdpcore/protocol/ber"
-	"motty/internal/rdpcore/protocol/caps"
-	"motty/internal/rdpcore/protocol/clearcodec"
-	"motty/internal/rdpcore/protocol/cliprdr"
-	"motty/internal/rdpcore/protocol/disp"
-	"motty/internal/rdpcore/protocol/dvc"
-	"motty/internal/rdpcore/protocol/egfx"
-	"motty/internal/rdpcore/protocol/fastpath"
-	"motty/internal/rdpcore/protocol/lic"
-	"motty/internal/rdpcore/protocol/mcs"
-	"motty/internal/rdpcore/protocol/mppc"
-	"motty/internal/rdpcore/protocol/nla"
-	"motty/internal/rdpcore/protocol/nscodec"
-	"motty/internal/rdpcore/protocol/orders"
-	"motty/internal/rdpcore/protocol/pdu"
-	"motty/internal/rdpcore/protocol/pointer"
-	"motty/internal/rdpcore/protocol/rdpsnd"
-	"motty/internal/rdpcore/protocol/rdstls"
-	"motty/internal/rdpcore/protocol/rle"
-	"motty/internal/rdpcore/protocol/sec"
-	"motty/internal/rdpcore/protocol/tpkt"
-	"motty/internal/rdpcore/protocol/x224"
-	"motty/internal/rdpcore/util"
+	"octays/internal/rdpcore/protocol/audin"
+	"octays/internal/rdpcore/protocol/ber"
+	"octays/internal/rdpcore/protocol/caps"
+	"octays/internal/rdpcore/protocol/clearcodec"
+	"octays/internal/rdpcore/protocol/cliprdr"
+	"octays/internal/rdpcore/protocol/disp"
+	"octays/internal/rdpcore/protocol/dvc"
+	"octays/internal/rdpcore/protocol/egfx"
+	"octays/internal/rdpcore/protocol/fastpath"
+	"octays/internal/rdpcore/protocol/lic"
+	"octays/internal/rdpcore/protocol/mcs"
+	"octays/internal/rdpcore/protocol/mppc"
+	"octays/internal/rdpcore/protocol/nla"
+	"octays/internal/rdpcore/protocol/nscodec"
+	"octays/internal/rdpcore/protocol/orders"
+	"octays/internal/rdpcore/protocol/pdu"
+	"octays/internal/rdpcore/protocol/pointer"
+	"octays/internal/rdpcore/protocol/rdpsnd"
+	"octays/internal/rdpcore/protocol/rdstls"
+	"octays/internal/rdpcore/protocol/rle"
+	"octays/internal/rdpcore/protocol/sec"
+	"octays/internal/rdpcore/protocol/tpkt"
+	"octays/internal/rdpcore/protocol/x224"
+	"octays/internal/rdpcore/util"
 )
 
 // ConnectionState represents the current state of the RDP connection
@@ -239,7 +239,7 @@ type Client struct {
 	// its kind), reported by every INPUT_SYNCHRONIZE the client sends.
 	toggleFlags atomic.Uint32
 
-	// certErr is why Options.VerifyCertificate refused the server (Motty addition).
+	// certErr is why Options.VerifyCertificate refused the server (Octays addition).
 	certErr error
 
 	// redirection is the Server Redirection PDU the connection being
@@ -362,7 +362,7 @@ func NewClient(opts *Options) (*Client, error) {
 	}, nil
 }
 
-// dialConn opens the transport with Options.Dial (Motty divergence), or TCP.
+// dialConn opens the transport with Options.Dial (Octays divergence), or TCP.
 func (c *Client) dialConn(addr string) (net.Conn, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
@@ -968,7 +968,7 @@ func (c *Client) upgradeTLS() error {
 		tlsConfig := &tls.Config{
 			// RDP servers use self-signed certificates, so the chain is not checked;
 			// the caller pins the certificate itself through Options.VerifyCertificate
-			// (Motty divergence: upstream accepted anything).
+			// (Octays divergence: upstream accepted anything).
 			InsecureSkipVerify: true,
 			ServerName:         c.targetHost(),
 			MinVersion:         minVersion,
@@ -986,7 +986,7 @@ func (c *Client) upgradeTLS() error {
 	}
 	if err != nil {
 		if c.certErr != nil {
-			// Motty divergence: a certificate the caller refused ends the attempt;
+			// Octays divergence: a certificate the caller refused ends the attempt;
 			// it is not a reason to try another protocol version.
 			return fmt.Errorf("%w: %w", ErrCertificateRejected, c.certErr)
 		}
@@ -1069,7 +1069,7 @@ func (c *Client) tryCredSSP() error {
 	if c.rawNTLM || !errors.Is(err, nla.ErrNegotiateToken) {
 		return err
 	}
-	// Motty compatibility: WinPR 2.x treats SPNEGO as an NTLM header. Retry
+	// Octays compatibility: WinPR 2.x treats SPNEGO as an NTLM header. Retry
 	// with raw NTLM on a fresh NLA/TLS connection, only before credentials
 	// were sent.
 	c.rawNTLM = true
@@ -1130,7 +1130,7 @@ func (c *Client) credsspAuth() error {
 	}
 	domain, username, password := c.credentials()
 	if err := authenticate(c.tlsConn, c.tlsCert, c.logNla, c.targetHost(), domain, username, password, ver); err != nil {
-		// Motty divergence: %w, so that nla.ErrCredentialsFatal survives and the
+		// Octays divergence: %w, so that nla.ErrCredentialsFatal survives and the
 		// caller stops at the first refusal. Upstream wrapped with %v, which hid it
 		// and made one wrong password into 14 logon attempts (an account lockout
 		// threshold of 10 is common).
@@ -2771,7 +2771,7 @@ func (c *Client) receiveLoop() {
 			close(c.receiveLoopDone)
 		}
 	}()
-	// Motty addition: whatever the server sends, a bug in a decoder ends this
+	// Octays addition: whatever the server sends, a bug in a decoder ends this
 	// connection and not the application. The decoders are fuzzed, but they are
 	// 25,000 lines of code that read hostile bytes.
 	defer func() {
@@ -6104,7 +6104,7 @@ func (c *Client) SendKeyboard(scancode uint16, pressed, repeat bool) error {
 	} else if repeat {
 		flags |= pdu.KbdFlagsDown
 	}
-	// Motty divergence: a scancode of the form 0xE0xx is the extended key xx
+	// Octays divergence: a scancode of the form 0xE0xx is the extended key xx
 	// (arrows, Home, the Windows key); upstream dropped the extended flag.
 	if scancode&0xFF00 == 0xE000 {
 		flags |= pdu.KbdFlagsExtended
@@ -6495,7 +6495,7 @@ func (c *Client) FramebufferWriteTopDown(dst []byte) (int, int) {
 // ReadRectBGRA reads the screen rectangle (x, y, w, h), clipped to the screen,
 // band by band, and hands each band to emit as top-down BGRA rows stride bytes
 // apart (fourth byte 0xFF). The framebuffer is held still for the whole
-// rectangle, so a decoder cannot write into it between bands. Motty addition.
+// rectangle, so a decoder cannot write into it between bands. Octays addition.
 //
 // buffer is the caller's reusable scratch and must hold width*bandRows*4 bytes.
 // emit's pixels are valid only during the call.
@@ -6535,7 +6535,7 @@ func (c *Client) ReadRectBGRA(buffer []byte, x, y, w, h, bandRows int, emit func
 
 // SetOutputSuppressed asks the server to stop (or resume) sending screen
 // updates, as a minimized window does (MS-RDPBCGR 2.2.11.3). Resuming makes the
-// server repaint the whole desktop. Motty addition.
+// server repaint the whole desktop. Octays addition.
 func (c *Client) SetOutputSuppressed(suppressed bool) error {
 	if c.State() != StateConnected {
 		return ErrNotConnected

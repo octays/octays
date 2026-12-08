@@ -19,7 +19,7 @@ func TestHostsSideSplitterDragsThroughThePage(t *testing.T) {
 	state.revealHostFilterGroup()
 	state.rebuildHostTreeRows()
 	view, err := headless.Open(state.WindowConfig(app.Config{
-		Title: "Motty", Width: 1400, Height: 900, Tree: Tree(),
+		Title: "Octays", Width: 1400, Height: 900, Tree: Tree(),
 		Paint: state.Paint, OnPointer: state.Pointer, OnKey: state.Key, OnScroll: state.Scroll,
 	}), nil, headless.Options{Scale: 1})
 	if err != nil {

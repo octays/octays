@@ -9,7 +9,7 @@ import (
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/sftpclient"
+	"octays/internal/sftpclient"
 )
 
 func sftpMenuRowIDs(rows menuRows) map[gfx.ID]bool {

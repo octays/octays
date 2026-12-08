@@ -6,15 +6,15 @@ package workbench
 // state in a real viva window, a fake remote desktop that records the keys it is
 // sent, real SendInput chords, and the real low-level hook behind the window's
 // CaptureSystemShortcuts. It is the machine-level check of what issue #115 made
-// Motty take the Windows key, its chords and Alt+Tab for a remote desktop, and it
+// Octays take the Windows key, its chords and Alt+Tab for a remote desktop, and it
 // answers where a regression sits when the user's shortcuts stop reaching the
 // remote again:
 //
-//   - no capture(true) ask        -> motty never asked (desktopHoldsTheKeyboard)
-//   - capture asked, no keys      -> the window ate them but motty dropped them
+//   - no capture(true) ask        -> octays never asked (desktopHoldsTheKeyboard)
+//   - capture asked, no keys      -> the window ate them but octays dropped them
 //   - keys arrived, foreground moved -> the hook did not eat the chord (viva)
 //
-//   MOTTY_LIVE_SHORTCUTS=1 go test ./internal/workbench -run TestLiveSystemShortcuts -count=1 -v
+//   OCTAYS_LIVE_SHORTCUTS=1 go test ./internal/workbench -run TestLiveSystemShortcuts -count=1 -v
 //
 // It presses Win+F2 (harmless locally) and Alt+Tab (focus moves away only if the
 // chain is broken), so it runs only on request.
@@ -32,7 +32,7 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/desktop"
+	"octays/internal/desktop"
 )
 
 var liveUser32 = syscall.NewLazyDLL("user32.dll")
@@ -88,7 +88,7 @@ func (s *keyRecordingDesktop) SendKey(event desktop.KeyEvent) error {
 	already := len(s.keys)
 	s.keys = append(s.keys, event)
 	s.mu.Unlock()
-	if os.Getenv("MOTTY_KEY_TRACE") != "" && already < 4 {
+	if os.Getenv("OCTAYS_KEY_TRACE") != "" && already < 4 {
 		buf := make([]byte, 4096)
 		n := runtime.Stack(buf, false)
 		println("KEYTRACE SendKey:", int(event.Key), "down:", event.Down, "\n", string(buf[:n]))
@@ -103,10 +103,10 @@ func (s *keyRecordingDesktop) sent() []desktop.KeyEvent {
 }
 
 func TestLiveSystemShortcutsReachARemoteDesktop(t *testing.T) {
-	if os.Getenv("MOTTY_LIVE_SHORTCUTS") == "" {
-		t.Skip("set MOTTY_LIVE_SHORTCUTS=1 to drive a real window with real keys")
+	if os.Getenv("OCTAYS_LIVE_SHORTCUTS") == "" {
+		t.Skip("set OCTAYS_LIVE_SHORTCUTS=1 to drive a real window with real keys")
 	}
-	const title = "motty live shortcuts 8f41"
+	const title = "octays live shortcuts 8f41"
 	invalidator := new(app.Invalidator)
 	_, options := newWorld(t)
 	options.Invalidator = invalidator

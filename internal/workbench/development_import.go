@@ -7,10 +7,10 @@ import (
 	"os"
 	"path/filepath"
 
-	"motty/internal/backup"
-	"motty/internal/buildinfo"
-	"motty/internal/configstore"
-	"motty/internal/vault"
+	"octays/internal/backup"
+	"octays/internal/buildinfo"
+	"octays/internal/configstore"
+	"octays/internal/vault"
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/ui"

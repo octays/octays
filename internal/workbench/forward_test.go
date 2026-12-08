@@ -17,9 +17,9 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
 	"golang.org/x/crypto/ssh"
-	"motty/internal/i18n"
-	"motty/internal/portforward"
-	"motty/internal/sshconn"
+	"octays/internal/i18n"
+	"octays/internal/portforward"
+	"octays/internal/sshconn"
 )
 
 func TestForwardDialogValidatesConfiguration(t *testing.T) {

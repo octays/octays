@@ -5,7 +5,7 @@ import (
 
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/monitoring"
+	"octays/internal/monitoring"
 )
 
 func (s *State) restoreDashboard(panels []monitoring.Panel, active string) {

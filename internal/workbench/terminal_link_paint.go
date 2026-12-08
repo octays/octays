@@ -2,7 +2,7 @@ package workbench
 
 import (
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/term"
+	"octays/internal/term"
 )
 
 func (state *State) paintTerminalLink(canvas *gfx.Canvas, terminal *terminal, geometry terminalGeometry, row int) {

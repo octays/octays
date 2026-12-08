@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/ai/llm"
-	"motty/internal/ai/store"
+	"octays/internal/ai/llm"
+	"octays/internal/ai/store"
 )
 
 func modelHelper(t *testing.T, kind, mode string) command {
@@ -23,11 +23,11 @@ func modelHelper(t *testing.T, kind, mode string) command {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return command{program: exe, args: []string{"-test.run=^TestModelDiscoveryHelper$", "--", kind, mode}, env: []string{"MOTTY_MODEL_HELPER=1", "GORACE=atexit_sleep_ms=0"}}
+	return command{program: exe, args: []string{"-test.run=^TestModelDiscoveryHelper$", "--", kind, mode}, env: []string{"OCTAYS_MODEL_HELPER=1", "GORACE=atexit_sleep_ms=0"}}
 }
 
 func TestModelDiscoveryHelper(t *testing.T) {
-	if os.Getenv("MOTTY_MODEL_HELPER") != "1" {
+	if os.Getenv("OCTAYS_MODEL_HELPER") != "1" {
 		return
 	}
 	defer os.Exit(0)
@@ -35,10 +35,10 @@ func TestModelDiscoveryHelper(t *testing.T) {
 	i := slices.Index(args, "--")
 	kind, mode, args := args[i+1], args[i+2], args[i+3:]
 	wd, _ := os.Getwd()
-	if !strings.HasPrefix(filepath.Base(wd), "motty-cli-models-") && !strings.HasPrefix(filepath.Base(wd), "motty-codex-models-") {
+	if !strings.HasPrefix(filepath.Base(wd), "octays-cli-models-") && !strings.HasPrefix(filepath.Base(wd), "octays-codex-models-") {
 		os.Exit(5)
 	}
-	if path := os.Getenv("MOTTY_MODEL_DIR_RECORD"); path != "" {
+	if path := os.Getenv("OCTAYS_MODEL_DIR_RECORD"); path != "" {
 		_ = os.WriteFile(path, []byte(wd), 0600)
 	}
 	if slices.Contains(args, "--help") {
@@ -132,15 +132,15 @@ func TestModelDiscoveryHelper(t *testing.T) {
 			if string(req["type"]) != `"control_request"` {
 				os.Exit(4)
 			}
-			fmt.Println(`{"type":"control_response","response":{"subtype":"success","request_id":"motty-models","response":{"models":[{"value":"chat-one"},{"value":"chat-two"},{"value":"chat-one"}]}}}`)
+			fmt.Println(`{"type":"control_response","response":{"subtype":"success","request_id":"octays-models","response":{"models":[{"value":"chat-one"},{"value":"chat-two"},{"value":"chat-one"}]}}}`)
 		case store.KindPiCLI:
 			if string(req["type"]) != `"get_available_models"` {
 				os.Exit(4)
 			}
 			if mode == "unsupported" {
-				fmt.Println(`{"type":"response","id":"motty-models","success":false,"error":"Unknown command: get_available_models"}`)
+				fmt.Println(`{"type":"response","id":"octays-models","success":false,"error":"Unknown command: get_available_models"}`)
 			} else {
-				fmt.Println(`{"type":"response","command":"get_available_models","id":"motty-models","success":true,"data":{"models":[{"provider":"vendor","id":"chat-one"},{"provider":"vendor","id":"chat-two"}]}}`)
+				fmt.Println(`{"type":"response","command":"get_available_models","id":"octays-models","success":true,"data":{"models":[{"provider":"vendor","id":"chat-one"},{"provider":"vendor","id":"chat-two"}]}}`)
 			}
 		}
 	}
@@ -257,7 +257,7 @@ func TestCodexDiscoveryDirectoryFailureKeepsDefault(t *testing.T) {
 
 func TestDiscoverModelsCleansUpAndRejectsCursorLoops(t *testing.T) {
 	marker := filepath.Join(t.TempDir(), "working-directory")
-	t.Setenv("MOTTY_MODEL_DIR_RECORD", marker)
+	t.Setenv("OCTAYS_MODEL_DIR_RECORD", marker)
 	_, err := discoverModels(t.Context(), store.KindCodexCLI, modelHelper(t, store.KindCodexCLI, "cursor-loop"))
 	if err == nil {
 		t.Fatal("repeated cursor accepted")
@@ -274,7 +274,7 @@ func TestDiscoverModelsCleansUpAndRejectsCursorLoops(t *testing.T) {
 // Explicit opt-in: read the installed CLI's current metadata only. This sends
 // no model prompt and does not install, log in, or change a provider selection.
 func TestInstalledCLIModelDiscovery(t *testing.T) {
-	if os.Getenv("MOTTY_TEST_CLI_MODELS") != "1" {
+	if os.Getenv("OCTAYS_TEST_CLI_MODELS") != "1" {
 		t.Skip("opt-in installed CLI model metadata check")
 	}
 	for _, kind := range []string{store.KindCodexCLI, store.KindClaudeCLI, store.KindOpenCodeCLI, store.KindPiCLI, store.KindQoderCLI} {

@@ -8,8 +8,8 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/configstore"
-	"motty/internal/localshell"
+	"octays/internal/configstore"
+	"octays/internal/localshell"
 )
 
 // An elevated window is a window of the copy of the program that StartElevated

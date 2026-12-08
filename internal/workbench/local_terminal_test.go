@@ -11,10 +11,10 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/localshell"
-	"motty/internal/remotestats"
-	"motty/internal/sshconn"
-	"motty/internal/systemproxy"
+	"octays/internal/localshell"
+	"octays/internal/remotestats"
+	"octays/internal/sshconn"
+	"octays/internal/systemproxy"
 )
 
 func TestLocalShellOpeningDoesNotBlockTheWindow(t *testing.T) {

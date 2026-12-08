@@ -8,7 +8,7 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/keymap"
 	"github.com/vivaui/viva/text"
-	"motty/internal/filecontent"
+	"octays/internal/filecontent"
 )
 
 func remoteDocumentInWindow(t *testing.T, state *State, body string) (*fileWindowManager, *fileDocument) {

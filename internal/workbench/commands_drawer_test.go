@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/vivaui/viva/gfx"
-	layoutcore "motty/internal/workspace"
+	layoutcore "octays/internal/workspace"
 )
 
 // The drawer only routes on the terminal page, like the snippet picker it wraps.

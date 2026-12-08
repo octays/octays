@@ -1,12 +1,12 @@
 package workbench
 
 import (
-	"motty/internal/sessionlog"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/sessionlog"
+	layoutcore "octays/internal/workspace"
 )
 
 // closeOnEndPolicy is what happens to a tab when the session in it ends. Keeping
-// the tab is what Motty has always done — the screen stays to be read, and Enter
+// the tab is what Octays has always done — the screen stays to be read, and Enter
 // connects again — so a state that never chose one keeps it.
 type closeOnEndPolicy uint8
 

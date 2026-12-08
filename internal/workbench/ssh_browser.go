@@ -6,9 +6,9 @@ import (
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/sshbrowser"
-	"motty/internal/sshconn"
-	"motty/internal/workbench/icons"
+	"octays/internal/sshbrowser"
+	"octays/internal/sshconn"
+	"octays/internal/workbench/icons"
 )
 
 // startSSHBrowser launches the isolated browser the tab menu opens. Tests

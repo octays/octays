@@ -330,7 +330,7 @@ func (d *Decompressor) Decompress(data []byte, ctype byte) ([]byte, error) {
 			mask = 8191
 		}
 		k := (nextOffset - matchOff) & mask
-		if k+matchLen >= dictSize { // Motty fix (found by fuzzing): the source ran past the history
+		if k+matchLen >= dictSize { // Octays fix (found by fuzzing): the source ran past the history
 			return nil, errDecompress
 		}
 		for matchLen > 0 {

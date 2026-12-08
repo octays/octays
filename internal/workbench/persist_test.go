@@ -3,7 +3,7 @@ package workbench
 import (
 	"bytes"
 	"encoding/binary"
-	"motty/internal/configstore"
+	"octays/internal/configstore"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -14,9 +14,9 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/i18n"
-	"motty/internal/sshbrowser"
-	"motty/internal/sshconn"
+	"octays/internal/i18n"
+	"octays/internal/sshbrowser"
+	"octays/internal/sshconn"
 )
 
 // requirePrivateFile checks that a file is readable by its owner alone. Windows

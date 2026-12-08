@@ -2,7 +2,7 @@
 # pointer could be. Needs a headless Viva with `rightclick`, and only a local shell.
 #
 #   dir=$(mktemp -d)
-#   MOTTY_LANG=en MOTTY_DATA_DIR=$dir python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/terminal_menu_e2e.txt
+#   OCTAYS_LANG=en OCTAYS_DATA_DIR=$dir python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/terminal_menu_e2e.txt
 #
 # The echoed line sits on row 1 of the terminal; the x of each right click is
 # where the address, the path and the archive name are on it. Look at the shots.

@@ -105,7 +105,7 @@ func (r *captureRunner) RunCommand(_ context.Context, c string, _ int) ([]byte, 
 }
 
 func TestDockerCommandSurvivesWindowsDefaultShellAndMissingCLI(t *testing.T) {
-	r := &captureRunner{output: []byte("motty-docker-missing\n"), err: errors.New("exit 127")}
+	r := &captureRunner{output: []byte("octays-docker-missing\n"), err: errors.New("exit 127")}
 	_, err := Containers(context.Background(), ForSystem(r, "windows"))
 	if !errors.Is(err, ErrNoContainerRuntime) {
 		t.Fatal(err)
@@ -133,14 +133,14 @@ func TestDarwinSnapshotSkipsProcfsAndDockerFindsDesktop(t *testing.T) {
 }
 
 func TestDarwinMissingDockerMarksTheCommandOutput(t *testing.T) {
-	r := &captureRunner{output: []byte("motty-docker-missing\n"), err: errors.New("exit 127")}
+	r := &captureRunner{output: []byte("octays-docker-missing\n"), err: errors.New("exit 127")}
 	if _, err := Containers(context.Background(), ForSystem(r, "darwin")); !errors.Is(err, ErrNoContainerRuntime) {
 		t.Fatalf("missing macOS Docker = %v", err)
 	}
 	// A command runner returns standard output only, so the marker must not be
 	// redirected to stderr: a missing Docker would then surface as a bare exit
 	// status instead of the explicit "not installed" state.
-	if strings.Contains(r.command, ">&2") || !strings.Contains(r.command, "printf 'motty-docker-missing") {
+	if strings.Contains(r.command, ">&2") || !strings.Contains(r.command, "printf 'octays-docker-missing") {
 		t.Fatalf("missing-CLI marker is not on stdout: %s", r.command)
 	}
 }
@@ -395,7 +395,7 @@ func TestResolvedWindowsEngineSkipsTheVersionProbe(t *testing.T) {
 	if strings.Contains(script, " version ") || strings.Contains(script, "version 2>&1") {
 		t.Fatalf("the bound engine asks version again:\n%s", script)
 	}
-	if !strings.Contains(script, "$mottyEngine='podman'") || !strings.Contains(script, "& $docker ps -a") {
+	if !strings.Contains(script, "$octaysEngine='podman'") || !strings.Contains(script, "& $docker ps -a") {
 		t.Fatalf("the bound engine does not run podman directly:\n%s", script)
 	}
 }

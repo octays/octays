@@ -9,7 +9,7 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 // The hosts page's menus close with Escape, with a press elsewhere, and with a

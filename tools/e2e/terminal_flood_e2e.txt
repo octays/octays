@@ -2,9 +2,9 @@
 # screen in order, and a key struck while it is still arriving is not held
 # behind it. Needs a headless Viva build and the e2esshd fixture on port 2290:
 #
-#   go build -tags vivahead,dev -o /tmp/motty-head-flood ./cmd/motty
+#   go build -tags vivahead,dev -o /tmp/octays-head-flood ./cmd/octays
 #   (cd tools/e2esshd && go build -o /tmp/e2esshd-flood .) && /tmp/e2esshd-flood 2290 &
-#   MOTTY_LANG=en MOTTY_HEAD=/tmp/motty-head-flood \
+#   OCTAYS_LANG=en OCTAYS_HEAD=/tmp/octays-head-flood \
 #     python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/terminal_flood_e2e.txt
 #
 # What to look for:

@@ -14,9 +14,9 @@ import (
 
 	"github.com/creack/pty"
 	"golang.org/x/crypto/ssh"
-	"motty/internal/localshell"
-	"motty/internal/shellkind"
-	"motty/internal/term"
+	"octays/internal/localshell"
+	"octays/internal/shellkind"
+	"octays/internal/term"
 )
 
 func TestIntegrationRealSSHPTYTracksCD(t *testing.T) {
@@ -65,11 +65,11 @@ func TestIntegrationRealSSHPTYTracksCD(t *testing.T) {
 					defer channel.Close()
 					switch command {
 					case shellProbe:
-						io.WriteString(channel, "motty-shell:\n")
+						io.WriteString(channel, "octays-shell:\n")
 						channel.SendRequest("exit-status", false, ssh.Marshal(struct{ Status uint32 }{0}))
 						return
 					case shellIntegrationProbe:
-						io.WriteString(channel, "\x1emotty-shell:"+program+"\x1f\n")
+						io.WriteString(channel, "\x1eoctays-shell:"+program+"\x1f\n")
 						channel.SendRequest("exit-status", false, ssh.Marshal(struct{ Status uint32 }{0}))
 						return
 					}
@@ -122,9 +122,9 @@ func TestIntegrationRealSSHPTYTracksCD(t *testing.T) {
 			// pattern is built at run time, so the check command itself cannot
 			// be what it finds.
 			before := ready
-			w.shell.Write([]byte("printf 'HISTORY_MOTTY=%s\\n' \"$(history | grep -c -e \"$(printf motty)-ready\" -e \"$(printf _motty)_hist_on\")\"\r"))
-			wait("history check", func() bool { return ready > before && strings.Contains(output, "HISTORY_MOTTY=") })
-			if !strings.Contains(output, "HISTORY_MOTTY=0") {
+			w.shell.Write([]byte("printf 'HISTORY_OCTAYS=%s\\n' \"$(history | grep -c -e \"$(printf octays)-ready\" -e \"$(printf _octays)_hist_on\")\"\r"))
+			wait("history check", func() bool { return ready > before && strings.Contains(output, "HISTORY_OCTAYS=") })
+			if !strings.Contains(output, "HISTORY_OCTAYS=0") {
 				t.Fatalf("the integration line was recorded in history: %q", output)
 			}
 			before = ready
@@ -209,19 +209,19 @@ func integrationPTYServerWithProfile(t *testing.T, name, program, profile string
 			defer channel.Close()
 			switch command {
 			case shellProbe:
-				io.WriteString(channel, "motty-shell:\n")
+				io.WriteString(channel, "octays-shell:\n")
 				channel.SendRequest("exit-status", false, ssh.Marshal(struct{ Status uint32 }{0}))
 				return
 			case shellIntegrationProbe:
-				io.WriteString(channel, "\x1emotty-shell:"+program+"\x1f\n")
+				io.WriteString(channel, "\x1eoctays-shell:"+program+"\x1f\n")
 				channel.SendRequest("exit-status", false, ssh.Marshal(struct{ Status uint32 }{0}))
 				return
 			}
 			// The command is the integration upload the code under test sends
 			// over this test's own channel. It passes through the environment,
 			// so it is never part of the command line's arguments.
-			cmd := exec.Command("/bin/sh", "-c", `eval "$MOTTY_SESSION_COMMAND"`)
-			cmd.Env = append(os.Environ(), "MOTTY_SESSION_COMMAND="+command)
+			cmd := exec.Command("/bin/sh", "-c", `eval "$OCTAYS_SESSION_COMMAND"`)
+			cmd.Env = append(os.Environ(), "OCTAYS_SESSION_COMMAND="+command)
 			cmd.Stdin = channel
 			cmd.Stdout = channel
 			status := uint32(0)
@@ -252,7 +252,7 @@ func startIntegratedShell(t *testing.T, h *harness, token, before string) *erase
 	s := &eraseSession{
 		w:      openShellWith(t, h, ShellConfig{Cols: 80, Rows: 24}),
 		token:  token,
-		prompt: "\x1b]133;A;motty=" + token + "\x07",
+		prompt: "\x1b]133;A;octays=" + token + "\x07",
 	}
 	if before != "" {
 		s.w.shell.Write([]byte(before + "\r"))
@@ -265,7 +265,7 @@ func startIntegratedShell(t *testing.T, h *harness, token, before string) *erase
 	s.w.shell.Write([]byte(line))
 	// The OSC 133;B report sits at the end of PS1, so its arrival means the
 	// whole prompt, first-prompt clear included, has been received.
-	end := "\x1b]133;B;motty=" + token + "\x07"
+	end := "\x1b]133;B;octays=" + token + "\x07"
 	s.w.until("integrated prompt", func(out string) bool {
 		s.output = out
 		return strings.Count(out, s.prompt) > 0 && strings.Contains(out, end)
@@ -280,7 +280,7 @@ func (s *eraseSession) nextPrompt(t *testing.T, what, line string) string {
 	start := len(s.output)
 	before := strings.Count(s.output, s.prompt)
 	s.w.shell.Write([]byte(line + "\r"))
-	end := "\x1b]133;B;motty=" + s.token + "\x07"
+	end := "\x1b]133;B;octays=" + s.token + "\x07"
 	s.w.until(what, func(out string) bool {
 		s.output = out
 		return strings.Count(out, s.prompt) > before && strings.Contains(out[start:], end)
@@ -311,10 +311,10 @@ func TestIntegrationFirstPromptEraseSurvivesEnvActivation(t *testing.T) {
 			}{
 				// The typed line splits the environment name with "" so its
 				// echo can never match the rendered prefix.
-				{what: "conda activates between the prompts", activate: `PS1="(motty""-conda) "$PS1`, rendered: "(motty-conda) "},
-				{what: "venv activates between the prompts", activate: `PS1="(motty""-venv) "$PS1`, rendered: "(motty-venv) "},
-				{what: "nested envs activate between the prompts", activate: `PS1="(motty""-venv) (motty""-conda) "$PS1`, rendered: "(motty-venv) (motty-conda) "},
-				{what: "env active before the injection", before: `PS1="(motty""-before) "$PS1`, rendered: "(motty-before) "},
+				{what: "conda activates between the prompts", activate: `PS1="(octays""-conda) "$PS1`, rendered: "(octays-conda) "},
+				{what: "venv activates between the prompts", activate: `PS1="(octays""-venv) "$PS1`, rendered: "(octays-venv) "},
+				{what: "nested envs activate between the prompts", activate: `PS1="(octays""-venv) (octays""-conda) "$PS1`, rendered: "(octays-venv) (octays-conda) "},
+				{what: "env active before the injection", before: `PS1="(octays""-before) "$PS1`, rendered: "(octays-before) "},
 			} {
 				t.Run(tc.what, func(t *testing.T) {
 					s := startIntegratedShell(t, h, "erase-env", tc.before)
@@ -334,8 +334,8 @@ func TestIntegrationFirstPromptEraseSurvivesEnvActivation(t *testing.T) {
 					}
 					// The variable itself is the exact state, seen from the
 					// shell: after the one-shot drop it must be out of PS1.
-					rest = s.nextPrompt(t, "the PS1 erase probe", `printf 'MOTTY_ERASE=%s\n' "$([[ $PS1 == *"$_motty_first_prompt_erase"* ]] && echo yes || echo no)"`)
-					if !strings.Contains(rest, "MOTTY_ERASE=no") {
+					rest = s.nextPrompt(t, "the PS1 erase probe", `printf 'OCTAYS_ERASE=%s\n' "$([[ $PS1 == *"$_octays_first_prompt_erase"* ]] && echo yes || echo no)"`)
+					if !strings.Contains(rest, "OCTAYS_ERASE=no") {
 						t.Fatalf("the first-prompt clear is still in PS1: %q", rest)
 					}
 					if got := strings.Count(s.output, "\r\x1b[2K"); got != 1 {
@@ -367,21 +367,21 @@ func TestIntegrationFirstPromptEraseSurvivesVenvSnapshotRestore(t *testing.T) {
 				t.Fatalf("the first prompt did not clear the hidden activation line: %q", s.output)
 			}
 			// A real venv activate snapshots PS1 and then prepends its label.
-			rest := s.nextPrompt(t, "the venv activation", `_motty_old_ps1=$PS1; PS1="(motty""-venv) "$PS1`)
-			if !strings.Contains(rest, "(motty-venv) ") || strings.Contains(rest, "\r\x1b[2K") {
+			rest := s.nextPrompt(t, "the venv activation", `_octays_old_ps1=$PS1; PS1="(octays""-venv) "$PS1`)
+			if !strings.Contains(rest, "(octays-venv) ") || strings.Contains(rest, "\r\x1b[2K") {
 				t.Fatalf("the activated prompt is wrong: %q", rest)
 			}
 			// deactivate restores the snapshot, clear included.
-			rest = s.nextPrompt(t, "the venv deactivation", `PS1=$_motty_old_ps1`)
+			rest = s.nextPrompt(t, "the venv deactivation", `PS1=$_octays_old_ps1`)
 			if strings.Contains(rest, "\r\x1b[2K") {
 				t.Fatalf("the restored snapshot kept the clear: %q", rest)
 			}
-			rest = s.nextPrompt(t, "a second activation", `PS1="(motty""-venv2) "$PS1`)
-			if !strings.Contains(rest, "(motty-venv2) ") || strings.Contains(rest, "\r\x1b[2K") {
+			rest = s.nextPrompt(t, "a second activation", `PS1="(octays""-venv2) "$PS1`)
+			if !strings.Contains(rest, "(octays-venv2) ") || strings.Contains(rest, "\r\x1b[2K") {
 				t.Fatalf("the second activated prompt is wrong: %q", rest)
 			}
-			rest = s.nextPrompt(t, "the PS1 erase probe", `printf 'MOTTY_ERASE=%s\n' "$([[ $PS1 == *"$_motty_first_prompt_erase"* ]] && echo yes || echo no)"`)
-			if !strings.Contains(rest, "MOTTY_ERASE=no") {
+			rest = s.nextPrompt(t, "the PS1 erase probe", `printf 'OCTAYS_ERASE=%s\n' "$([[ $PS1 == *"$_octays_first_prompt_erase"* ]] && echo yes || echo no)"`)
+			if !strings.Contains(rest, "OCTAYS_ERASE=no") {
 				t.Fatalf("the first-prompt clear is still in PS1: %q", rest)
 			}
 			if got := strings.Count(s.output, "\r\x1b[2K"); got != 1 {
@@ -538,7 +538,7 @@ func TestIntegrationReportsRealShellDirectoriesWithoutChangingProfiles(t *testin
 			if reportedHome != home {
 				t.Fatalf("reported home = %q, want %q", reportedHome, home)
 			}
-			// The first prompt of a shell Motty starts is on a fresh line. Zsh's
+			// The first prompt of a shell Octays starts is on a fresh line. Zsh's
 			// PROMPT_SP mark would be sized by the width the shell started with and
 			// leave a stray "%" when the pane is narrower by the time it arrives.
 			if strings.Contains(output, "\x1b[7m%") {
@@ -704,7 +704,7 @@ func TestIntegrationZshHistorySurvivesSessions(t *testing.T) {
 			t.Setenv("HOME", home)
 			t.Setenv("ZDOTDIR", "")
 			os.Unsetenv("ZDOTDIR")
-			t.Setenv("TERM_PROGRAM", "motty-history-test")
+			t.Setenv("TERM_PROGRAM", "octays-history-test")
 			dotdir := home
 			if test.location != "" {
 				dotdir = filepath.Join(home, "zsh files %'#")
@@ -781,12 +781,12 @@ func TestIntegrationZshHistorySurvivesSessions(t *testing.T) {
 				}
 				await("first prompt", func() bool { return ready > 0 })
 				if session == 1 && histfile != "" {
-					run("\x1b[A", "\x1emotty-history-marker\x1f")
+					run("\x1b[A", "\x1eoctays-history-marker\x1f")
 				}
 				run(diagnostic, "\x1ehistory="+expected+"\x1e")
 				if session == 0 {
-					run(`printf '\036motty-history-marker\037\n'`, "\x1emotty-history-marker\x1f")
-					run("\x1b[A", "\x1emotty-history-marker\x1f")
+					run(`printf '\036octays-history-marker\037\n'`, "\x1eoctays-history-marker\x1f")
+					run("\x1b[A", "\x1eoctays-history-marker\x1f")
 				}
 				// EOF saves history without adding an exit command for the next
 				// session's Up key to recall instead of the marker.
@@ -801,7 +801,7 @@ func TestIntegrationZshHistorySurvivesSessions(t *testing.T) {
 				}
 				if histfile != "" {
 					data, err := os.ReadFile(histfile)
-					if err != nil || !strings.Contains(string(data), "motty-history-marker") {
+					if err != nil || !strings.Contains(string(data), "octays-history-marker") {
 						t.Fatalf("history was not saved to %q: %q, %v", histfile, data, err)
 					}
 				}
@@ -838,12 +838,12 @@ func TestIntegrationDebugTrapReportsEachCommandLineOnce(t *testing.T) {
 	checkCommandStartReports(t, program, true)
 }
 
-// MOTTY_TEST_OLD_BASH names a real Bash before 4.4, such as the 4.2 of CentOS 7,
+// OCTAYS_TEST_OLD_BASH names a real Bash before 4.4, such as the 4.2 of CentOS 7,
 // which then starts the way it does for a user, with nothing forced.
 func TestIntegrationRealOldBashReportsEachCommandLineOnce(t *testing.T) {
-	program := os.Getenv("MOTTY_TEST_OLD_BASH")
+	program := os.Getenv("OCTAYS_TEST_OLD_BASH")
 	if program == "" {
-		t.Skip("MOTTY_TEST_OLD_BASH names no Bash before 4.4")
+		t.Skip("OCTAYS_TEST_OLD_BASH names no Bash before 4.4")
 	}
 	checkCommandStartReports(t, program, false)
 }
@@ -940,7 +940,7 @@ func checkCommandStartReports(t *testing.T, program string, forceTrap bool) {
 }
 
 // A user who exports PROMPT_COMMAND keeps that export when the integration
-// wraps it, so su/sudo hand the value to a shell that has none of the motty
+// wraps it, so su/sudo hand the value to a shell that has none of the octays
 // functions (issue #1060). The injected entries must expand to nothing there
 // instead of "command not found", while the user's own entries keep running and
 // the integrated shell keeps reporting statuses.
@@ -1002,11 +1002,11 @@ func checkExportedPromptCommand(t *testing.T, profile string) {
 	}
 	// The gate itself must not reach a child shell: with it set, the wrapped
 	// entries would expand to functions the child does not have.
-	shell.Write([]byte("bash --norc --noprofile -c 'printf \"CHILD_FLAG %s\\n\" \"${_motty_active-unset}\"'\r"))
+	shell.Write([]byte("bash --norc --noprofile -c 'printf \"CHILD_FLAG %s\\n\" \"${_octays_active-unset}\"'\r"))
 	shell.Write([]byte("printf 'CHILD_PROBE\\r\\n'\r"))
 	await("child flag", func() bool { return strings.Contains(output, "CHILD_PROBE\r\r\n") })
 	if !strings.Contains(output, "CHILD_FLAG unset") {
-		t.Fatalf("a child shell inherited _motty_active: %q", output)
+		t.Fatalf("a child shell inherited _octays_active: %q", output)
 	}
 	// A plain child shell inherits the exported PROMPT_COMMAND but defines none
 	// of the integration's functions, the way su's target shell does.
@@ -1155,7 +1155,7 @@ func TestIntegrationActivationBypassesUserRmAliases(t *testing.T) {
 
 // Powerlevel10k and similar Zsh themes reorder precmd_functions to run last and
 // rebuild PROMPT from scratch on every prompt, wiping out the OSC 133;B suffix
-// Motty appends to PS1 from the second prompt onward (issue #1445). The
+// Octays appends to PS1 from the second prompt onward (issue #1445). The
 // zle-line-init fallback must keep reporting 133;B for primary prompts without
 // duplicating it on plain prompts, firing on PS2/vared, or breaking existing
 // zle-line-init hooks.
@@ -1228,7 +1228,7 @@ precmd_functions+=(_p9k_precmd)
 			t.Fatalf("first prompt ready count = %d, want 1", ready)
 		}
 
-		// Second prompt: _p9k_precmd now runs after __motty_report and wipes PS1.
+		// Second prompt: _p9k_precmd now runs after __octays_report and wipes PS1.
 		shell.Write([]byte("echo cmd-one\r"))
 		await("second prompt after theme rebuilt PROMPT", func() bool {
 			return ready >= 2 && strings.Contains(output, "cmd-one\r\n")

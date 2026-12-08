@@ -7,7 +7,7 @@ import (
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/i18n"
+	"octays/internal/i18n"
 )
 
 // The interface's own font: the family the window's text — menus, dialogs,

@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"github.com/vivaui/viva/app"
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 func TestConnectionLogContainsSafeStoryAndRetainedTerminalText(t *testing.T) {
@@ -40,7 +40,7 @@ func TestConnectionLogContainsSafeStoryAndRetainedTerminalText(t *testing.T) {
 
 	log := string(appendConnectionLog(nil, &state.sessions[0]))
 	for _, want := range []string{
-		"Motty connection log", "Target: deploy@prod.example.com:22", "Connection started",
+		"Octays connection log", "Target: deploy@prod.example.com:22", "Connection started",
 		"Waiting for host key verification", "Authenticating", "Connected: password · SSH-2.0-Test",
 		"Terminal retained text:", "hello from remote",
 	} {

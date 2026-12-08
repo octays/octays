@@ -9,7 +9,7 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"golang.org/x/crypto/ssh"
-	"motty/internal/keyidentity"
+	"octays/internal/keyidentity"
 )
 
 // writeWorkbenchCertificate signs the key at identity with a fresh CA and writes

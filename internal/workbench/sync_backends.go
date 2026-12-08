@@ -5,14 +5,14 @@ import (
 	"fmt"
 	"strings"
 
-	"motty/internal/backup"
-	"motty/internal/cloudsync"
-	"motty/internal/gist"
-	"motty/internal/i18n"
-	"motty/internal/repofile"
-	"motty/internal/s3"
-	"motty/internal/vault"
-	"motty/internal/webdav"
+	"octays/internal/backup"
+	"octays/internal/cloudsync"
+	"octays/internal/gist"
+	"octays/internal/i18n"
+	"octays/internal/repofile"
+	"octays/internal/s3"
+	"octays/internal/vault"
+	"octays/internal/webdav"
 )
 
 // The places the encrypted backup can be kept. Each is a
@@ -581,7 +581,7 @@ func (state *State) openRepositoryConfigure(provider repofile.Provider) {
 	},
 		formField{label: m.GistToken, secure: true},
 		formField{label: m.RepofileServer, placeholder: repofile.DefaultServerFor(provider)},
-		formField{label: m.RepofileRepository, placeholder: "alice/motty-backup"},
+		formField{label: m.RepofileRepository, placeholder: "alice/octays-backup"},
 		formField{label: m.RepofileFile, placeholder: repofile.DefaultPath},
 		formField{label: m.BackupPassword, placeholder: m.BackupPasswordPlaceholder, secure: true},
 	)

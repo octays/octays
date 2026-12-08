@@ -3,7 +3,7 @@ package workbench
 import (
 	"testing"
 
-	layoutcore "motty/internal/workspace"
+	layoutcore "octays/internal/workspace"
 )
 
 func TestBindWorkspaceSessionCreatesAndBindsWithoutDialing(t *testing.T) {

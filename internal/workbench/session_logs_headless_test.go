@@ -14,8 +14,8 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/i18n"
-	"motty/internal/sessionlog"
+	"octays/internal/i18n"
+	"octays/internal/sessionlog"
 )
 
 // The session-log page through a headless window: the same paint and input paths
@@ -290,7 +290,7 @@ func TestSessionLogsNativeLayout(t *testing.T) {
 						t.Fatalf("the previous record's address is still painted: %v", detailTexts)
 					}
 
-					if dir := os.Getenv("MOTTY_SESSION_LOGS_SCREENSHOTS"); dir != "" {
+					if dir := os.Getenv("OCTAYS_SESSION_LOGS_SCREENSHOTS"); dir != "" {
 						path := filepath.Join(dir, fmt.Sprintf("session-logs-%gx%g-%v-%v.png", size.Width, size.Height, language, look))
 						if err := view.Screenshot(path); err != nil {
 							t.Logf("screenshot unavailable without the offscreen renderer: %v", err)
@@ -304,7 +304,7 @@ func TestSessionLogsNativeLayout(t *testing.T) {
 
 func sessionLogsScreenshot(t *testing.T, view *headless.Session, name string) {
 	t.Helper()
-	dir := os.Getenv("MOTTY_SESSIONLOG_SCREENSHOTS")
+	dir := os.Getenv("OCTAYS_SESSIONLOG_SCREENSHOTS")
 	if dir == "" {
 		return
 	}

@@ -3,7 +3,7 @@ package workbench
 import (
 	"testing"
 
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 func TestVNCSharedPasswordPrefillsSystemAccountQuestions(t *testing.T) {

@@ -10,9 +10,9 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/i18n"
-	"motty/internal/sftpclient"
-	"motty/internal/sshconn"
+	"octays/internal/i18n"
+	"octays/internal/sftpclient"
+	"octays/internal/sshconn"
 )
 
 // TestWriteReadmeShots writes the gallery pictures in the READMEs: the
@@ -22,7 +22,7 @@ import (
 //
 // The command is opt-in because it writes files:
 //
-//	MOTTY_README_SHOTS=/tmp/readme go test -tags vivahead ./internal/workbench \
+//	OCTAYS_README_SHOTS=/tmp/readme go test -tags vivahead ./internal/workbench \
 //	    -run '^TestWriteReadmeShots$' -count=1
 //
 // The frames are 1600x1000 points at 2x, saved at 1800x1125 (the size the other
@@ -34,9 +34,9 @@ import (
 // The wider-than-1560 frame keeps the transfer center's surface clear of the
 // sidebar logo.
 func TestWriteReadmeShots(t *testing.T) {
-	dir := os.Getenv("MOTTY_README_SHOTS")
+	dir := os.Getenv("OCTAYS_README_SHOTS")
 	if dir == "" {
-		t.Skip("set MOTTY_README_SHOTS to write the README gallery shots")
+		t.Skip("set OCTAYS_README_SHOTS to write the README gallery shots")
 	}
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
@@ -45,7 +45,7 @@ func TestWriteReadmeShots(t *testing.T) {
 		s := dashboardNativeFixture(t)
 		s.setLanguage(i18n.English)
 		s.dashboard.panels[0].Name = "Production"
-		view, err := headless.Open(s.WindowConfig(app.Config{Title: "Motty", Width: 1600, Height: 1000, Tree: Tree(), Paint: s.Paint, OnPointer: s.Pointer, OnKey: s.Key, OnShortcut: s.Shortcut, OnScroll: s.Scroll, OnResize: s.Resize}), nil, headless.Options{Scale: 2})
+		view, err := headless.Open(s.WindowConfig(app.Config{Title: "Octays", Width: 1600, Height: 1000, Tree: Tree(), Paint: s.Paint, OnPointer: s.Pointer, OnKey: s.Key, OnShortcut: s.Shortcut, OnScroll: s.Scroll, OnResize: s.Resize}), nil, headless.Options{Scale: 2})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -59,7 +59,7 @@ func TestWriteReadmeShots(t *testing.T) {
 	})
 	t.Run("transfers", func(t *testing.T) {
 		s := readmeTransferState(t)
-		view, err := headless.Open(s.WindowConfig(app.Config{Title: "Motty", Width: 1600, Height: 1000, Tree: Tree(), Paint: s.Paint, OnPointer: s.Pointer, OnKey: s.Key, OnShortcut: s.Shortcut, OnScroll: s.Scroll, OnResize: s.Resize}), nil, headless.Options{Scale: 2})
+		view, err := headless.Open(s.WindowConfig(app.Config{Title: "Octays", Width: 1600, Height: 1000, Tree: Tree(), Paint: s.Paint, OnPointer: s.Pointer, OnKey: s.Key, OnShortcut: s.Shortcut, OnScroll: s.Scroll, OnResize: s.Resize}), nil, headless.Options{Scale: 2})
 		if err != nil {
 			t.Fatal(err)
 		}

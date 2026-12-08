@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"motty/internal/ai/risk"
-	"motty/internal/ai/tools"
+	"octays/internal/ai/risk"
+	"octays/internal/ai/tools"
 )
 
 func TestReferencedCommandsFollowTheApprovalScopeAndNameTheirTarget(t *testing.T) {

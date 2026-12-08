@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/i18n"
-	"motty/internal/sshconn"
+	"octays/internal/i18n"
+	"octays/internal/sshconn"
 )
 
 func TestTheKeychainOpensADeploymentDialogForAStoredKey(t *testing.T) {

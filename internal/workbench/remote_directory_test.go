@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 func TestRemoteDirectoryFollowsOnlyTrustedPromptReports(t *testing.T) {

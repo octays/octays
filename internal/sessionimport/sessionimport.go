@@ -1,7 +1,7 @@
 // Package sessionimport reads the saved sessions of other clients, PuTTY,
 // Xshell, MobaXterm, WindTerm, Electerm, Netcatty, SecureCRT, FinalShell,
 // Xterminal, XPipe, Tabby, WinSCP and Remote Desktop Manager, into the host
-// fields Motty keeps. It reads files or folders the user chose and never
+// fields Octays keeps. It reads files or folders the user chose and never
 // executes, resolves or contacts anything in them.
 //
 // Only connection fields, a session's command after login and readable SSH and
@@ -840,7 +840,7 @@ func mobaUsername(field string) string {
 // windTermSession is one entry of WindTerm's user.sessions, a JSON array it
 // keeps under profiles/<profile>/terminal/. A saved login (session.autoLogin) is
 // encrypted and is not read. session.autoExecution is the command WindTerm types
-// after authentication; its delay has no Motty counterpart because the command
+// after authentication; its delay has no Octays counterpart because the command
 // waits for the shell's prompt instead.
 type windTermSession struct {
 	Label         string `json:"session.label"`
@@ -903,7 +903,7 @@ func ParseWindTerm(path string) (Result, error) {
 	return result, nil
 }
 
-// windTermGroup turns a WindTerm group into the "/" path Motty keeps. WindTerm
+// windTermGroup turns a WindTerm group into the "/" path Octays keeps. WindTerm
 // separates nested folders with ">", so "A>B" is the folder B inside A. A
 // backslash, which an older or hand-edited file may use, separates them too.
 // Empty folders go, and a path deeper than maxGroupDepth keeps its innermost
@@ -2172,7 +2172,7 @@ func xtermGroupPath(groups map[string]xtermGroup, id string) (string, bool) {
 // XPipe keeps a vault as a directory: every connection is stores/<uuid>/ with
 // an entry.json naming it and a store.json holding its type and address, its
 // folders are categories/<uuid>/category.json, and a connection can point at
-// an identity store by uuid. Only the connection types Motty can open are
+// an identity store by uuid. Only the connection types Octays can open are
 // read: SSH, RDP and VNC. Docker containers, shell environments, scripts and
 // identities are not hosts to import. XPipe encrypts passwords and keys, so an
 // import carries the address, port, login, name and folder, never a secret.

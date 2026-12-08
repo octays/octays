@@ -61,7 +61,7 @@ func countingWorker(t *testing.T) (*Worker, string, *atomic.Int64) {
 // that prefix back: it drops anything past the trusted length and continues.
 func TestTrustedResumeDoesNotReadThePartialBack(t *testing.T) {
 	worker, root, reads := countingWorker(t)
-	payload := bytes.Repeat([]byte("motty trusted resume "), 1<<13)
+	payload := bytes.Repeat([]byte("octays trusted resume "), 1<<13)
 	local := filepath.Join(t.TempDir(), "trusted.bin")
 	if err := os.WriteFile(local, payload, 0o600); err != nil {
 		t.Fatal(err)
@@ -94,7 +94,7 @@ func TestTrustedResumeDoesNotReadThePartialBack(t *testing.T) {
 // reading it back, which is what an arbitrary leftover must still pay for.
 func TestUntrustedResumeVerifiesThePartialBack(t *testing.T) {
 	worker, root, reads := countingWorker(t)
-	payload := bytes.Repeat([]byte("motty untrusted resume "), 1<<13)
+	payload := bytes.Repeat([]byte("octays untrusted resume "), 1<<13)
 	local := filepath.Join(t.TempDir(), "untrusted.bin")
 	if err := os.WriteFile(local, payload, 0o600); err != nil {
 		t.Fatal(err)
@@ -123,7 +123,7 @@ func TestUntrustedResumeVerifiesThePartialBack(t *testing.T) {
 // falls back to verifying what is actually on the server.
 func TestATrustLongerThanThePartialStillVerifies(t *testing.T) {
 	worker, root, reads := countingWorker(t)
-	payload := bytes.Repeat([]byte("motty trust overflow "), 1<<13)
+	payload := bytes.Repeat([]byte("octays trust overflow "), 1<<13)
 	local := filepath.Join(t.TempDir(), "overflow.bin")
 	if err := os.WriteFile(local, payload, 0o600); err != nil {
 		t.Fatal(err)
@@ -148,7 +148,7 @@ func TestATrustLongerThanThePartialStillVerifies(t *testing.T) {
 // the source may have been replaced since, so the partial is verified.
 func TestATrustFromAChangedSourceStillVerifies(t *testing.T) {
 	worker, root, reads := countingWorker(t)
-	payload := bytes.Repeat([]byte("motty changed source "), 1<<13)
+	payload := bytes.Repeat([]byte("octays changed source "), 1<<13)
 	local := filepath.Join(t.TempDir(), "changed.bin")
 	if err := os.WriteFile(local, payload, 0o600); err != nil {
 		t.Fatal(err)
@@ -175,7 +175,7 @@ func TestATrustFromAChangedSourceStillVerifies(t *testing.T) {
 // otherwise stay on the server and the new tail would be appended to it.
 func TestATrustFromASameSizeEditStillVerifies(t *testing.T) {
 	worker, root, reads := countingWorker(t)
-	payload := bytes.Repeat([]byte("motty same size edit "), 1<<13)
+	payload := bytes.Repeat([]byte("octays same size edit "), 1<<13)
 	local := filepath.Join(t.TempDir(), "edited.bin")
 	if err := os.WriteFile(local, payload, 0o600); err != nil {
 		t.Fatal(err)

@@ -1,9 +1,9 @@
 # End to end: terminal protocols over a real loopback SSH pty. Needs a
 # headless Viva build and the e2esshd fixture on port 2240:
 #
-#   go build -tags vivahead -o /tmp/motty-head-proto ./cmd/motty
+#   go build -tags vivahead -o /tmp/octays-head-proto ./cmd/octays
 #   (cd tools/e2esshd && go build -o /tmp/e2esshd-proto .) && /tmp/e2esshd-proto 2240 &
-#   MOTTY_LANG=en MOTTY_HEAD=/tmp/motty-head-proto \
+#   OCTAYS_LANG=en OCTAYS_HEAD=/tmp/octays-head-proto \
 #     python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/terminal_protocols_e2e.txt
 #
 # What to look for:

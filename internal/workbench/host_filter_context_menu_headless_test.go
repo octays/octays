@@ -11,7 +11,7 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/i18n"
+	"octays/internal/i18n"
 )
 
 func hostFilterContextView(t *testing.T, state *State, size gfx.Size) *headless.Session {
@@ -70,7 +70,7 @@ func hostFilterContextShot(t *testing.T, view *headless.Session, name string) {
 	if err := view.Rest(); err != nil {
 		t.Fatal(err)
 	}
-	if dir := os.Getenv("MOTTY_FILTER_CONTEXT_SCREENSHOTS"); dir != "" {
+	if dir := os.Getenv("OCTAYS_FILTER_CONTEXT_SCREENSHOTS"); dir != "" {
 		if err := os.MkdirAll(dir, 0700); err != nil {
 			t.Fatal(err)
 		}

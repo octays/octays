@@ -126,7 +126,7 @@ func StartDetailsDarwin(runner DetailRunner, notify func(), seconds int, selecte
 //
 // Nothing here relies on word splitting of unquoted variables: the command may
 // be run by zsh, bash or dash as the login shell.
-const darwinCommand = `# motty-stats-darwin-v1
+const darwinCommand = `# octays-stats-darwin-v1
 LC_ALL=C
 export LC_ALL
 if [ "$(uname -s 2>/dev/null)" != Darwin ]; then
@@ -243,7 +243,7 @@ const darwinNetRow = `
 // the shared free space. The OS's internal volumes under /System/Volumes
 // are the same container and add nothing. Other filesystems are read from df.
 const darwinDiskAwk = `
-	$0 == "__MOTTY_DF__" { in_df = 1; next }
+	$0 == "__OCTAYS_DF__" { in_df = 1; next }
 	!in_df {
 		on = index($0, " on ")
 		if (on < 2) next
@@ -290,7 +290,7 @@ const darwinInterfaceAwk = darwinNetHeader + `
 		if (++count >= 64) exit
 	}`
 
-const detailsCommandDarwin = `# motty-monitor-details-darwin-v1
+const detailsCommandDarwin = `# octays-monitor-details-darwin-v1
 LC_ALL=C
 export LC_ALL
 cores=$(sysctl -n hw.logicalcpu 2>/dev/null)
@@ -299,7 +299,7 @@ boot=$(sysctl -n kern.boottime 2>/dev/null | sed -n 's/.*{ sec = \([0-9]*\),.*/\
 [ -n "$cores" ] && [ -n "$boot" ] && [ -n "$load" ] || exit 1
 now=$(date +%s)
 printf 'info\t%s\t%s\t%s\t%s\n' "$cores" "$load" "$((now - boot))" "$(uname -r 2>/dev/null)"
-{ mount 2>/dev/null; printf '__MOTTY_DF__\n'; df -Pk -l 2>/dev/null; } | awk '` + darwinDiskAwk + `'
+{ mount 2>/dev/null; printf '__OCTAYS_DF__\n'; df -Pk -l 2>/dev/null; } | awk '` + darwinDiskAwk + `'
 netstat -ibn 2>/dev/null | awk '` + darwinInterfaceAwk + `'
 # The addresses of those interfaces: ifconfig prints one block per interface,
 # the name at the start of the unindented line that opens it.

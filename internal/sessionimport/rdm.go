@@ -215,7 +215,7 @@ func firstJSONByte(data []byte) byte {
 }
 
 // rdmRDPUser is the account an RDP entry signs in as. RDM keeps the Windows
-// domain in its own field; Motty's RDP host accepts it before the account name
+// domain in its own field; Octays's RDP host accepts it before the account name
 // ("CORP\alice"), as Windows writes it. An account that already names a domain
 // or is a user principal name is left as it is.
 func rdmRDPUser(rdp rdmRDPSettings) string {

@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"time"
 
-	"motty/internal/cloudsync"
-	"motty/internal/gitsmart"
+	"octays/internal/cloudsync"
+	"octays/internal/gitsmart"
 )
 
 // CNB takes the access token as the password of this user name.
@@ -16,8 +16,8 @@ const cnbUser = "cnb"
 // The identity of the commits an upload makes. The service does not look it up;
 // it only has to be well formed.
 const (
-	commitName  = "Motty"
-	commitEmail = "motty@localhost"
+	commitName  = "Octays"
+	commitEmail = "octays@localhost"
 )
 
 // cnbAttempts bounds how often an upload starts over when the branch moved

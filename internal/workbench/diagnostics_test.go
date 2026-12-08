@@ -8,14 +8,14 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/app"
-	"motty/internal/diag"
-	"motty/internal/sshconn"
+	"octays/internal/diag"
+	"octays/internal/sshconn"
 )
 
 func TestTheDiagnosticsReportNamesNoHostAccountOrAddress(t *testing.T) {
 	world, options := newWorld(t)
 	log := diag.NewLog(50, 1<<16)
-	fmt.Fprintln(log, "motty: dial prod.example.com: connection refused (deploy@192.168.1.1)")
+	fmt.Fprintln(log, "octays: dial prod.example.com: connection refused (deploy@192.168.1.1)")
 	options.Log = log
 	state := newTestState(t, options)
 	state.hosts[0].Proxy = &outboundProxy{kind: sshconn.ProxySOCKS5, address: "private.proxy.internal:1080", user: "proxy-account"}
@@ -47,7 +47,7 @@ func TestExportingDiagnosticsWritesAPrivateFileAndReportsWhereOrWhy(t *testing.T
 	state := newTestState(t, options)
 	state.openExportDiagnostics()
 	data, err := os.ReadFile(path)
-	if err != nil || !strings.HasPrefix(string(data), "== Motty diagnostics ==") || !strings.Contains(state.status, path) {
+	if err != nil || !strings.HasPrefix(string(data), "== Octays diagnostics ==") || !strings.Contains(state.status, path) {
 		t.Fatalf("err=%v status=%q data=%.60q", err, state.status, data)
 	}
 

@@ -6,8 +6,8 @@ import (
 	"sync"
 	"testing"
 
-	"motty/internal/ai/agent"
-	"motty/internal/ai/llm"
+	"octays/internal/ai/agent"
+	"octays/internal/ai/llm"
 )
 
 // sessionRecorder answers every request and remembers the SessionID each

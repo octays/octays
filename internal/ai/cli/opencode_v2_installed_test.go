@@ -4,10 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"motty/internal/ai/gate"
-	"motty/internal/ai/llm"
 	"net/http"
 	"net/http/httptest"
+	"octays/internal/ai/gate"
+	"octays/internal/ai/llm"
 	"os"
 	"path/filepath"
 	"strings"
@@ -21,9 +21,9 @@ import (
 // against a loopback model endpoint, calls the scoped MCP tool exactly once,
 // and proves that a configured foreign MCP server is never contacted.
 func TestInstalledOpenCodeV2Isolation(t *testing.T) {
-	exe := os.Getenv("MOTTY_TEST_OPENCODE_V2")
+	exe := os.Getenv("OCTAYS_TEST_OPENCODE_V2")
 	if exe == "" {
-		t.Skip("set MOTTY_TEST_OPENCODE_V2 to an OpenCode 2 binary")
+		t.Skip("set OCTAYS_TEST_OPENCODE_V2 to an OpenCode 2 binary")
 	}
 
 	var mu sync.Mutex

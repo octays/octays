@@ -14,7 +14,7 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 // A proxy profile is one outbound route kept once and used by several hosts. A
@@ -410,7 +410,7 @@ func (state *State) declareProxyProfileDialog(c ui.C) {
 					form.kind = form.kindChoice
 				}
 			})
-			state.proxyProfileField(c, hitProxyProfileName, &form.nameField, m.Name, m.NamePlaceholder, 62, false)
+			state.proxyProfileField(c, hitProxyProfileName, &form.nameField, m.Name, m.NamePlaceholder, 62, false, ui.MaxLength(maxProxyProfileName))
 			state.proxyProfileField(c, hitProxyProfileAddress, &form.addressField, m.Address, m.AddressPlaceholder, 62, false)
 			state.proxyProfileField(c, hitProxyProfileUser, &form.userField, m.User, m.UserPlaceholder, 62, false)
 			placeholder := m.PasswordKeep
@@ -449,7 +449,7 @@ func (state *State) declareProxyProfileDialog(c ui.C) {
 
 // proxyProfileField declares one labelled field of the profile dialog. A secret
 // field gets the eye button that swaps bullets for text.
-func (state *State) proxyProfileField(c ui.C, id gfx.ID, field *ui.Field, title, placeholder string, height float32, secret bool) {
+func (state *State) proxyProfileField(c ui.C, id gfx.ID, field *ui.Field, title, placeholder string, height float32, secret bool, opts ...ui.Option) {
 	theme := c.Theme()
 	m := theme.Metrics
 	gap := m.GapItem / 2
@@ -457,7 +457,7 @@ func (state *State) proxyProfileField(c ui.C, id gfx.ID, field *ui.Field, title,
 	field.Secure = secret && !form.passwordShown
 	ui.Column(c).Height(height).MarginSides(0, 0, 6, 0).Children(func() {
 		ui.Text(c, title).FontSize(m.FontSizeM).Weight(gfx.WeightMedium).Color(theme.Foreground).LineHeight(m.FontSizeM + 4).Ellipsis()
-		box := ui.TextField(c, field, title, placeholder, ui.WithID(id)).Height(m.ControlHeight).MarginSides(gap, 0, 0, 0)
+		box := ui.TextField(c, field, title, placeholder, append(opts, ui.WithID(id))...).Height(m.ControlHeight).MarginSides(gap, 0, 0, 0)
 		if secret {
 			icon, label := lucideIcons[iconEye], state.messages.ShowSecret
 			if form.passwordShown {

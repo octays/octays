@@ -15,8 +15,8 @@ import (
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/netclient"
-	"motty/internal/update"
+	"octays/internal/netclient"
+	"octays/internal/update"
 )
 
 // What the system and the command line can ask of a running window: connect
@@ -456,7 +456,7 @@ func (state *State) clickLaunchSettings(id gfx.ID) bool {
 		state.openExportDiagnostics()
 	case hitUpdateNoticeAction, hitUpdateToolbar:
 		// The dialog is the destination in every case: it carries the release
-		// notes and says whether Motty can install this version itself.
+		// notes and says whether Octays can install this version itself.
 		state.fileNotices.dismissAction(hitUpdateNoticeAction)
 		state.update.offer = true
 		state.showNextPrompt()
@@ -550,10 +550,11 @@ func (state *State) checkForUpdatesWithClient(asked bool, direct bool) {
 		if state.options.Updater != nil {
 			pkg = state.options.Updater.Package()
 		}
+		source := state.update.source
 		check = func(client *http.Client) (update.Release, error) {
 			ctx, cancel := context.WithTimeout(context.Background(), update.CheckBudget)
 			defer cancel()
-			return update.CheckPackageFrom(ctx, client, runtime.GOOS, updateArch(), pkg, state.update.source)
+			return update.CheckPackageFrom(ctx, client, runtime.GOOS, updateArch(), pkg, source)
 		}
 	}
 	go func() {
@@ -671,6 +672,8 @@ func protocolName(protocol hostProtocol) string {
 		return "RDP"
 	case protocolWSL:
 		return "WSL"
+	case protocolKubeExec:
+		return "Kubernetes"
 	case protocolADB:
 		return "ADB"
 	}

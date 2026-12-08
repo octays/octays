@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/vivaui/viva/components"
-	"motty/internal/remotetools"
+	"octays/internal/remotetools"
 )
 
 func TestRemoteProcessColumnsSortByTheirDisplayedTypes(t *testing.T) {

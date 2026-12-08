@@ -12,7 +12,7 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	layoutcore "motty/internal/workspace"
+	layoutcore "octays/internal/workspace"
 )
 
 func TestMonitorOuterPanelLayoutsAndResizeAtDisplayScales(t *testing.T) {
@@ -105,7 +105,7 @@ func TestMonitorOuterPanelLayoutsAndResizeAtDisplayScales(t *testing.T) {
 					if state.panelOnLeft(sidePanelMonitor) != left || state.panelOnLeft(sidePanelFiles) != (side == layoutcore.ContextLeft) {
 						t.Fatal("file move changed monitor side")
 					}
-					if dir := os.Getenv("MOTTY_PANEL_SCREENSHOTS"); dir != "" && scale == 1.5 {
+					if dir := os.Getenv("OCTAYS_PANEL_SCREENSHOTS"); dir != "" && scale == 1.5 {
 						if err = view.Screenshot(filepath.Join(dir, fmt.Sprintf("panels-files-%d-monitor-left-%v.png", side, left))); err != nil {
 							t.Fatal(err)
 						}

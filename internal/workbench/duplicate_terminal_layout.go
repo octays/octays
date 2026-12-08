@@ -1,6 +1,6 @@
 package workbench
 
-import layoutcore "motty/internal/workspace"
+import layoutcore "octays/internal/workspace"
 
 // duplicateTerminalUsesGrid 仅对未调整过的自动网格重新均分。
 func (state *State) duplicateTerminalUsesGrid(workspace layoutcore.WorkspaceID) bool {

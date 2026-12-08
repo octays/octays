@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"motty/internal/i18n"
+	"octays/internal/i18n"
 )
 
 // The container table shows a container's state and status in the interface's

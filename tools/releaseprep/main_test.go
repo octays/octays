@@ -75,10 +75,10 @@ func (f *fakeRepo) standard(releases, runs string) {
 	f.git["ls-remote --tags origin refs/tags/v0.1.7"] = ""
 	f.gh["release list --limit 50 --json tagName,isDraft,isPrerelease"] = releases
 	f.gh["run list --workflow tests.yml --commit "+headSHA+" --limit 1 --json status,conclusion,url"] = runs
-	f.files[manifestFile] = "name = \"Motty\"\nversion = \"0.1.6\"\n"
+	f.files[manifestFile] = "name = \"Octays\"\nversion = \"0.1.6\"\n"
 	f.files[versionFile] = "package buildinfo\n\n// Version is the release version of this build.\nconst Version = \"0.1.6\"\n"
-	f.files[updateFile] = "package update\n\nimport \"motty/internal/buildinfo\"\n\n// Current is the version of this build.\nconst Current = buildinfo.Version\n"
-	f.files["docs/releases/0.1.7.md"] = "Motty 0.1.7：something\n\n## 新功能\n"
+	f.files[updateFile] = "package update\n\nimport \"octays/internal/buildinfo\"\n\n// Current is the version of this build.\nconst Current = buildinfo.Version\n"
+	f.files["docs/releases/0.1.7.md"] = "Octays 0.1.7：something\n\n## 新功能\n"
 	f.git["status --porcelain"] = "?? docs/releases/0.1.7.md"
 }
 
@@ -94,7 +94,7 @@ func TestPrepareBumpsBothVersionFiles(t *testing.T) {
 	if err := prepare(repo.deps(), options{version: "0.1.7"}, &out); err != nil {
 		t.Fatal(err)
 	}
-	if got := repo.writes[manifestFile]; got != "name = \"Motty\"\nversion = \"0.1.7\"\n" {
+	if got := repo.writes[manifestFile]; got != "name = \"Octays\"\nversion = \"0.1.7\"\n" {
 		t.Fatalf("manifest = %q", got)
 	}
 	if got := repo.writes[versionFile]; !strings.Contains(got, `const Version = "0.1.7"`) {
@@ -176,7 +176,7 @@ func TestPrepareBlocks(t *testing.T) {
 		{
 			name: "notes carry the viva line",
 			mutate: func(r *fakeRepo, o *options) {
-				r.files["docs/releases/0.1.7.md"] = "Motty 0.1.7\n\nBuilt against vivaui/viva abcdef.\n"
+				r.files["docs/releases/0.1.7.md"] = "Octays 0.1.7\n\nBuilt against vivaui/viva abcdef.\n"
 			},
 			want: "checksums job appends it",
 		},
@@ -281,7 +281,7 @@ func TestCompareVersions(t *testing.T) {
 }
 
 func TestVersionWritersRejectMissingLines(t *testing.T) {
-	if _, err := setManifestVersion([]byte("[app]\nname = \"Motty\"\n"), "0.1.7"); err == nil {
+	if _, err := setManifestVersion([]byte("[app]\nname = \"Octays\"\n"), "0.1.7"); err == nil {
 		t.Fatal("a manifest without a version should be refused")
 	}
 	if _, err := setBuildVersion([]byte("package buildinfo\n"), "0.1.7"); err == nil {

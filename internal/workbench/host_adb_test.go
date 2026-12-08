@@ -9,8 +9,8 @@ import (
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
-	"motty/internal/adb"
-	"motty/internal/sshconn"
+	"octays/internal/adb"
+	"octays/internal/sshconn"
 )
 
 func TestADBFormShowsOnlyDeviceControls(t *testing.T) {

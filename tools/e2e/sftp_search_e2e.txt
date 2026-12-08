@@ -10,8 +10,8 @@
 #   touch alpha.txt guide.txt docs/guide.md docs/api/Guide-v2.md docs/manual/user-guide.md \
 #     docs/manual/images/guide-cover.png .config/cache/guide.cache backups/2026/q1/report-guide.pdf locked/guide-secret.txt
 #   chmod 000 locked
-#   go build -tags vivahead,dev -o /tmp/motty-head ./cmd/motty
-#   MOTTY_LANG=en python3 tools/headless_drive.py /tmp/sftp-search-home tools/e2e/sftp_search_e2e.txt
+#   go build -tags vivahead,dev -o /tmp/octays-head ./cmd/octays
+#   OCTAYS_LANG=en python3 tools/headless_drive.py /tmp/sftp-search-home tools/e2e/sftp_search_e2e.txt
 #
 # Afterwards `grep subsystem /tmp/e2esshd.log` shows two opened and two closed:
 # the panel's own and the search's, once, however often the query changed.

@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/i18n"
+	"octays/internal/i18n"
 )
 
 // The Sidebar row of Settings opens the picker; a switch takes that page's row

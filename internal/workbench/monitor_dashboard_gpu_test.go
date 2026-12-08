@@ -15,9 +15,9 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/i18n"
-	"motty/internal/remotestats"
-	"motty/internal/workbench/icons"
+	"octays/internal/i18n"
+	"octays/internal/remotestats"
+	"octays/internal/workbench/icons"
 )
 
 func dashboardGPUFixture(t *testing.T) *State {
@@ -112,7 +112,7 @@ func TestDashboardDisplayReconfiguresCollectorWithoutReconnecting(t *testing.T) 
 func TestDashboardGPUMissingReadingsAndResponsiveLayout(t *testing.T) {
 	s := dashboardGPUFixture(t)
 	p := s.dashboardPanel()
-	view, err := headless.Open(s.WindowConfig(app.Config{Title: "Motty", Width: 1600, Height: 1100, Tree: Tree(), Paint: s.Paint, OnPointer: s.Pointer, OnKey: s.Key, OnShortcut: s.Shortcut, OnScroll: s.Scroll, OnResize: s.Resize}), nil, headless.Options{Scale: 1.5})
+	view, err := headless.Open(s.WindowConfig(app.Config{Title: "Octays", Width: 1600, Height: 1100, Tree: Tree(), Paint: s.Paint, OnPointer: s.Pointer, OnKey: s.Key, OnShortcut: s.Shortcut, OnScroll: s.Scroll, OnResize: s.Resize}), nil, headless.Options{Scale: 1.5})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -164,7 +164,7 @@ func TestDashboardGPUMissingReadingsAndResponsiveLayout(t *testing.T) {
 			if display.Width != 32 || terminal.Width == 0 || display.X+display.Width > terminal.X || terminal.X+terminal.Width > float32(viewport.width) {
 				t.Fatalf("%s/%dpx: display settings clipped or overlapped terminal: %v / %v", language, viewport.width, display, terminal)
 			}
-			if dir := os.Getenv("MOTTY_GPU_SCREENSHOTS"); dir != "" && language == i18n.English && viewport.width == 800 {
+			if dir := os.Getenv("OCTAYS_GPU_SCREENSHOTS"); dir != "" && language == i18n.English && viewport.width == 800 {
 				if err := view.Screenshot(filepath.Join(dir, "narrow-english.png")); err != nil {
 					t.Fatal(err)
 				}
@@ -184,7 +184,7 @@ func TestDashboardGPUMissingReadingsAndResponsiveLayout(t *testing.T) {
 func TestDashboardGPUViewsAndDisplayPreferences(t *testing.T) {
 	s := dashboardGPUFixture(t)
 	p := s.dashboardPanel()
-	view, err := headless.Open(s.WindowConfig(app.Config{Title: "Motty", Width: 1600, Height: 1100, Tree: Tree(), Paint: s.Paint, OnPointer: s.Pointer, OnKey: s.Key, OnShortcut: s.Shortcut, OnScroll: s.Scroll, OnResize: s.Resize}), nil, headless.Options{Scale: 1})
+	view, err := headless.Open(s.WindowConfig(app.Config{Title: "Octays", Width: 1600, Height: 1100, Tree: Tree(), Paint: s.Paint, OnPointer: s.Pointer, OnKey: s.Key, OnShortcut: s.Shortcut, OnScroll: s.Scroll, OnResize: s.Resize}), nil, headless.Options{Scale: 1})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -198,7 +198,7 @@ func TestDashboardGPUViewsAndDisplayPreferences(t *testing.T) {
 	shot := func(name string) {
 		t.Helper()
 		rest()
-		if dir := os.Getenv("MOTTY_GPU_SCREENSHOTS"); dir != "" {
+		if dir := os.Getenv("OCTAYS_GPU_SCREENSHOTS"); dir != "" {
 			if err := view.Screenshot(filepath.Join(dir, name+".png")); err != nil {
 				t.Fatal(err)
 			}

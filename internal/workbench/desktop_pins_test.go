@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"motty/internal/desktop/pins"
-	"motty/internal/sshconn"
+	"octays/internal/desktop/pins"
+	"octays/internal/sshconn"
 )
 
 func TestRDPChangedCertificateCanBeForgottenAndPromptsAgain(t *testing.T) {

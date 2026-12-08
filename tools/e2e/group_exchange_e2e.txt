@@ -4,7 +4,7 @@
 #
 #   (cd tools/e2esshd && go build -o /tmp/e2esshd .)
 #   E2ESSHD_KEX=diffie-hellman-group-exchange-sha256 /tmp/e2esshd 2248 &
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
 #   python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/group_exchange_e2e.txt
 # lang: en
 

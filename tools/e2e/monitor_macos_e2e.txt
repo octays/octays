@@ -7,8 +7,8 @@
 #   sed -i '' 's|SSH-2.0-GopE2E|SSH-2.0-OpenSSH_9.9 Darwin|' /tmp/e2esshd-darwin/main.go
 #   (cd /tmp/e2esshd-darwin && go build -o /tmp/e2esshd-darwin-bin .)
 #   E2E_ALLOW_EXEC=1 /tmp/e2esshd-darwin-bin 2222 &
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
-#   MOTTY_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/monitor_macos_e2e.txt
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
+#   OCTAYS_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/monitor_macos_e2e.txt
 #
 # The readings are this Mac's own: compare them with Activity Monitor. The
 # per-core section must say so instead of showing zeros, and no `top` may be

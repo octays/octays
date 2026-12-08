@@ -6,10 +6,10 @@ import (
 	"regexp"
 	"strings"
 
-	"motty/internal/charset"
-	"motty/internal/shellkind"
-	"motty/internal/sshconn"
-	"motty/internal/term"
+	"octays/internal/charset"
+	"octays/internal/shellkind"
+	"octays/internal/sshconn"
+	"octays/internal/term"
 )
 
 // Reports may arrive before the panel opens or while a listing/editor owns it.

@@ -9,8 +9,8 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/localshell"
-	"motty/internal/shellkind"
+	"octays/internal/localshell"
+	"octays/internal/shellkind"
 )
 
 var (
@@ -126,7 +126,7 @@ func (state *State) localShellArgsLine(program string) string {
 }
 
 // localShellArguments is the argv a new shell of program is launched with on
-// top of its own startup arguments. A shell Motty starts through wsl.exe has
+// top of its own startup arguments. A shell Octays starts through wsl.exe has
 // none, whatever a saved line says.
 func (state *State) localShellArguments(program string) []string {
 	if _, wsl := localshell.WSLDistro(program); wsl {

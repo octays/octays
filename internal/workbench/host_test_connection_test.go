@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 // openTestableHostForm opens the New Host form with an address, an account and a
@@ -165,12 +165,14 @@ func TestHostTestResultIsHiddenOnceTheFormChanges(t *testing.T) {
 		status.Err = sshconn.ErrAuthFailed
 	})
 	state.Wake()
-	if _, texts := paintedTexts(state); !contains(texts, state.messages.ConnAuthFailed) {
+	// The notice wraps at the form's width, so the sentence is matched over the
+	// painted texts joined, not as one whole element.
+	if _, texts := paintedTexts(state); !strings.Contains(strings.Join(texts, " "), state.messages.ConnAuthFailed) {
 		t.Fatalf("the failure was not painted: %q", texts)
 	}
 
 	typeInto(state, hitDialogAddress, "x")
-	if _, texts := paintedTexts(state); contains(texts, state.messages.ConnAuthFailed) {
+	if _, texts := paintedTexts(state); strings.Contains(strings.Join(texts, " "), state.messages.ConnAuthFailed) {
 		t.Fatal("a result for the old address is still shown")
 	}
 }

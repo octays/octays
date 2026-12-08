@@ -2,8 +2,8 @@
 # close every group in one click (issue #1389), and stand down while the search
 # holds the groups open.
 #
-#   go build -tags vivahead,dev -o /tmp/motty-head ./cmd/motty
-#   MOTTY_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/hosts_panel_expand_e2e.txt
+#   go build -tags vivahead,dev -o /tmp/octays-head ./cmd/octays
+#   OCTAYS_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/hosts_panel_expand_e2e.txt
 #
 # lang: en
 click "New Host"

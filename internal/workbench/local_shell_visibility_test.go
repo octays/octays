@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"motty/internal/localshell"
+	"octays/internal/localshell"
 )
 
 func TestHiddenShellsLeaveThePickersButStayInTheSetting(t *testing.T) {

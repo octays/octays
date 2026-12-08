@@ -10,8 +10,8 @@ import (
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/xymodem"
-	"motty/internal/zmodem"
+	"octays/internal/xymodem"
+	"octays/internal/zmodem"
 )
 
 // XMODEM and YMODEM. Neither announces itself in the stream, so the user starts

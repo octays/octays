@@ -13,10 +13,10 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
-	"motty/internal/backup"
-	"motty/internal/i18n"
-	"motty/internal/sshconn"
-	"motty/internal/workbench/icons"
+	"octays/internal/backup"
+	"octays/internal/i18n"
+	"octays/internal/sshconn"
+	"octays/internal/workbench/icons"
 )
 
 func TestHostCatalogTreeFilterSelectionAndBatchMoveCompose(t *testing.T) {
@@ -102,7 +102,7 @@ func TestHostCatalogExportImportRoundTripContainsNoSecrets(t *testing.T) {
 		t.Fatalf("export dialog did not open: %v", state.modal)
 	}
 	state.Click(hitFormBack)
-	if saveOptions.DefaultExtension != "json" || saveOptions.SuggestedName != "motty-hosts.json" {
+	if saveOptions.DefaultExtension != "json" || saveOptions.SuggestedName != "octays-hosts.json" {
 		t.Fatalf("save options = %+v", saveOptions)
 	}
 	data, err := os.ReadFile(exportPath)
@@ -153,8 +153,8 @@ func TestHostCatalogExportImportRoundTripContainsNoSecrets(t *testing.T) {
 }
 
 func TestHostCatalogStillImportsVersionOneDocuments(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "motty-hosts-v1.json")
-	document := `{"format":"motty-host-catalog","version":1,"hosts":[{"id":"host_old","label":"Old","address":"old.example.com","port":22}]}`
+	path := filepath.Join(t.TempDir(), "octays-hosts-v1.json")
+	document := `{"format":"octays-host-catalog","version":1,"hosts":[{"id":"host_old","label":"Old","address":"old.example.com","port":22}]}`
 	if err := os.WriteFile(path, []byte(document), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -190,7 +190,7 @@ func TestHostCatalogExportsCheckedSubsetAndHandlesPickerErrors(t *testing.T) {
 }
 
 func TestHostCatalogEncryptedExportImportRoundTripWithPasswords(t *testing.T) {
-	exportPath := filepath.Join(t.TempDir(), "motty-hosts-encrypted.json")
+	exportPath := filepath.Join(t.TempDir(), "octays-hosts-encrypted.json")
 	options := testOptions(t)
 	options.SaveFile = func(app.SaveFileOptions) (string, error) { return exportPath, nil }
 	state := newTestState(t, options)
@@ -469,7 +469,7 @@ func TestHostCatalogPlainAndEncryptedExportsAreOfferedUnderDifferentNames(t *tes
 
 func TestHostCatalogPlainImportIgnoresInjectedSecrets(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "plain-with-secrets.json")
-	payload := `{"format":"motty-host-catalog","version":4,"hosts":[{"id":"host_injected","label":"Injected","address":"inj.example.com","port":22}],"secrets":[{"name":"host:host_injected:password","value":"injected-pw"}]}`
+	payload := `{"format":"octays-host-catalog","version":4,"hosts":[{"id":"host_injected","label":"Injected","address":"inj.example.com","port":22}],"secrets":[{"name":"host:host_injected:password","value":"injected-pw"}]}`
 	if err := os.WriteFile(path, []byte(payload), 0o600); err != nil {
 		t.Fatal(err)
 	}

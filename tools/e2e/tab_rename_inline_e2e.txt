@@ -2,7 +2,7 @@
 # 键入加回车生效,Esc 保留旧名,点击终端等其他位置同样生效;输入法组合中
 # 回车不提交。标签保持统一宽度,长名字在字段内滚动,不改动相邻标签。
 #
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
 #   python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/tab_rename_inline_e2e.txt
 #
 # 本地终端起一个真实的本机 shell 标签,改名是纯 UI 交互,不需要 SSH 夹具。

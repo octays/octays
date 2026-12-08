@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/sshconn"
-	"motty/internal/update"
+	"octays/internal/sshconn"
+	"octays/internal/update"
 )
 
 // A narrow window docks the assistant as a drawer, which is painted before the

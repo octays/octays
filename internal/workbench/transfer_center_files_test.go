@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/sftpclient"
+	"octays/internal/sftpclient"
 )
 
 func TestTransferCenterExpandsOnlyFolderTasksAndKeepsTheirFiles(t *testing.T) {

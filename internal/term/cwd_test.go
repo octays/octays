@@ -9,11 +9,11 @@ func TestPromptReadyRequiresTheSessionToken(t *testing.T) {
 	terminal.SetPromptStart(func() { started++ })
 	terminal.SetPromptReady(func() { ready++ })
 	terminal.SetCommandStart(func() { commands++ })
-	terminal.Write([]byte("\x1b]133;A\a\x1b]133;B\a\x1b]133;A;motty=another-session\a\x1b]133;B;motty=another-session\a\x1b]133;C;motty=another-session\a"))
+	terminal.Write([]byte("\x1b]133;A\a\x1b]133;B\a\x1b]133;A;octays=another-session\a\x1b]133;B;octays=another-session\a\x1b]133;C;octays=another-session\a"))
 	if started != 0 || ready != 0 || commands != 0 {
 		t.Fatal("a nested or unrelated shell authorized this session")
 	}
-	terminal.Write([]byte("\x1b]133;C;motty=session-token\a\x1b]133;A;motty=session-token\a\x1b]133;B;motty=session-token\a"))
+	terminal.Write([]byte("\x1b]133;C;octays=session-token\a\x1b]133;A;octays=session-token\a\x1b]133;B;octays=session-token\a"))
 	if started != 1 || ready != 1 || commands != 1 {
 		t.Fatal("the owning shell was not recognized")
 	}
@@ -75,7 +75,7 @@ func TestMalformedWorkingDirectoriesAreRefused(t *testing.T) {
 }
 
 func TestCommandFinishedValidatesStatusTokenAndSplitSequences(t *testing.T) {
-	stream := []byte("\x1b]133;D;17;motty=session-token\a")
+	stream := []byte("\x1b]133;D;17;octays=session-token\a")
 	for cut := 0; cut <= len(stream); cut++ {
 		terminal := New(80, 24, 0)
 		terminal.SetPromptToken("session-token")
@@ -86,7 +86,7 @@ func TestCommandFinishedValidatesStatusTokenAndSplitSequences(t *testing.T) {
 				t.Fatalf("exit code %d", code)
 			}
 		})
-		terminal.Write([]byte("\x1b]133;D;0\a\x1b]133;D;1;motty=foreign\a\x1b]133;D;-1;motty=session-token\a\x1b]133;D;256;motty=session-token\a\x1b]133;D;bad;motty=session-token\a"))
+		terminal.Write([]byte("\x1b]133;D;0\a\x1b]133;D;1;octays=foreign\a\x1b]133;D;-1;octays=session-token\a\x1b]133;D;256;octays=session-token\a\x1b]133;D;bad;octays=session-token\a"))
 		terminal.Write(stream[:cut])
 		terminal.Write(stream[cut:])
 		if calls != 1 {

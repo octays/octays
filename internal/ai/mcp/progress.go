@@ -9,8 +9,8 @@ import (
 	"strings"
 	"sync"
 
-	"motty/internal/ai/gate"
-	"motty/internal/ai/tools"
+	"octays/internal/ai/gate"
+	"octays/internal/ai/tools"
 )
 
 // rzszProgressCall reports whether this body is one rz/sz tool call whose

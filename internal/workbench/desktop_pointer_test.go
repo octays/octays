@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/desktop"
+	"octays/internal/desktop"
 )
 
 // pointingDesktop is a session whose remote names pointer shapes.

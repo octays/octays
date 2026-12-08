@@ -7,8 +7,8 @@ import (
 	"unicode/utf8"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/term"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/term"
+	layoutcore "octays/internal/workspace"
 )
 
 func TestPathTabsKeepTheEndWhenTheDirectoryDoesNotFit(t *testing.T) {
@@ -70,7 +70,7 @@ func TestPathTabAbbreviatesOnlyReportedHomeAndKeepsAbsoluteHint(t *testing.T) {
 	state.tabTitleMode = tabTitleDirectory
 	session := &state.sessions[0]
 	screen := session.term.screen
-	screen.Write([]byte(folderSyncMarker(session, "A") + "\x1b]777;motty-home;" + session.term.folderToken + ";" + url.PathEscape("/home/alice") + "\a"))
+	screen.Write([]byte(folderSyncMarker(session, "A") + "\x1b]777;octays-home;" + session.term.folderToken + ";" + url.PathEscape("/home/alice") + "\a"))
 	for _, example := range []struct{ directory, label string }{
 		{"/home/alice", "~"}, {"/home/alice/api", "~/api"}, {"/home/alice-backup", "/home/alice-backup"},
 	} {
@@ -91,7 +91,7 @@ func TestPathTabAbbreviatesOnlyReportedHomeAndKeepsAbsoluteHint(t *testing.T) {
 			t.Fatalf("orientation %v hint = %q, present=%t", orientation, hit.Hint, ok)
 		}
 	}
-	screen.Write([]byte("\x1b]777;motty-home;" + session.term.folderToken + ";" + url.PathEscape(`/srv/a\b`) + "\a"))
+	screen.Write([]byte("\x1b]777;octays-home;" + session.term.folderToken + ";" + url.PathEscape(`/srv/a\b`) + "\a"))
 	screen.Write([]byte("\x1b]7;file://server/srv/a%5Cb/project\a"))
 	if got := state.tabLabel(activeTab(state)); got != "~/project" {
 		t.Fatalf("POSIX home containing backslash = %q, want ~/project", got)

@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/portforward"
+	"octays/internal/portforward"
 )
 
 func TestFindBrowserHonorsTheChosenFamily(t *testing.T) {
@@ -66,8 +66,8 @@ func TestParseFamilyFallsBackToAutomatic(t *testing.T) {
 }
 
 func TestChromiumRoutesOAuthRedirectThroughSOCKS(t *testing.T) {
-	if os.Getenv("MOTTY_TEST_SSH_BROWSER") != "1" {
-		t.Skip("set MOTTY_TEST_SSH_BROWSER=1 to test with an installed Chromium browser")
+	if os.Getenv("OCTAYS_TEST_SSH_BROWSER") != "1" {
+		t.Skip("set OCTAYS_TEST_SSH_BROWSER=1 to test with an installed Chromium browser")
 	}
 	path, err := findBrowser(FamilyAuto)
 	if err != nil {

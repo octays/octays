@@ -6,7 +6,7 @@ import (
 
 	"golang.org/x/crypto/ssh"
 
-	"motty/internal/x11fwd"
+	"octays/internal/x11fwd"
 )
 
 // ErrX11Refused means the server declined the x11-req: X11Forwarding is off in

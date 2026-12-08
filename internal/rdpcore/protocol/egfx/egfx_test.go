@@ -152,7 +152,7 @@ func TestFrameAcknowledge(t *testing.T) {
 	h.handleEndFrame(endData)
 	time.Sleep(50 * time.Millisecond)
 	mu.Lock()
-	defer mu.Unlock() // Motty fix: the test raced with the sender goroutine
+	defer mu.Unlock() // Octays fix: the test raced with the sender goroutine
 
 	if len(sent) != 20 {
 		t.Fatalf("frame ack = %d bytes, want 20", len(sent))

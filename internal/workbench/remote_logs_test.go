@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/highlight"
+	"octays/internal/highlight"
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
@@ -84,7 +84,7 @@ func TestRemoteLogsWithCommandsBar(t *testing.T) {
 						t.Fatalf("server logs overlap command sidebar: logs splitter=%+v sidebar=%+v", paths.Bounds, bar)
 					}
 				}
-				if dir := os.Getenv("MOTTY_REMOTE_LOG_SCREENSHOTS"); dir != "" {
+				if dir := os.Getenv("OCTAYS_REMOTE_LOG_SCREENSHOTS"); dir != "" {
 					if err := view.Screenshot(filepath.Join(dir, fmt.Sprintf("logs-commands-%d-%v.png", width, logsFirst))); err != nil {
 						t.Fatal(err)
 					}

@@ -8,8 +8,8 @@ import (
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/i18n"
-	"motty/internal/sessionlog"
+	"octays/internal/i18n"
+	"octays/internal/sessionlog"
 )
 
 // The session-log page shows the local journal of connections the workbench
@@ -170,7 +170,7 @@ var sessionLogStatusChoices = [...]sessionlog.Status{
 
 var sessionLogProtocolChoices = [...]sessionlog.Protocol{
 	0, sessionlog.ProtocolSSH, sessionlog.ProtocolLocal, sessionlog.ProtocolTelnet,
-	sessionlog.ProtocolSerial, sessionlog.ProtocolVNC, sessionlog.ProtocolRDP,
+	sessionlog.ProtocolSerial, sessionlog.ProtocolVNC, sessionlog.ProtocolRDP, sessionlog.ProtocolKubernetes,
 }
 
 // sessionLogFiltered reports whether the view is narrowed by a search or a
@@ -574,6 +574,8 @@ func sessionLogProtocolText(m *i18n.SessionLogsMessages, protocol sessionlog.Pro
 		return m.ProtocolSerial
 	case sessionlog.ProtocolVNC:
 		return m.ProtocolVNC
+	case sessionlog.ProtocolKubernetes:
+		return "Kubernetes"
 	case sessionlog.ProtocolRDP:
 		return m.ProtocolRDP
 	default:

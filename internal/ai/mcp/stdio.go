@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"sync"
 
-	"motty/internal/ai/tools"
+	"octays/internal/ai/tools"
 )
 
 // ServeStdio serves cfg over the stdio transport: newline-delimited JSON-RPC

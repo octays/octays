@@ -4,9 +4,9 @@
 # appears. The trailing "/" is what Windows appends. Against the loopback SSH
 # fixture (it accepts the password "secret" for any user):
 #
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
-#   go build -o /tmp/motty-e2esshd ./tools/e2esshd
-#   /tmp/motty-e2esshd 2257 &
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
+#   go build -o /tmp/octays-e2esshd ./tools/e2esshd
+#   /tmp/octays-e2esshd 2257 &
 #   python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/jms_link_e2e.txt
 # lang: zh-CN
 

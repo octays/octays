@@ -8,14 +8,14 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/localshell"
-	"motty/internal/sshconn"
+	"octays/internal/localshell"
+	"octays/internal/sshconn"
 )
 
 func TestOnlyAWindowsWSLShellGetsTheDistributionStartScript(t *testing.T) {
 	report := sshconn.ShellConfig{Cols: 100, Rows: 30, IntegrateShell: true, IntegrationToken: "wsl-token"}
 	wsl := (&localConn{shell: localshell.WSLShell("Ubuntu")}).shellConfig(report, "windows")
-	if wsl.Shell != "wsl:Ubuntu" || !strings.Contains(wsl.WSLScript, ";motty=wsl-token") || wsl.Cols != 100 {
+	if wsl.Shell != "wsl:Ubuntu" || !strings.Contains(wsl.WSLScript, ";octays=wsl-token") || wsl.Cols != 100 {
 		t.Fatalf("WSL shell config = %+v", wsl)
 	}
 	for name, test := range map[string]struct {

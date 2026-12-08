@@ -9,7 +9,7 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/sftpclient"
+	"octays/internal/sftpclient"
 )
 
 // The local walk reports each entry it finishes, so the status line can advance

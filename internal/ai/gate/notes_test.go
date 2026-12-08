@@ -3,7 +3,7 @@ package gate
 import (
 	"context"
 	"errors"
-	"motty/internal/ai/tools"
+	"octays/internal/ai/tools"
 	"strings"
 	"testing"
 )

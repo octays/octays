@@ -17,7 +17,7 @@ import (
 	"strings"
 	"time"
 
-	"motty/internal/zmodem"
+	"octays/internal/zmodem"
 )
 
 // The control bytes of both protocols.

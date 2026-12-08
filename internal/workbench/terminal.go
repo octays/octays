@@ -18,17 +18,17 @@ import (
 	"github.com/vivaui/viva/keymap"
 	"github.com/vivaui/viva/text"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/autofill"
-	"motty/internal/charset"
-	"motty/internal/cmdhistory"
-	"motty/internal/i18n"
-	"motty/internal/sessionlog"
-	"motty/internal/shellkind"
-	"motty/internal/sshconn"
-	"motty/internal/term"
-	"motty/internal/termsize"
-	layoutcore "motty/internal/workspace"
-	"motty/internal/x11fwd"
+	"octays/internal/autofill"
+	"octays/internal/charset"
+	"octays/internal/cmdhistory"
+	"octays/internal/i18n"
+	"octays/internal/sessionlog"
+	"octays/internal/shellkind"
+	"octays/internal/sshconn"
+	"octays/internal/term"
+	"octays/internal/termsize"
+	layoutcore "octays/internal/workspace"
+	"octays/internal/x11fwd"
 )
 
 // Shell is what the workbench needs from a remote shell. *sshconn.Shell
@@ -110,8 +110,9 @@ type terminal struct {
 	// zmodemTail is the last bytes of output, in case a transfer header is cut
 	// between two reads. transferLeftover is output that followed the end of
 	// this terminal's transfer and belongs on the screen.
-	zmodemTail       []byte
-	transferLeftover []byte
+	lastDetectTrzsz, lastDetectZmodem bool
+	zmodemTail                        []byte
+	transferLeftover                  []byte
 	// transferHoldsInput is set while a file transfer owns this shell. What the
 	// user types, and anything else that would write through send, waits until
 	// the transfer ends. The transfer itself writes straight to the shell.
@@ -247,7 +248,7 @@ type terminal struct {
 	syncBuf terminalSync
 	syncAt  time.Duration
 	// login is the command this shell still has to be given after login; see
-	// login_command.go. integrated says the shell was started with Motty's
+	// login_command.go. integrated says the shell was started with Octays's
 	// prompt reporting, which will announce when it is ready.
 	login      loginCommand
 	integrated bool
@@ -1529,7 +1530,7 @@ func (state *State) goLive(session *Session) {
 // and so slows the sender down. sshconn and localshell block their reader at
 // one megabyte; the mosh client bounds its output the same way. Draining
 // everything regardless lets a program that prints faster than the budget
-// parses grow rx without bound until the process is OOM-killed (t8y2/motty#976).
+// parses grow rx without bound until the process is OOM-killed (t8y2/octays#976).
 const (
 	pumpBudget     = time.Second / 240
 	pumpSlice      = 32 << 10
@@ -1795,7 +1796,13 @@ func (state *State) shellEnded(session *Session) {
 			line = fmt.Sprintf(m.SessionEndedStatusFmt, shellExit)
 		}
 		t.say(sgrMuted, line)
-		t.say(sgrMuted, m.SessionReconnectHint)
+		if session.host.Protocol == protocolKubeExec {
+			if err != nil {
+				t.say(sgrMuted, cleanConnectionLogDetail(err.Error()))
+			}
+		} else {
+			t.say(sgrMuted, m.SessionReconnectHint)
+		}
 	}
 	session.tone = toneBusy
 	session.busy = false
@@ -2261,7 +2268,7 @@ func (state *State) noteTerminalInputGap(session *Session) {
 		return
 	}
 	state.inputGapNote = key
-	log.Printf("motty: terminal input has no surface: %s", note)
+	log.Printf("octays: terminal input has no surface: %s", note)
 }
 
 // Early text belongs to the focused local terminal alone. Do not replay it
@@ -2825,8 +2832,8 @@ func (state *State) Scroll(event gfx.ScrollEvent) gfx.EventResult {
 		result.Handled = true
 		return result
 	}
-	if state.modal == modalForm || state.modal == modalThemeEditor {
-		// The form's multiline fields are page text areas: the page scrolls them,
+	if state.modal == modalForm || state.modal == modalThemeEditor || state.modal == modalKubeManifest {
+		// These dialogs' multiline fields are page text areas: the page scrolls them,
 		// and the dialog keeps the wheel from the window behind it.
 		result := state.windowPage().RouteWheel(event)
 		result.Handled = true

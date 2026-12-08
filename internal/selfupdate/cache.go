@@ -7,7 +7,7 @@ import (
 	"os"
 	"strings"
 
-	"motty/internal/update"
+	"octays/internal/update"
 )
 
 func verifyCachedPackage(path string, release update.Release) error {

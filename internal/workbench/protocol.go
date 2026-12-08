@@ -11,15 +11,15 @@ import (
 	"sync"
 	"time"
 
-	"motty/internal/adb"
-	"motty/internal/charset"
-	"motty/internal/desktop"
-	"motty/internal/localshell"
-	"motty/internal/serial"
-	"motty/internal/sftpclient"
-	"motty/internal/sshconfig"
-	"motty/internal/sshconn"
-	"motty/internal/telnet"
+	"octays/internal/adb"
+	"octays/internal/charset"
+	"octays/internal/desktop"
+	"octays/internal/localshell"
+	"octays/internal/serial"
+	"octays/internal/sftpclient"
+	"octays/internal/sshconfig"
+	"octays/internal/sshconn"
+	"octays/internal/telnet"
 )
 
 // A host is reached over SSH unless it says otherwise. Telnet and a serial port
@@ -36,6 +36,7 @@ const (
 	protocolRDP
 	protocolWSL
 	protocolADB
+	protocolKubeExec // transient Pod terminal, opened from the Kubernetes workspace
 )
 
 // hostTerminal is how an SSH host's interactive session is carried. Mosh and
@@ -118,7 +119,7 @@ func (host Host) defaultPort() uint16 {
 		return defaultVNCPort
 	case protocolRDP:
 		return defaultRDPPort
-	case protocolWSL, protocolADB:
+	case protocolWSL, protocolADB, protocolKubeExec:
 		return 0
 	}
 	return defaultPort

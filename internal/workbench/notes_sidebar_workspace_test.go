@@ -10,7 +10,7 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
-	layoutcore "motty/internal/workspace"
+	layoutcore "octays/internal/workspace"
 )
 
 func noteTabPair(t *testing.T) (*State, layoutcore.WorkspaceID, layoutcore.WorkspaceID) {

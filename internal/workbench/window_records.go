@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	"motty/internal/buildinfo"
-	"motty/internal/configstore"
+	"octays/internal/buildinfo"
+	"octays/internal/configstore"
 )
 
 // windowRecordPrefix is the name every window's own local value starts with. A
@@ -122,5 +122,5 @@ func (state *State) logWindowRecord(name string, err error) {
 	if state.options.Log == nil {
 		return
 	}
-	fmt.Fprintf(state.options.Log, "motty: window record %s: %v\n", name, err)
+	fmt.Fprintf(state.options.Log, "octays: window record %s: %v\n", name, err)
 }

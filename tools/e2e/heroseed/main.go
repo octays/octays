@@ -15,9 +15,9 @@ import (
 	"strconv"
 	"strings"
 
-	"motty/internal/ai/llm"
-	"motty/internal/ai/store"
-	"motty/internal/ai/tools"
+	"octays/internal/ai/llm"
+	"octays/internal/ai/store"
+	"octays/internal/ai/tools"
 )
 
 // The provider and model the shot's chip names. No key: the conversation in the

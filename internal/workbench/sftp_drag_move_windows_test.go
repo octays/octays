@@ -9,7 +9,7 @@ import (
 	"testing"
 
 	"golang.org/x/sys/windows"
-	"motty/internal/sftpclient"
+	"octays/internal/sftpclient"
 )
 
 func TestSFTPDragMoveResolvesWindowsShortPathAlias(t *testing.T) {

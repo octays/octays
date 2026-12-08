@@ -19,7 +19,7 @@ import (
 	"strings"
 	"time"
 
-	"motty/internal/cloudsync"
+	"octays/internal/cloudsync"
 )
 
 // Config says where the object is and who may touch it.
@@ -31,7 +31,7 @@ type Config struct {
 	// Region the requests are signed for; empty means us-east-1. R2 uses "auto".
 	Region string
 	Bucket string
-	// Key is the object, such as motty/backup.mottybak.
+	// Key is the object, such as octays/backup.octaysbak.
 	Key       string
 	AccessKey string
 	Secret    string
@@ -43,7 +43,7 @@ type Config struct {
 }
 
 // DefaultKey is the object name used when the user gives none.
-const DefaultKey = "motty/backup.mottybak"
+const DefaultKey = "octays/backup.octaysbak"
 
 // Client talks to one object.
 type Client struct {
@@ -54,6 +54,12 @@ type Client struct {
 	MaxBytes int64
 	// Now is the clock the signatures use; nil is time.Now.
 	Now func() time.Time
+	// endpoints remembers where each redirected bucket lives; nil until the
+	// first PermanentRedirect (see objects.go). Adapted copies share it.
+	endpoints *bucketEndpoints
+	// adapted marks a copy that already carries one bucket's endpoint, so a
+	// redirect it answers is told rather than followed again.
+	adapted bool
 }
 
 var _ cloudsync.Store = (*Client)(nil)
@@ -125,7 +131,7 @@ func (client *Client) do(ctx context.Context, method string, body []byte, header
 	if err != nil {
 		return nil, err
 	}
-	request.Header.Set("User-Agent", "motty")
+	request.Header.Set("User-Agent", "octays")
 	for key, value := range header {
 		request.Header.Set(key, value)
 	}

@@ -75,7 +75,7 @@ func (d *Decompressor) Decompress(dst, src []byte) ([]byte, error) {
 
 		// Ensure dst capacity
 		need := int(uncompSize)
-		if need > maxOutput { // Motty fix: the size is the server's to claim, not to allocate
+		if need > maxOutput { // Octays fix: the size is the server's to claim, not to allocate
 			return dst, errBadToken
 		}
 		if cap(dst) >= need {
@@ -128,7 +128,7 @@ func (d *Decompressor) decompressSegment(dst, seg []byte) ([]byte, error) {
 	lastByte := seg[len(seg)-1]
 	d.bits = seg[1 : len(seg)-1] // strip flags byte and tail padding byte
 	d.bitPos = 0
-	// Motty fix (found by fuzzing): the padding count comes from the server and
+	// Octays fix (found by fuzzing): the padding count comes from the server and
 	// must not exceed the bits there are, or the bit reader runs off the segment.
 	if int(lastByte) > len(d.bits)*8 || len(d.bits) == 0 {
 		return dst, errBitsExhausted
@@ -140,7 +140,7 @@ func (d *Decompressor) decompressSegment(dst, seg []byte) ([]byte, error) {
 	pos := len(dst)
 
 	for d.bitPos < d.bitsRemain {
-		if pos > maxOutput { // Motty fix: a segment may not expand without bound
+		if pos > maxOutput { // Octays fix: a segment may not expand without bound
 			dst = dst[:pos]
 			return dst, errBadToken
 		}
@@ -216,7 +216,7 @@ func (d *Decompressor) decompressSegment(dst, seg []byte) ([]byte, error) {
 				}
 			} else {
 				// LZ77 match: decode length, copy from history
-				if distance > historySize { // Motty fix (fuzzing): a negative index
+				if distance > historySize { // Octays fix (fuzzing): a negative index
 					dst = dst[:pos]
 					return dst, errBadToken
 				}
@@ -231,7 +231,7 @@ func (d *Decompressor) decompressSegment(dst, seg []byte) ([]byte, error) {
 				if srcIdx < 0 {
 					srcIdx += historySize
 				}
-				if length > maxOutput-pos { // Motty fix (fuzzing): a match length from the wire
+				if length > maxOutput-pos { // Octays fix (fuzzing): a match length from the wire
 					dst = dst[:pos]
 					return dst, errBadToken
 				}

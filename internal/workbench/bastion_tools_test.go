@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/monitoring"
-	"motty/internal/remotetools"
-	"motty/internal/sshconn"
+	"octays/internal/monitoring"
+	"octays/internal/remotetools"
+	"octays/internal/sshconn"
 )
 
 func TestMonitorInteractiveOnlyDoesNotRunExecAndShowsGuidance(t *testing.T) {
@@ -152,7 +152,7 @@ func TestRemoteToolsJumpServerPseudoAcceptedExecCachesRefusalAcrossTabs(t *testi
 	if state.remote.status != state.messages.Tools.RemoteErrCommandRefused {
 		t.Fatalf("remote status = %q, want %q", state.remote.status, state.messages.Tools.RemoteErrCommandRefused)
 	}
-	if strings.Contains(state.remote.status, "motty-container-runtime") || strings.Contains(state.remote.status, "unexpected output") {
+	if strings.Contains(state.remote.status, "octays-container-runtime") || strings.Contains(state.remote.status, "unexpected output") {
 		t.Fatalf("remote status leaked raw error: %q", state.remote.status)
 	}
 	callsAfterFirstTab := cmdCalls.Load()

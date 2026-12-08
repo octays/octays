@@ -6,8 +6,8 @@ import (
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
-	"motty/internal/autofill"
-	"motty/internal/highlight"
+	"octays/internal/autofill"
+	"octays/internal/highlight"
 )
 
 func TestHighlightEditingReplacesOnlyItsRuleAndRejectsInvalidOrDuplicateInput(t *testing.T) {

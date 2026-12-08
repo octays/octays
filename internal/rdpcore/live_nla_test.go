@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/rdpcore/protocol/nla"
-	"motty/internal/rdpcore/protocol/tpkt"
-	"motty/internal/rdpcore/protocol/x224"
+	"octays/internal/rdpcore/protocol/nla"
+	"octays/internal/rdpcore/protocol/tpkt"
+	"octays/internal/rdpcore/protocol/x224"
 )
 
 // TestLiveCredSSPTokenLegs runs the CredSSP handshake against a server that
@@ -37,11 +37,11 @@ import (
 // The NT hash is MD4 of the UTF-16LE password; for "Password" it is
 // a4f49c406510bdcab6824ee7c30fd852.
 func TestLiveCredSSPTokenLegs(t *testing.T) {
-	addr := os.Getenv("MOTTY_RDP_NLA_ADDR")
-	user := os.Getenv("MOTTY_RDP_NLA_USER")
-	password := os.Getenv("MOTTY_RDP_NLA_PASSWORD")
+	addr := os.Getenv("OCTAYS_RDP_NLA_ADDR")
+	user := os.Getenv("OCTAYS_RDP_NLA_USER")
+	password := os.Getenv("OCTAYS_RDP_NLA_PASSWORD")
 	if addr == "" || user == "" || password == "" {
-		t.Skip("MOTTY_RDP_NLA_ADDR, MOTTY_RDP_NLA_USER and MOTTY_RDP_NLA_PASSWORD not set")
+		t.Skip("OCTAYS_RDP_NLA_ADDR, OCTAYS_RDP_NLA_USER and OCTAYS_RDP_NLA_PASSWORD not set")
 	}
 	logger := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelDebug}))
 	host, _, err := net.SplitHostPort(addr)

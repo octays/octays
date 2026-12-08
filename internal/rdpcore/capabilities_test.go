@@ -8,10 +8,10 @@ import (
 	"testing"
 	"unicode/utf16"
 
-	"motty/internal/rdpcore/protocol/mcs"
-	"motty/internal/rdpcore/protocol/pdu"
-	"motty/internal/rdpcore/protocol/tpkt"
-	"motty/internal/rdpcore/protocol/x224"
+	"octays/internal/rdpcore/protocol/mcs"
+	"octays/internal/rdpcore/protocol/pdu"
+	"octays/internal/rdpcore/protocol/tpkt"
+	"octays/internal/rdpcore/protocol/x224"
 )
 
 const testShareID uint32 = 0x000103EA

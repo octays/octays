@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"testing"
 
-	"motty/internal/rdpcore/protocol/pdu"
+	"octays/internal/rdpcore/protocol/pdu"
 )
 
 // Uncompressed rows of a bitmap update are bottom-up on the wire

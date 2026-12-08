@@ -11,7 +11,7 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/app"
-	"motty/internal/sftpclient"
+	"octays/internal/sftpclient"
 )
 
 func enableRefreshTestTrees(t *testing.T, state *State, w *sftpWindow, remote *workbenchSFTPRemote, host *sftpNativeHost) {

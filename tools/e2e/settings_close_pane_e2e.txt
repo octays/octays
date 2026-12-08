@@ -2,8 +2,8 @@
 # End to end: Close Pane on the settings page closes that page, not the terminal
 # tab kept behind it, and a page with no pane of its own closes nothing (issue
 # 1775). Run:
-#   go build -tags vivahead -o /tmp/motty-head-1775 ./cmd/motty
-#   MOTTY_HEAD=/tmp/motty-head-1775 python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/settings_close_pane_e2e.txt
+#   go build -tags vivahead -o /tmp/octays-head-1775 ./cmd/octays
+#   OCTAYS_HEAD=/tmp/octays-head-1775 python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/settings_close_pane_e2e.txt
 click "本地终端"
 settle 800
 click "设置"

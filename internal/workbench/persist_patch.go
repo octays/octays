@@ -4,9 +4,9 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"motty/internal/buildinfo"
-	"motty/internal/configstore"
-	"motty/internal/update"
+	"octays/internal/buildinfo"
+	"octays/internal/configstore"
+	"octays/internal/update"
 )
 
 func configWriter() string { return buildinfo.ProductName + " " + update.Current }

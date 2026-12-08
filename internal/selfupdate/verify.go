@@ -12,7 +12,7 @@ import (
 
 // ErrUnsigned means the running program is not signed in a way a download can be
 // compared with, so there is nothing to hold an update to.
-var ErrUnsigned = errors.New("selfupdate: this copy of Motty is not signed by a developer certificate, so an update cannot be checked against it")
+var ErrUnsigned = errors.New("selfupdate: this copy of Octays is not signed by a developer certificate, so an update cannot be checked against it")
 
 // ErrNotAccepted means the system refused to run the new version. A ticket that
 // is not stapled to the download, and a machine that cannot reach the notarization
@@ -94,7 +94,7 @@ func verifyMac(ctx context.Context, app string, want Identity) error {
 }
 
 // powershellSignature prints a program's Authenticode status and signer.
-const powershellSignature = `$s = Get-AuthenticodeSignature -LiteralPath $env:MOTTY_VERIFY; Write-Output $s.Status; if ($s.SignerCertificate) { Write-Output $s.SignerCertificate.Subject }`
+const powershellSignature = `$s = Get-AuthenticodeSignature -LiteralPath $env:OCTAYS_VERIFY; Write-Output $s.Status; if ($s.SignerCertificate) { Write-Output $s.SignerCertificate.Subject }`
 
 // parseSignature reads what powershellSignature printed.
 func parseSignature(output string) (status string, identity Identity) {
@@ -109,7 +109,7 @@ func parseSignature(output string) (status string, identity Identity) {
 }
 
 func windowsSignature(ctx context.Context, path string) (string, Identity, error) {
-	output, err := run(ctx, []string{"MOTTY_VERIFY=" + path}, "powershell.exe", "-NoProfile", "-NonInteractive", "-Command", powershellSignature)
+	output, err := run(ctx, []string{"OCTAYS_VERIFY=" + path}, "powershell.exe", "-NoProfile", "-NonInteractive", "-Command", powershellSignature)
 	if err != nil {
 		return "", Identity{}, fmt.Errorf("selfupdate: reading a signature: %s", firstLine(output))
 	}

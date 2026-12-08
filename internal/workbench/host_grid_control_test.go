@@ -142,7 +142,7 @@ func TestHostGridGroupDragThroughThePage(t *testing.T) {
 	}
 }
 
-// TestProductionDeclaresNoUIView keeps the grid on Control parts: Motty no longer
+// TestProductionDeclaresNoUIView keeps the grid on Control parts: Octays no longer
 // paints a surface through ui.View, so every page part is declared by the page
 // and routed by it.
 func TestProductionDeclaresNoUIView(t *testing.T) {

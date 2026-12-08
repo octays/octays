@@ -7,7 +7,7 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/ui"
 
-	"motty/internal/termsize"
+	"octays/internal/termsize"
 )
 
 // The spacing between terminal rows: how tall each line is drawn, as a percentage

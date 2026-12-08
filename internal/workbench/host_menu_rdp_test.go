@@ -5,8 +5,8 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/desktop"
-	"motty/internal/sshconn"
+	"octays/internal/desktop"
+	"octays/internal/sshconn"
 )
 
 func TestRDPHostMenuConnectAndDisconnectFollowTheConnection(t *testing.T) {

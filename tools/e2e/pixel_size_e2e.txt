@@ -13,8 +13,8 @@
 # everything by the difference.
 #
 #   (cd tools/e2esshd && go build -o /tmp/e2esshd-cells .) && /tmp/e2esshd-cells 2253 &
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
-#   MOTTY_LANG=en MOTTY_HEAD=/tmp/motty-head \
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
+#   OCTAYS_LANG=en OCTAYS_HEAD=/tmp/octays-head \
 #     python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/pixel_size_e2e.txt
 #
 # What to look for: WINSZ's pixel fields are the grid times a cell whose width

@@ -11,8 +11,8 @@ import (
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
-	"motty/internal/autofill"
-	"motty/internal/sshconn"
+	"octays/internal/autofill"
+	"octays/internal/sshconn"
 )
 
 func modalEventDriver(t *testing.T, state *State) *app.Driver {

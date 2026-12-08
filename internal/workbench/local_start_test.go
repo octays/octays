@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/term"
+	"octays/internal/term"
 )
 
 // realTempDir is a fresh folder spelled the way a shell started in it reports

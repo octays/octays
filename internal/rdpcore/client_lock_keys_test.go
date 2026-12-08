@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/rdpcore/protocol/mcs"
-	"motty/internal/rdpcore/protocol/pdu"
-	"motty/internal/rdpcore/protocol/tpkt"
-	"motty/internal/rdpcore/protocol/x224"
+	"octays/internal/rdpcore/protocol/mcs"
+	"octays/internal/rdpcore/protocol/pdu"
+	"octays/internal/rdpcore/protocol/tpkt"
+	"octays/internal/rdpcore/protocol/x224"
 )
 
 // synchronizeEvent reads the TS_INPUT_SYNCHRONIZE_EVENT at the end of a packet

@@ -15,8 +15,8 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/sftpclient"
-	"motty/internal/sshconn"
+	"octays/internal/sftpclient"
+	"octays/internal/sshconn"
 )
 
 // The file panel is a column a few hundred pixels wide (a side panel or a

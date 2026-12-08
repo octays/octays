@@ -7,10 +7,10 @@ import (
 	"strings"
 	"testing"
 
-	"motty/internal/ai/agent"
-	"motty/internal/ai/gate"
-	"motty/internal/ai/llm"
-	"motty/internal/ai/tools"
+	"octays/internal/ai/agent"
+	"octays/internal/ai/gate"
+	"octays/internal/ai/llm"
+	"octays/internal/ai/tools"
 )
 
 func queryNoteTest(t *testing.T, s *State, a tools.NoteQueryArgs) string {

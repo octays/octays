@@ -38,7 +38,7 @@ func runnerSystem(runner Runner) string {
 
 // probeMarker starts the probe command, so a caller (and a test server) can
 // tell the one engine discovery apart from the commands that follow it.
-const probeMarker = "# motty-container-runtime"
+const probeMarker = "# octays-container-runtime"
 
 func (r *systemRunner) RunCommand(ctx context.Context, command string, limit int) ([]byte, error) {
 	args, isEngine := strings.CutPrefix(command, "docker ")
@@ -200,7 +200,7 @@ func unixContainerCommand(system, args string, probe bool) string {
 	// keeps its answer, because a CLI that reaches no engine can take a second
 	// to fail and a listing must not pay that twice.
 	answers := func(c engineCandidate) string {
-		return c.condition + " && motty_engine_answers " + c.program
+		return c.condition + " && octays_engine_answers " + c.program
 	}
 	installed := func(c engineCandidate) string { return c.condition }
 	emit := func(chain *strings.Builder, keyword, condition, program string) {
@@ -215,9 +215,9 @@ func unixContainerCommand(system, args string, probe bool) string {
 	if probe {
 		chain.WriteString(probeMarker + "\n")
 	}
-	chain.WriteString(`motty_engine_answers() {
-motty_version=$("$1" version 2>&1) && return 0
-case "$motty_version" in
+	chain.WriteString(`octays_engine_answers() {
+octays_version=$("$1" version 2>&1) && return 0
+case "$octays_version" in
 *"permission denied"*) return 0 ;;
 esac
 return 1
@@ -233,7 +233,7 @@ return 1
 	// The marker must reach standard output: a command runner returns stdout
 	// only, so a stderr marker would be lost and the missing CLI would surface
 	// as a bare exit status instead.
-	chain.WriteString("else printf 'motty-docker-missing\\n'; exit 127; fi")
+	chain.WriteString("else printf 'octays-docker-missing\\n'; exit 127; fi")
 	return chain.String()
 }
 
@@ -254,34 +254,34 @@ const windowsCandidatePrelude = `$ErrorActionPreference='Continue'
 $ProgressPreference='SilentlyContinue'
 [Console]::OutputEncoding=New-Object System.Text.UTF8Encoding($false)
 $OutputEncoding=[Console]::OutputEncoding
-$mottyCandidates=@()
+$octaysCandidates=@()
 foreach ($name in @('docker','podman')) {
-  $mottyFound=Get-Command ($name+'.exe') -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-  if ($mottyFound) { $mottyCandidates+=$mottyFound.Source }
+  $octaysFound=Get-Command ($name+'.exe') -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($octaysFound) { $octaysCandidates+=$octaysFound.Source }
 }
 foreach ($root in @($env:ProgramW6432,$env:ProgramFiles)) {
   if ($root) {
-    $mottyPath=Join-Path $root 'Docker\Docker\resources\bin\docker.exe'
-    if (Test-Path -LiteralPath $mottyPath -PathType Leaf) { $mottyCandidates+=$mottyPath }
-    $mottyPath=Join-Path $root 'RedHat\Podman\podman.exe'
-    if (Test-Path -LiteralPath $mottyPath -PathType Leaf) { $mottyCandidates+=$mottyPath }
+    $octaysPath=Join-Path $root 'Docker\Docker\resources\bin\docker.exe'
+    if (Test-Path -LiteralPath $octaysPath -PathType Leaf) { $octaysCandidates+=$octaysPath }
+    $octaysPath=Join-Path $root 'RedHat\Podman\podman.exe'
+    if (Test-Path -LiteralPath $octaysPath -PathType Leaf) { $octaysCandidates+=$octaysPath }
   }
 }
 `
 
 const windowsContainerPrelude = windowsCandidatePrelude + `$docker=$null
 $engine=$null
-$mottySilent=$null
-foreach ($mottyCli in $mottyCandidates) {
-  if (!$mottySilent) { $mottySilent=$mottyCli }
-  $mottyOut=(& $mottyCli version 2>&1 | Out-String)
-  if ($LASTEXITCODE -eq 0 -or $mottyOut -match 'permission denied') { $docker=$mottyCli; break }
+$octaysSilent=$null
+foreach ($octaysCli in $octaysCandidates) {
+  if (!$octaysSilent) { $octaysSilent=$octaysCli }
+  $octaysOut=(& $octaysCli version 2>&1 | Out-String)
+  if ($LASTEXITCODE -eq 0 -or $octaysOut -match 'permission denied') { $docker=$octaysCli; break }
 }
-if (!$docker) { $docker=$mottySilent }
+if (!$docker) { $docker=$octaysSilent }
 if ($docker) {
   $engine=(Split-Path -Leaf $docker) -replace '\.exe$',''
 } else {
-  [Console]::WriteLine('motty-docker-missing'); exit 127
+  [Console]::WriteLine('octays-docker-missing'); exit 127
 }
 `
 
@@ -289,8 +289,8 @@ if ($docker) {
 // is looked up the same way the probe found it, but it is not asked `version`
 // again.
 func windowsEngineCommand(runtime Runtime, args string) string {
-	return windowsCandidatePrelude + `$mottyEngine='` + runtime.CLI() + `'
-$docker=$mottyCandidates | Where-Object { ((Split-Path -Leaf $_) -replace '\.exe$','') -eq $mottyEngine } | Select-Object -First 1
-if (!$docker) { [Console]::WriteLine('motty-docker-missing'); exit 127 }
+	return windowsCandidatePrelude + `$octaysEngine='` + runtime.CLI() + `'
+$docker=$octaysCandidates | Where-Object { ((Split-Path -Leaf $_) -replace '\.exe$','') -eq $octaysEngine } | Select-Object -First 1
+if (!$docker) { [Console]::WriteLine('octays-docker-missing'); exit 127 }
 & $docker ` + args + ` | ForEach-Object { [Console]::WriteLine([string]$_) }; exit $LASTEXITCODE`
 }

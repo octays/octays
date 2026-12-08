@@ -6,9 +6,9 @@ import (
 	"sync"
 	"testing"
 
-	"motty/internal/ai/gate"
-	"motty/internal/ai/llm"
-	"motty/internal/ai/tools"
+	"octays/internal/ai/gate"
+	"octays/internal/ai/llm"
+	"octays/internal/ai/tools"
 )
 
 // steerQueue hands out the scripted interjections one batch per call, the way

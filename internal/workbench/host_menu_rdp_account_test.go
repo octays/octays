@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/desktop"
+	"octays/internal/desktop"
 )
 
 func TestRDPHostMenuConnectsWithEditedAccountAfterDesktopSettingChange(t *testing.T) {

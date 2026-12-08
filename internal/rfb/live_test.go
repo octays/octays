@@ -12,35 +12,35 @@ import (
 	"time"
 )
 
-// The live tests talk to a real VNC server. They run only when MOTTY_VNC_ADDR
+// The live tests talk to a real VNC server. They run only when OCTAYS_VNC_ADDR
 // names one, because nothing in this repository starts it:
 //
-//	MOTTY_VNC_ADDR     host:port of the server
-//	MOTTY_VNC_USERNAME the system account, for a server that offers only Apple
+//	OCTAYS_VNC_ADDR     host:port of the server
+//	OCTAYS_VNC_USERNAME the system account, for a server that offers only Apple
 //	                   Remote Desktop authentication (macOS Screen Sharing)
-//	MOTTY_VNC_PASSWORD its VNC password; empty for a server without security
-//	MOTTY_VNC_DISPLAY  its X display (":2"), when the test runs on the server's
+//	OCTAYS_VNC_PASSWORD its VNC password; empty for a server without security
+//	OCTAYS_VNC_DISPLAY  its X display (":2"), when the test runs on the server's
 //	                   own machine: it then drives and inspects the desktop with
 //	                   xdotool and xrandr to prove input and updates have effect
-//	MOTTY_VNC_XEVLOG   a file an "xev -event keyboard -event button" window on
+//	OCTAYS_VNC_XEVLOG   a file an "xev -event keyboard -event button" window on
 //	                   that display writes to
 //
 // See tools/live/vnc_live.sh.
 
 func liveAddr(t *testing.T) string {
 	t.Helper()
-	addr := os.Getenv("MOTTY_VNC_ADDR")
+	addr := os.Getenv("OCTAYS_VNC_ADDR")
 	if addr == "" {
-		t.Skip("MOTTY_VNC_ADDR is not set: no live VNC server")
+		t.Skip("OCTAYS_VNC_ADDR is not set: no live VNC server")
 	}
 	return addr
 }
 
 func x(t *testing.T, name string, args ...string) string {
 	t.Helper()
-	display := os.Getenv("MOTTY_VNC_DISPLAY")
+	display := os.Getenv("OCTAYS_VNC_DISPLAY")
 	if display == "" {
-		t.Skip("MOTTY_VNC_DISPLAY is not set")
+		t.Skip("OCTAYS_VNC_DISPLAY is not set")
 	}
 	command := exec.Command(name, args...)
 	command.Env = append(os.Environ(), "DISPLAY="+display)
@@ -64,7 +64,7 @@ func liveConnect(t *testing.T, password string, encodings []int32) *liveSession 
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { conn.Close() })
-	client, err := Connect(conn, Config{Username: os.Getenv("MOTTY_VNC_USERNAME"), Password: password, Encodings: encodings})
+	client, err := Connect(conn, Config{Username: os.Getenv("OCTAYS_VNC_USERNAME"), Password: password, Encodings: encodings})
 	if err != nil {
 		t.Fatalf("connect: %v", err)
 	}
@@ -109,7 +109,7 @@ func (c *canvas) snapshot() (width, height int, pix []byte) {
 }
 
 func TestLiveEveryEncodingDrawsTheRealDesktop(t *testing.T) {
-	password := os.Getenv("MOTTY_VNC_PASSWORD")
+	password := os.Getenv("OCTAYS_VNC_PASSWORD")
 	for name, encodings := range map[string][]int32{
 		"default":      nil,
 		"raw":          {EncodingRaw, encodingDesktopSize},
@@ -132,14 +132,14 @@ func TestLiveEveryEncodingDrawsTheRealDesktop(t *testing.T) {
 }
 
 func TestLiveAuthentication(t *testing.T) {
-	addr, password := liveAddr(t), os.Getenv("MOTTY_VNC_PASSWORD")
+	addr, password := liveAddr(t), os.Getenv("OCTAYS_VNC_PASSWORD")
 	try := func(password string) error {
 		conn, err := net.DialTimeout("tcp", addr, 5*time.Second)
 		if err != nil {
 			t.Fatal(err)
 		}
 		defer conn.Close()
-		_, err = Connect(conn, Config{Username: os.Getenv("MOTTY_VNC_USERNAME"), Password: password})
+		_, err = Connect(conn, Config{Username: os.Getenv("OCTAYS_VNC_USERNAME"), Password: password})
 		return err
 	}
 	if password == "" {
@@ -160,11 +160,11 @@ func TestLiveAuthentication(t *testing.T) {
 }
 
 func TestLiveWindowMovesAreDrawnAndPointerAndKeysReachTheDesktop(t *testing.T) {
-	logPath := os.Getenv("MOTTY_VNC_XEVLOG")
+	logPath := os.Getenv("OCTAYS_VNC_XEVLOG")
 	if logPath == "" {
-		t.Skip("MOTTY_VNC_XEVLOG is not set")
+		t.Skip("OCTAYS_VNC_XEVLOG is not set")
 	}
-	password := os.Getenv("MOTTY_VNC_PASSWORD")
+	password := os.Getenv("OCTAYS_VNC_PASSWORD")
 	for name, encodings := range map[string][]int32{"zrle": {EncodingZRLE, encodingDesktopSize}, "hextile": {EncodingHextile, encodingDesktopSize}, "raw": {EncodingRaw, encodingDesktopSize}} {
 		t.Run(name, func(t *testing.T) {
 			live := liveConnect(t, password, encodings)
@@ -187,10 +187,10 @@ func TestLiveWindowMovesAreDrawnAndPointerAndKeysReachTheDesktop(t *testing.T) {
 			// Linux test machine, reads a PointerEvent as 12 bytes (a 16-bit button
 			// mask and two scroll deltas) instead of 6, so it never completes a
 			// standard one and drops the connection at the next: set
-			// MOTTY_VNC_POINTER=1 only for a server that does not do that. Pointer
+			// OCTAYS_VNC_POINTER=1 only for a server that does not do that. Pointer
 			// buttons and the wheel are proven against TigerVNC through the headless
 			// application (docs/remote-desktop.md).
-			if os.Getenv("MOTTY_VNC_POINTER") != "" {
+			if os.Getenv("OCTAYS_VNC_POINTER") != "" {
 				live.client.SendPointer(600, 450, 0)
 				live.client.SendPointer(610, 460, 1<<2)
 				live.client.SendPointer(610, 460, 0)
@@ -235,10 +235,10 @@ func TestLiveWindowMovesAreDrawnAndPointerAndKeysReachTheDesktop(t *testing.T) {
 }
 
 func TestLiveDesktopSizeChange(t *testing.T) {
-	if os.Getenv("MOTTY_VNC_RESIZE") == "" {
-		t.Skip("MOTTY_VNC_RESIZE is not set")
+	if os.Getenv("OCTAYS_VNC_RESIZE") == "" {
+		t.Skip("OCTAYS_VNC_RESIZE is not set")
 	}
-	live := liveConnect(t, os.Getenv("MOTTY_VNC_PASSWORD"), nil)
+	live := liveConnect(t, os.Getenv("OCTAYS_VNC_PASSWORD"), nil)
 	defer live.client.Close()
 	live.waitFor(t, "a drawn desktop", func() bool { return live.sink.distinct() >= 2 })
 	x(t, "xrandr", "--fb", "1280x800")

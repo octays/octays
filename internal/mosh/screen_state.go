@@ -5,7 +5,7 @@ import (
 	"maps"
 	"slices"
 
-	"motty/internal/term"
+	"octays/internal/term"
 )
 
 // screenState is one complete host-side terminal state: the screen a host diff

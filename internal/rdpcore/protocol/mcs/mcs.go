@@ -8,7 +8,7 @@ import (
 	"io"
 	"log/slog"
 
-	"motty/internal/rdpcore/protocol/ber"
+	"octays/internal/rdpcore/protocol/ber"
 )
 
 // compile-time check: ensure bytes.Buffer satisfies io.ByteWriter for BER perf

@@ -13,13 +13,13 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/sftpclient"
+	"octays/internal/sftpclient"
 )
 
 func openSFTPPagePreview(t *testing.T, state *State) *headless.Session {
 	t.Helper()
 	view, err := headless.Open(state.WindowConfig(app.Config{
-		Title: "Motty SFTP page", Width: 1400, Height: 900, Tree: Tree(),
+		Title: "Octays SFTP page", Width: 1400, Height: 900, Tree: Tree(),
 		Paint: state.Paint, OnPointer: state.Pointer, OnKey: state.Key, OnShortcut: state.Shortcut, OnScroll: state.Scroll, OnResize: state.Resize,
 		TextInput: func(context app.TextInputContext) *app.TextInput {
 			if input := state.SFTPInput(context); input != nil {

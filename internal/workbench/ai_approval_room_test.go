@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"motty/internal/ai/risk"
+	"octays/internal/ai/risk"
 )
 
 // approvalRoomState is a panel whose history and message box both compete with

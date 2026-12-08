@@ -7,13 +7,13 @@
 # on 7897 and logs every CONNECT target.
 #
 #   (cd tools/e2esshd && go build -o /tmp/e2esshd .)
-#   mkdir -p /tmp/motty-proxy-e2e-bin
-#   printf '#!/bin/sh\nfor arg do last=$arg; done\nport=${last##*:}\nlsof -nP -a -iTCP:$port -sTCP:LISTEN >/tmp/motty-ss-listeners || exit 1\nif grep -Eq "TCP [^ ]+->" /tmp/motty-ss-listeners || ! grep -Eq "TCP 127[.]0[.]0[.]1:$port " /tmp/motty-ss-listeners; then exit 1; fi\nprintf "LISTEN 0 128 127.0.0.1:%%s 0.0.0.0:*\\n" "$port"\n' > /tmp/motty-proxy-e2e-bin/ss
-#   chmod +x /tmp/motty-proxy-e2e-bin/ss
-#   E2E_ALLOW_EXEC=1 PATH=/tmp/motty-proxy-e2e-bin:$PATH /tmp/e2esshd 2222 &
-#   python3 tools/e2e/recording_http_proxy.py --listen-port 48997 --upstream 127.0.0.1:7897 --log /tmp/motty-proxy.log &
+#   mkdir -p /tmp/octays-proxy-e2e-bin
+#   printf '#!/bin/sh\nfor arg do last=$arg; done\nport=${last##*:}\nlsof -nP -a -iTCP:$port -sTCP:LISTEN >/tmp/octays-ss-listeners || exit 1\nif grep -Eq "TCP [^ ]+->" /tmp/octays-ss-listeners || ! grep -Eq "TCP 127[.]0[.]0[.]1:$port " /tmp/octays-ss-listeners; then exit 1; fi\nprintf "LISTEN 0 128 127.0.0.1:%%s 0.0.0.0:*\\n" "$port"\n' > /tmp/octays-proxy-e2e-bin/ss
+#   chmod +x /tmp/octays-proxy-e2e-bin/ss
+#   E2E_ALLOW_EXEC=1 PATH=/tmp/octays-proxy-e2e-bin:$PATH /tmp/e2esshd 2222 &
+#   python3 tools/e2e/recording_http_proxy.py --listen-port 48997 --upstream 127.0.0.1:7897 --log /tmp/octays-proxy.log &
 #   make head
-#   MOTTY_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/local_proxy_e2e.txt
+#   OCTAYS_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/local_proxy_e2e.txt
 
 click "Search"
 type tester@127.0.0.1:2222
@@ -38,7 +38,7 @@ waitfor "Setup command copied" 5000
 settle 300
 key cmd+v enter
 settle 300
-type printf "PROXY_ACTIVE=%s\n" "$MOTTY_PROXY_ACTIVE"
+type printf "PROXY_ACTIVE=%s\n" "$OCTAYS_PROXY_ACTIVE"
 key enter
 waitfor "PROXY_ACTIVE=1" 3000
 
@@ -63,7 +63,7 @@ click "Proxy settings"
 key escape
 settle 300
 
-type download_dir=$(mktemp -d /tmp/motty-local-proxy-downloads.XXXXXX) && route_before=$(route -n get default | awk '/gateway:/{print $2}') && printf "DOWNLOAD_%s=%s ROUTE_BEFORE=%s\n" DIR "$download_dir" "$route_before"
+type download_dir=$(mktemp -d /tmp/octays-local-proxy-downloads.XXXXXX) && route_before=$(route -n get default | awk '/gateway:/{print $2}') && printf "DOWNLOAD_%s=%s ROUTE_BEFORE=%s\n" DIR "$download_dir" "$route_before"
 key enter
 waitfor "DOWNLOAD_DIR=" 3000
 type GIT_CONFIG_GLOBAL=/dev/null git -c http.proxy=http://127.0.0.1:1 ls-remote https://github.com/mattn/go-isatty.git >/dev/null 2>&1 || printf "UNREACHABLE_PROXY_%s\n" GIT_FAILED
@@ -100,7 +100,7 @@ waitfor "Restore command copied" 2000
 settle 300
 key cmd+v enter
 settle 300
-type printf "PROXY_RESTORED=%s HTTP=%s\n" "${MOTTY_PROXY_ACTIVE-unset}" "${http_proxy-unset}"
+type printf "PROXY_RESTORED=%s HTTP=%s\n" "${OCTAYS_PROXY_ACTIVE-unset}" "${http_proxy-unset}"
 key enter
 waitfor "PROXY_RESTORED=unset HTTP=unset" 3000
 

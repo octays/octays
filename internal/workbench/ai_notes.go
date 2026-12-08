@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 
-	"motty/internal/ai/tools"
+	"octays/internal/ai/tools"
 )
 
 // References capture user focus and stable identities; they do not restrict tools.

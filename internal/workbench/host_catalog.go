@@ -10,7 +10,7 @@ import (
 	"strings"
 
 	"github.com/vivaui/viva/text/collation"
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 const (
@@ -19,7 +19,7 @@ const (
 	maxHostTagRunes          = 32
 )
 
-const hostCatalogFormat = "motty-host-catalog"
+const hostCatalogFormat = "octays-host-catalog"
 
 type hostIcon uint8
 

@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/ai/agent"
-	"motty/internal/ai/llm"
+	"octays/internal/ai/agent"
+	"octays/internal/ai/llm"
 )
 
 // A question the assistant raises on its own must not stack its drawer over the

@@ -14,7 +14,7 @@ import (
 	"github.com/pkg/sftp"
 	"golang.org/x/crypto/ssh"
 
-	"motty/internal/scpclient"
+	"octays/internal/scpclient"
 )
 
 // scpRemote is the file backend for a server without an SFTP subsystem. Every

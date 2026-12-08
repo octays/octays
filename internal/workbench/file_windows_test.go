@@ -19,9 +19,9 @@ import (
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/filecontent"
-	"motty/internal/i18n"
-	"motty/internal/sftpclient"
+	"octays/internal/filecontent"
+	"octays/internal/i18n"
+	"octays/internal/sftpclient"
 )
 
 func TestDocumentWindowNativeTextInputAndLayoutAtDisplayScales(t *testing.T) {
@@ -82,7 +82,7 @@ func TestDocumentWindowNativeTextInputAndLayoutAtDisplayScales(t *testing.T) {
 			if d.confirm != "" || !d.dirty() {
 				t.Fatal("cancel discarded edits")
 			}
-			if dir := os.Getenv("MOTTY_DOCUMENT_SCREENSHOT_DIR"); dir != "" {
+			if dir := os.Getenv("OCTAYS_DOCUMENT_SCREENSHOT_DIR"); dir != "" {
 				os.MkdirAll(dir, 0700)
 				view.Resize(801, 601)
 				view.Rest()
@@ -240,7 +240,7 @@ func TestDocumentLocalSavePreservesBytesAndRejectsExternalChanges(t *testing.T) 
 		if err := saveLocalDocument(location, raw, revision); !errors.Is(err, sftpclient.ErrRemoteChanged) {
 			t.Fatal("external update overwritten", err)
 		}
-		files, _ := filepath.Glob(filepath.Join(filepath.Dir(location), ".motty-edit-*"))
+		files, _ := filepath.Glob(filepath.Join(filepath.Dir(location), ".octays-edit-*"))
 		if len(files) != 0 {
 			t.Fatal("temporary file leaked")
 		}
@@ -439,7 +439,7 @@ func TestDocumentWindowSharesTabsAndPreservesEachDocument(t *testing.T) {
 		if len(tabs) != 2 || len(closes) < 1 || !foundDirty || !foundCloseLabel {
 			t.Fatalf("tab strip tabs=%d closes=%d dirtyLabel=%v closeLabel=%v", len(tabs), len(closes), foundDirty, foundCloseLabel)
 		}
-		if dir := os.Getenv("MOTTY_DOCUMENT_SCREENSHOT_DIR"); dir != "" {
+		if dir := os.Getenv("OCTAYS_DOCUMENT_SCREENSHOT_DIR"); dir != "" {
 			if err := os.MkdirAll(dir, 0700); err != nil {
 				t.Fatal(err)
 			}
@@ -590,7 +590,7 @@ func TestDocumentTabsUseSessionChromeAndScrollWhenTheyOverflow(t *testing.T) {
 		math.Abs(float64(first.Height-second.Height)) > .01 {
 		t.Fatalf("file tabs do not share session-tab geometry: first=%+v second=%+v", first, second)
 	}
-	if dir := os.Getenv("MOTTY_DOCUMENT_SCREENSHOT_DIR"); dir != "" {
+	if dir := os.Getenv("OCTAYS_DOCUMENT_SCREENSHOT_DIR"); dir != "" {
 		if err := os.MkdirAll(dir, 0700); err != nil {
 			t.Fatal(err)
 		}
@@ -614,7 +614,7 @@ func TestDocumentTabsUseSessionChromeAndScrollWhenTheyOverflow(t *testing.T) {
 	if !foundBar || manager.tabs.geometry.MaxOffsetX <= 0 {
 		t.Fatal("overflowing tabs did not expose a draggable horizontal scrollbar")
 	}
-	if dir := os.Getenv("MOTTY_DOCUMENT_SCREENSHOT_DIR"); dir != "" {
+	if dir := os.Getenv("OCTAYS_DOCUMENT_SCREENSHOT_DIR"); dir != "" {
 		if err := view.Screenshot(filepath.Join(dir, "document-tabs-overflow-hover.png")); err != nil && !errors.Is(err, headless.ErrNoRenderer) {
 			t.Fatal(err)
 		}
@@ -878,7 +878,7 @@ func TestDocumentImageAndUnsavedConfirmationAtDisplayScales(t *testing.T) {
 			if math.Abs(float64(d.ui.imageGeometry.Image.Width)*scale-64) > .01 {
 				t.Fatal("image actual size changed with DPI")
 			}
-			if dir := os.Getenv("MOTTY_DOCUMENT_SCREENSHOT_DIR"); dir != "" {
+			if dir := os.Getenv("OCTAYS_DOCUMENT_SCREENSHOT_DIR"); dir != "" {
 				view.Screenshot(filepath.Join(dir, fmt.Sprintf("image-%.2f-%t.png", scale, light)))
 			}
 			d.image = nil
@@ -905,7 +905,7 @@ func TestDocumentImageAndUnsavedConfirmationAtDisplayScales(t *testing.T) {
 					}
 				}
 			}
-			if dir := os.Getenv("MOTTY_DOCUMENT_SCREENSHOT_DIR"); dir != "" {
+			if dir := os.Getenv("OCTAYS_DOCUMENT_SCREENSHOT_DIR"); dir != "" {
 				view.Screenshot(filepath.Join(dir, fmt.Sprintf("confirm-%.2f-%t.png", scale, light)))
 			}
 			d.click(hitDocumentCancel)

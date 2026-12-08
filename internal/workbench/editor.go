@@ -4,19 +4,19 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"motty/internal/adb"
-	"motty/internal/desktop"
+	"octays/internal/adb"
+	"octays/internal/desktop"
 	"strconv"
 	"strings"
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
-	"motty/internal/charset"
-	"motty/internal/i18n"
-	"motty/internal/otp"
-	"motty/internal/serial"
-	"motty/internal/sshconfig"
-	"motty/internal/sshconn"
+	"octays/internal/charset"
+	"octays/internal/i18n"
+	"octays/internal/otp"
+	"octays/internal/serial"
+	"octays/internal/sshconfig"
+	"octays/internal/sshconn"
 )
 
 // hostEditor holds the New Host dialog state: one text editor per field.

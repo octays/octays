@@ -11,10 +11,10 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/i18n"
-	"motty/internal/remotestats"
-	"motty/internal/sshconn"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/i18n"
+	"octays/internal/remotestats"
+	"octays/internal/sshconn"
+	layoutcore "octays/internal/workspace"
 )
 
 func monitorFixture(t testing.TB) (*State, *Session) {
@@ -86,7 +86,7 @@ func TestMonitorUsesTheMacOSSamplerForADarwinServer(t *testing.T) {
 	session := state.contextSession()
 	session.host.System = sshconn.SystemDarwin
 	fake.streamCommand = func(ctx context.Context, command string, limit int, line func([]byte) bool) error {
-		if !strings.Contains(command, "# motty-stats-darwin-v1") {
+		if !strings.Contains(command, "# octays-stats-darwin-v1") {
 			t.Errorf("a Mac received %q", command)
 		}
 		return streamReadings(
@@ -95,7 +95,7 @@ func TestMonitorUsesTheMacOSSamplerForADarwinServer(t *testing.T) {
 		)(ctx, command, limit, line)
 	}
 	fake.runCommand = func(_ context.Context, command string, _ int) ([]byte, error) {
-		if !strings.Contains(command, "# motty-monitor-details-darwin-v1") {
+		if !strings.Contains(command, "# octays-monitor-details-darwin-v1") {
 			t.Errorf("a Mac received details command %q", command)
 		}
 		return []byte("info\t8\t0.5\t0.4\t0.3\t100\t24.5.0\ndisk\t1000\t400\t600\t40\t0\t/\n"), nil

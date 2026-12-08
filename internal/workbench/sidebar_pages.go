@@ -23,6 +23,8 @@ const (
 	navPageKnownHosts
 	navPageSnippets
 	navPageNotes
+	navPageStorage
+	navPageKubernetes
 	navPageCount
 )
 
@@ -69,6 +71,10 @@ func (page navPage) key() string {
 		return "snippets"
 	case navPageNotes:
 		return "notes"
+	case navPageKubernetes:
+		return "kubernetes"
+	case navPageStorage:
+		return "storage"
 	}
 	return ""
 }
@@ -134,6 +140,8 @@ var sidebarPages = [...]sidebarPage{
 	{navPageKnownHosts, hitKnownHosts, iconKnown, sectionKnownHosts},
 	{navPageSnippets, hitSnippets, iconSnippets, sectionSnippets},
 	{navPageNotes, hitNotes, iconNotebook, sectionNotes},
+	{navPageStorage, hitStorage, iconHardDrive, sectionStorage},
+	{navPageKubernetes, hitKubernetes, iconGlobe, sectionKubernetes},
 }
 
 // sidebarPageFor names a page's row in the table.
@@ -250,6 +258,10 @@ func (state *State) navPageLabel(page navPage) string {
 		return m.NavSnippets
 	case navPageNotes:
 		return state.noteText("Notes", "笔记")
+	case navPageKubernetes:
+		return "Kubernetes"
+	case navPageStorage:
+		return m.Storage.Title
 	}
 	return ""
 }

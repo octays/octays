@@ -12,7 +12,7 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
 	"github.com/vivaui/viva/text"
-	"motty/internal/serial"
+	"octays/internal/serial"
 )
 
 // consoleHosts are the host types whose terminal has no handshake for the

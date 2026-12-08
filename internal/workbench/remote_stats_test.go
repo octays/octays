@@ -9,8 +9,8 @@ import (
 	"time"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/remotestats"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/remotestats"
+	layoutcore "octays/internal/workspace"
 )
 
 // Two readings a second apart from a server 37.5% busy that uses 3 of 8 GiB and
@@ -53,7 +53,7 @@ func TestRemoteStatsRunOnlyAfterExplicitOptInAndStopCleanly(t *testing.T) {
 	state, _, fake, _ := liveSession(t)
 	stream := streamReadings(statsReadings...)
 	fake.streamCommand = func(ctx context.Context, command string, limit int, line func([]byte) bool) error {
-		if !strings.Contains(command, "# motty-stats-v2") {
+		if !strings.Contains(command, "# octays-stats-v2") {
 			t.Errorf("unexpected monitor command %q", command)
 		}
 		return stream(ctx, command, limit, line)

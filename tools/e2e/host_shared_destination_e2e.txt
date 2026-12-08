@@ -2,8 +2,8 @@
 # second host at an existing address saves, and only the same name at the same address is
 # refused as a repeat.
 #
-#   go build -tags vivahead,dev -o /tmp/motty-head ./cmd/motty
-#   MOTTY_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/host_shared_destination_e2e.txt
+#   go build -tags vivahead,dev -o /tmp/octays-head ./cmd/octays
+#   OCTAYS_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/host_shared_destination_e2e.txt
 # lang: en
 click "New Host"
 settle 400

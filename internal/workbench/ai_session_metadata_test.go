@@ -6,11 +6,11 @@ import (
 	"strings"
 	"testing"
 
-	"motty/internal/ai/agent"
-	"motty/internal/ai/gate"
-	"motty/internal/ai/llm"
-	"motty/internal/ai/tools"
-	"motty/internal/sshconn"
+	"octays/internal/ai/agent"
+	"octays/internal/ai/gate"
+	"octays/internal/ai/llm"
+	"octays/internal/ai/tools"
+	"octays/internal/sshconn"
 )
 
 func TestAISessionMetadataAliasesReconnectAndCatalog(t *testing.T) {

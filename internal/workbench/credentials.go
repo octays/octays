@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
@@ -321,7 +321,7 @@ func (state *State) declareCredentialDialog(c ui.C) {
 	})
 	dialog.Body(func() {
 		ui.Column(c).Height(bodyHeight).PadSides(2, 4, 0, 4).Children(func() {
-			state.credentialField(c, hitCredentialName, &form.nameField, m.Name, m.NamePlaceholder, 62, false)
+			state.credentialField(c, hitCredentialName, &form.nameField, m.Name, m.NamePlaceholder, 62, false, ui.MaxLength(maxCredentialName))
 			state.credentialField(c, hitCredentialUser, &form.userField, m.User, m.UserPlaceholder, 62, false)
 			placeholder := ""
 			if form.editing != "" {
@@ -354,7 +354,7 @@ func (state *State) declareCredentialDialog(c ui.C) {
 // credentialField declares one labelled field of the shared-password dialog in
 // the same row rhythm components.BeginField gives it. A secret field gets the
 // eye button that swaps bullets for text.
-func (state *State) credentialField(c ui.C, id gfx.ID, field *ui.Field, title, placeholder string, height float32, secret bool) {
+func (state *State) credentialField(c ui.C, id gfx.ID, field *ui.Field, title, placeholder string, height float32, secret bool, opts ...ui.Option) {
 	theme := c.Theme()
 	m := theme.Metrics
 	gap := m.GapItem / 2
@@ -362,7 +362,7 @@ func (state *State) credentialField(c ui.C, id gfx.ID, field *ui.Field, title, p
 	field.Secure = secret && !form.passwordShown
 	ui.Column(c).Height(height).MarginSides(0, 0, 6, 0).Children(func() {
 		ui.Text(c, title).FontSize(m.FontSizeM).Weight(gfx.WeightMedium).Color(theme.Foreground).LineHeight(m.FontSizeM + 4).Ellipsis()
-		box := ui.TextField(c, field, title, placeholder, ui.WithID(id)).Height(m.ControlHeight).MarginSides(gap, 0, 0, 0)
+		box := ui.TextField(c, field, title, placeholder, append(opts, ui.WithID(id))...).Height(m.ControlHeight).MarginSides(gap, 0, 0, 0)
 		if secret {
 			icon, label := lucideIcons[iconEye], state.messages.ShowSecret
 			if form.passwordShown {

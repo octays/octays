@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 func TestTheLightFollowsTheSession(t *testing.T) {

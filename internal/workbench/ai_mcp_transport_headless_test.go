@@ -11,8 +11,8 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/ai/gate"
-	"motty/internal/i18n"
+	"octays/internal/ai/gate"
+	"octays/internal/i18n"
 )
 
 func TestMCPTransportSectionsAndConsentThroughNativeInput(t *testing.T) {
@@ -50,7 +50,7 @@ func TestMCPTransportSectionsAndConsentThroughNativeInput(t *testing.T) {
 				shot := func(name string) {
 					t.Helper()
 					view.Rest()
-					if directory := os.Getenv("MOTTY_MCP_LAYOUT_SCREENSHOTS"); directory != "" && scale == 1 {
+					if directory := os.Getenv("OCTAYS_MCP_LAYOUT_SCREENSHOTS"); directory != "" && scale == 1 {
 						if err := os.MkdirAll(directory, 0700); err != nil {
 							t.Fatal(err)
 						}

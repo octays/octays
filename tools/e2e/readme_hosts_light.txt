@@ -1,10 +1,10 @@
 # The README's light-appearance shot (assets/readme-hosts-light.png): the same
 # host catalog as readme_hosts.txt, drawn with the light palette.
 #
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
-#   MOTTY_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/readme_hosts_light.txt
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
+#   OCTAYS_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/readme_hosts_light.txt
 #
-# The appearance is chosen in Settings, not by the `appearance` line alone: Motty
+# The appearance is chosen in Settings, not by the `appearance` line alone: Octays
 # opens pinned to dark and ignores the system appearance until the reader asks
 # for another look, so `appearance light` on its own changes nothing visible.
 # The light palette comes from Settings > Appearance > Theme > Light.

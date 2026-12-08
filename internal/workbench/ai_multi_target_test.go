@@ -8,11 +8,11 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/ai/agent"
-	"motty/internal/ai/llm"
-	"motty/internal/ai/store"
-	"motty/internal/sshconn"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/ai/agent"
+	"octays/internal/ai/llm"
+	"octays/internal/ai/store"
+	"octays/internal/sshconn"
+	layoutcore "octays/internal/workspace"
 )
 
 // multiTargetWorld has three connected terminals: the first is a tab of its

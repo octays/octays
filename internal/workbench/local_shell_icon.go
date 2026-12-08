@@ -5,9 +5,9 @@ import (
 	"strings"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/localshell"
-	"motty/internal/sshconn"
-	"motty/internal/workbench/icons"
+	"octays/internal/localshell"
+	"octays/internal/sshconn"
+	"octays/internal/workbench/icons"
 )
 
 // A local terminal wears the mark of the shell it runs: PowerShell, CMD and

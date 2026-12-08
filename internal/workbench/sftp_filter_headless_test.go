@@ -100,7 +100,7 @@ func TestSFTPFilterRemoteHeadlessFlow(t *testing.T) {
 
 	var fallback app.TextInput
 	preview, err := headless.Open(app.Config{
-		Title: "Motty SFTP P0", Width: 1400, Height: 900, Tree: Tree(),
+		Title: "Octays SFTP P0", Width: 1400, Height: 900, Tree: Tree(),
 		Paint: state.Paint, OnPointer: state.Pointer, OnKey: state.Key, OnShortcut: state.Shortcut, OnScroll: state.Scroll, OnResize: state.Resize,
 		TextInput: func(context app.TextInputContext) *app.TextInput {
 			if input := state.SFTPInput(context); input != nil {
@@ -178,7 +178,7 @@ func TestSFTPFilterRemoteHeadlessFlow(t *testing.T) {
 	if editor := state.EditorFor(hitSFTPPath); editor == nil || !strings.HasSuffix(editor.String(), "x") {
 		t.Fatalf("typing after path shortcut did not reach path editor: %v", editor)
 	}
-	if dir := os.Getenv("MOTTY_SFTP_P0_SCREENSHOTS"); dir != "" {
+	if dir := os.Getenv("OCTAYS_SFTP_P0_SCREENSHOTS"); dir != "" {
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			t.Fatal(err)
 		}

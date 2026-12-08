@@ -3,7 +3,7 @@ package workbench
 import (
 	"errors"
 	"fmt"
-	"motty/internal/charset"
+	"octays/internal/charset"
 	"os"
 	"path"
 	"path/filepath"
@@ -11,7 +11,7 @@ import (
 	"strings"
 
 	"github.com/vivaui/viva/components"
-	"motty/internal/sftpclient"
+	"octays/internal/sftpclient"
 )
 
 // Only explicit navigation starts a request. Publishing or refreshing a listing

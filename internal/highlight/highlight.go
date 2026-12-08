@@ -364,7 +364,7 @@ func markWords(line []byte, marks []Color, words [][]byte, color Color) bool {
 	return any
 }
 
-// Preset is a rule Motty ships: ID names it in a saved file, where the user's
+// Preset is a rule Octays ships: ID names it in a saved file, where the user's
 // choices for it (its color, whether it is on, an edited pattern) are kept, so a
 // later version can improve the rule the user left alone.
 type Preset struct {

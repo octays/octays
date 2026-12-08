@@ -75,11 +75,11 @@ var (
 	override     int64
 )
 
-// overrideLimit is a fixed limit in bytes from MOTTY_MEMORY_LIMIT_MIB, for
+// overrideLimit is a fixed limit in bytes from OCTAYS_MEMORY_LIMIT_MIB, for
 // measuring a build or a machine without changing the policy. Zero when unset.
 func overrideLimit() int64 {
 	overrideOnce.Do(func() {
-		value := os.Getenv("MOTTY_MEMORY_LIMIT_MIB")
+		value := os.Getenv("OCTAYS_MEMORY_LIMIT_MIB")
 		if value == "" {
 			return
 		}
@@ -103,7 +103,7 @@ func Current() int64 {
 
 // Apply gives the runtime the soft limit for the pictures shown (see
 // ForDesktops), or removes the limit when there are none. A fixed
-// MOTTY_MEMORY_LIMIT_MIB overrides the argument. Applying the same limit twice
+// OCTAYS_MEMORY_LIMIT_MIB overrides the argument. Applying the same limit twice
 // does nothing.
 func Apply(limit int64) {
 	if fixed := overrideLimit(); fixed > 0 {

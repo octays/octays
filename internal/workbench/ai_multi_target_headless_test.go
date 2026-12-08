@@ -11,19 +11,19 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/ai/agent"
-	"motty/internal/i18n"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/ai/agent"
+	"octays/internal/i18n"
+	layoutcore "octays/internal/workspace"
 )
 
 // TestMultiTargetScreenshots paints the target list with several connections
 // ticked, the trigger that summarizes them, and the split-terminal rename. It
-// only writes pictures, and only when MOTTY_AI_TARGET_SCREENSHOTS names a
+// only writes pictures, and only when OCTAYS_AI_TARGET_SCREENSHOTS names a
 // directory.
 func TestMultiTargetScreenshots(t *testing.T) {
-	dir := os.Getenv("MOTTY_AI_TARGET_SCREENSHOTS")
+	dir := os.Getenv("OCTAYS_AI_TARGET_SCREENSHOTS")
 	if dir == "" {
-		t.Skip("set MOTTY_AI_TARGET_SCREENSHOTS to write the pictures")
+		t.Skip("set OCTAYS_AI_TARGET_SCREENSHOTS to write the pictures")
 	}
 	state := multiTargetWorld(t, quietModel{"ok"})
 	state.setLanguage(i18n.Chinese)
@@ -90,9 +90,9 @@ func TestMultiTargetScreenshots(t *testing.T) {
 	shot("split-terminal-rename.png")
 }
 
-// shotScale is the display scale of the pictures, 2 unless MOTTY_SHOT_SCALE says otherwise.
+// shotScale is the display scale of the pictures, 2 unless OCTAYS_SHOT_SCALE says otherwise.
 func shotScale() float64 {
-	if value, err := strconv.ParseFloat(os.Getenv("MOTTY_SHOT_SCALE"), 64); err == nil && value > 0 {
+	if value, err := strconv.ParseFloat(os.Getenv("OCTAYS_SHOT_SCALE"), 64); err == nil && value > 0 {
 		return value
 	}
 	return 2

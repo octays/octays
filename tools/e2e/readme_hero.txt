@@ -6,11 +6,11 @@
 #   (cd tools/e2esshd && go build -o /tmp/e2esshd .) && /tmp/e2esshd 2222 &
 #   export SFTP_ROOT=<the "sftp root" path e2esshd prints>
 #   python3 tools/e2e/hero_fixture.py "$SFTP_ROOT"
-#   home=$(mktemp -d); mkdir -p "$home/motty-data"
-#   go run ./tools/e2e/heroseed "$home/motty-data/ai.db" "$SFTP_ROOT/logs/app.log"
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
+#   home=$(mktemp -d); mkdir -p "$home/octays-data"
+#   go run ./tools/e2e/heroseed "$home/octays-data/ai.db" "$SFTP_ROOT/logs/app.log"
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
 #   sed "s|\$SFTP_ROOT|$SFTP_ROOT|g" tools/e2e/readme_hero.txt > /tmp/readme-hero.txt
-#   MOTTY_LANG=en python3 tools/headless_drive.py "$home" /tmp/readme-hero.txt
+#   OCTAYS_LANG=en python3 tools/headless_drive.py "$home" /tmp/readme-hero.txt
 #
 # The substitution is done with sed rather than left to the shell: the driver
 # sends each line to the app as typed, so $SFTP_ROOT would reach zsh unexpanded
@@ -20,8 +20,8 @@
 # fixture's log lines run to 80 characters, and a narrower terminal wraps them,
 # which reads as a broken log rather than a busy one.
 #
-# The seed has to land in <home>/motty-data/ai.db, not in an MOTTY_DATA_DIR of
-# its own: headless_drive.py sets MOTTY_DATA_DIR to <home>/motty-data and the
+# The seed has to land in <home>/octays-data/ai.db, not in an OCTAYS_DATA_DIR of
+# its own: headless_drive.py sets OCTAYS_DATA_DIR to <home>/octays-data and the
 # app reads the conversation from there.
 #
 # The host is saved rather than typed into the search box because the tab title

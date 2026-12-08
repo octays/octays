@@ -10,8 +10,8 @@
 #   python3 -m http.server 28080 --bind 127.0.0.1 &
 #   (cd tools/e2esshd && go build -o /tmp/e2esshd .)
 #   /tmp/e2esshd 2222 127.0.0.1:28080 &
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
-#   MOTTY_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/forward_tunnel_e2e.txt
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
+#   OCTAYS_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/forward_tunnel_e2e.txt
 #
 # While the script waits, a request to http://127.0.0.1:18080/ reaches the
 # service on 28080 through direct-tcpip. Nothing about that request touches the

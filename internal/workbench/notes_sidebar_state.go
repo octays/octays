@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/vivaui/viva/gfx"
-	layoutcore "motty/internal/workspace"
+	layoutcore "octays/internal/workspace"
 )
 
 // A non-nil object, including an empty one, marks the per-workspace format.

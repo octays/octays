@@ -9,11 +9,11 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/rdpcore/protocol/audin"
-	"motty/internal/rdpcore/protocol/dvc"
-	"motty/internal/rdpcore/protocol/sec"
-	"motty/internal/rdpcore/protocol/tpkt"
-	"motty/internal/rdpcore/protocol/x224"
+	"octays/internal/rdpcore/protocol/audin"
+	"octays/internal/rdpcore/protocol/dvc"
+	"octays/internal/rdpcore/protocol/sec"
+	"octays/internal/rdpcore/protocol/tpkt"
+	"octays/internal/rdpcore/protocol/x224"
 )
 
 func TestSendClientInfoSetsAudioCaptureFlag(t *testing.T) {

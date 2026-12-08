@@ -9,8 +9,8 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/app"
-	"motty/internal/keyidentity"
-	"motty/internal/sshconn"
+	"octays/internal/keyidentity"
+	"octays/internal/sshconn"
 )
 
 func TestTabbyVaultChooserUnlocksAndSavesMissingPasswords(t *testing.T) {
@@ -153,7 +153,7 @@ func TestTabbyPasswordHostImportsWithoutCredentialPreview(t *testing.T) {
 	}
 }
 
-func TestTabbyMigratesLocalKeyAndKeepsMottyPassphrase(t *testing.T) {
+func TestTabbyMigratesLocalKeyAndKeepsOctaysPassphrase(t *testing.T) {
 	const passphrase = "fixture-key-passphrase"
 	key := writeWorkbenchIdentity(t, "tabby identity", passphrase)
 	keyBytes, err := os.ReadFile(key)
@@ -217,7 +217,7 @@ func TestTabbyMigratesLocalKeyAndKeepsMottyPassphrase(t *testing.T) {
 		t.Fatal("the key import saved a password absent from the config")
 	}
 	if _, found := vaultValue(t, state, passphraseSecretName(ref)); found {
-		t.Fatal("the key import saved a passphrase Motty did not have")
+		t.Fatal("the key import saved a passphrase Octays did not have")
 	}
 	if err := state.secrets.vault.Set(passphraseSecretName(key), passphrase); err != nil {
 		t.Fatal(err)

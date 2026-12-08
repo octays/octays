@@ -3,8 +3,8 @@ package workbench
 import (
 	"encoding/json"
 	"github.com/vivaui/viva/text"
-	"motty/internal/ai/agent"
-	"motty/internal/ai/llm"
+	"octays/internal/ai/agent"
+	"octays/internal/ai/llm"
 	"strings"
 	"testing"
 )

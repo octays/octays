@@ -5,8 +5,8 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/sftpclient"
-	"motty/internal/workbench/icons"
+	"octays/internal/sftpclient"
+	"octays/internal/workbench/icons"
 )
 
 // A symbolic link is drawn as what it points at, not as the chain the link

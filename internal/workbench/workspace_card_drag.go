@@ -4,7 +4,7 @@ import (
 	"slices"
 
 	"github.com/vivaui/viva/gfx"
-	layoutcore "motty/internal/workspace"
+	layoutcore "octays/internal/workspace"
 )
 
 func (state *State) workspaceCardsPointer(event gfx.PointerEvent) (gfx.EventResult, bool) {

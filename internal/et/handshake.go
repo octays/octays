@@ -88,7 +88,7 @@ func readProto(r io.Reader, limit int) ([]byte, error) {
 // setup runs the connection handshake over conn. The returned response is
 // final, and the challenge it answered is kept for the reset proof.
 func (c *Client) setup(conn net.Conn) (*connectResponse, error) {
-	request := connectRequest{clientID: c.cfg.ID, version: protocolVersion, supportsChallenge: true, software: "motty"}
+	request := connectRequest{clientID: c.cfg.ID, version: protocolVersion, supportsChallenge: true, software: "octays"}
 	if err := writeProto(conn, request.marshal(), maxHandshakeProto); err != nil {
 		return nil, err
 	}

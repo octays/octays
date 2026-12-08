@@ -96,12 +96,12 @@ func TestSelectedLinuxWorkerSkipsGPUProcessAndPreservesOtherReadings(t *testing.
 	}
 	dir := t.TempDir()
 	marker := filepath.Join(dir, "gpu-called")
-	tool := "#!/bin/sh\nprintf called >> \"$MOTTY_TEST_GPU_MARKER\"\nprintf '0, GPU-A, Test GPU, 50, 1024, 2048, 60, 100, 200, 30\\n'\n"
+	tool := "#!/bin/sh\nprintf called >> \"$OCTAYS_TEST_GPU_MARKER\"\nprintf '0, GPU-A, Test GPU, 50, 1024, 2048, 60, 100, 200, 30\\n'\n"
 	if err := os.WriteFile(filepath.Join(dir, "nvidia-smi"), []byte(tool), 0700); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
-	t.Setenv("MOTTY_TEST_GPU_MARKER", marker)
+	t.Setenv("OCTAYS_TEST_GPU_MARKER", marker)
 	for _, m := range []Metrics{Memory, GPUs} {
 		w := StartWithInterval(Local{}, nil, 1, m)
 		select {

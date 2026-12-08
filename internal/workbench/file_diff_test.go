@@ -273,7 +273,7 @@ func TestDocumentSaveConfirmationAndDiffLayoutAtDisplayScales(t *testing.T) {
 					t.Fatal(err)
 				}
 				assertDocumentHitsInside(t, view, 641, 421, hitDocumentCancel, hitDocumentSaveDirect)
-				if dir := os.Getenv("MOTTY_DOCUMENT_SCREENSHOT_DIR"); dir != "" {
+				if dir := os.Getenv("OCTAYS_DOCUMENT_SCREENSHOT_DIR"); dir != "" {
 					if err := os.MkdirAll(dir, 0o700); err != nil {
 						t.Fatal(err)
 					}
@@ -310,7 +310,7 @@ func TestDocumentSaveConfirmationAndDiffLayoutAtDisplayScales(t *testing.T) {
 					t.Fatalf("missing the save menu's compare row: %+v", view.Snapshot().Hits)
 				}
 				assertDocumentSplitSaveButton(t, view)
-				if dir := os.Getenv("MOTTY_DOCUMENT_SCREENSHOT_DIR"); dir != "" {
+				if dir := os.Getenv("OCTAYS_DOCUMENT_SCREENSHOT_DIR"); dir != "" {
 					appearance := "dark"
 					if light {
 						appearance = "light"
@@ -359,7 +359,7 @@ func TestDocumentSaveConfirmationAndDiffLayoutAtDisplayScales(t *testing.T) {
 						t.Fatal(err)
 					}
 				}
-				if dir := os.Getenv("MOTTY_DOCUMENT_SCREENSHOT_DIR"); dir != "" {
+				if dir := os.Getenv("OCTAYS_DOCUMENT_SCREENSHOT_DIR"); dir != "" {
 					var input gfx.Rect
 					for _, hit := range diffView.Snapshot().Hits {
 						if hit.ID == hitDocumentInput {

@@ -11,9 +11,9 @@ import (
 
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/ai/gate"
-	"motty/internal/ai/llm"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/ai/gate"
+	"octays/internal/ai/llm"
+	layoutcore "octays/internal/workspace"
 )
 
 func (state *State) aiWatchTarget(ctx context.Context, run *aiRun, done <-chan struct{}) {

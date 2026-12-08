@@ -7,7 +7,7 @@ import (
 	"github.com/vivaui/viva/base"
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/ai/store"
+	"octays/internal/ai/store"
 )
 
 func aiScrollbarPanel(t testing.TB) *State {

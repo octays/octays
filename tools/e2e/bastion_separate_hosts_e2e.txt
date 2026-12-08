@@ -6,7 +6,7 @@
 #
 #   cd tools/e2esshd && go build -o /tmp/e2esshd . && cd ../..
 #   /tmp/e2esshd 2391 >/tmp/e2esshd.log 2>&1 &
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
 #   python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/bastion_separate_hosts_e2e.txt
 #
 # 跑完后 /tmp/e2esshd.log 恰有两行 `connection user=tester`：两个主机各一条，

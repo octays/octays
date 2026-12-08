@@ -17,7 +17,7 @@ import (
 // own at the size it was made in, so a program that drew a full screen looks as
 // it did. Nothing in that terminal reaches the machine: it has no shell, and its
 // clipboard, notification, link and reply paths are left unwired, so a
-// recording cannot make Motty write anywhere. The clock runs only while the
+// recording cannot make Octays write anywhere. The clock runs only while the
 // recording plays; a paused or finished playback schedules no frames.
 
 var playbackHits = tree.Feature("recording-playback")
@@ -107,7 +107,7 @@ func (state *State) chooseRecording() {
 	}
 	paths, err := state.options.OpenFiles(app.OpenFileOptions{
 		Title:   state.messages.RecordingOpen,
-		Filters: []app.FileFilter{{Name: "Terminal recording", Pattern: "*.cast;*.mottyrec"}},
+		Filters: []app.FileFilter{{Name: "Terminal recording", Pattern: "*.cast;*.octaysrec"}},
 	})
 	if errors.Is(err, app.ErrCanceled) || err == nil && len(paths) == 0 {
 		return

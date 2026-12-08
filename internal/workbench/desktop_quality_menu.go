@@ -3,7 +3,7 @@ package workbench
 import (
 	"github.com/vivaui/viva/ui"
 
-	"motty/internal/desktop"
+	"octays/internal/desktop"
 )
 
 // The quality menu of a remote desktop's bar: the same choices as the host

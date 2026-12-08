@@ -10,7 +10,7 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/i18n"
+	"octays/internal/i18n"
 )
 
 // dialogRowHits returns the list rows a dialog paints, in order.
@@ -193,8 +193,13 @@ func TestSidebarSettingsReorderMovesThePages(t *testing.T) {
 	if len(pages) != len(sidebarPages) {
 		t.Fatalf("the dialog offers %d pages, want all %d, Hosts included", len(pages), len(sidebarPages))
 	}
-	last := len(pages) - 1
-	state.moveSidebarPage(last, 1)
+	notes := 0
+	for index, page := range pages {
+		if page.page == navPageNotes {
+			notes = index
+		}
+	}
+	state.moveSidebarPage(notes, 1)
 	rows := state.navPages()
 	if rows[1].page != navPageNotes {
 		t.Fatalf("the moved row is %v, want notes", rows[1].page)
@@ -213,7 +218,7 @@ func TestSidebarSettingsReorderMovesThePages(t *testing.T) {
 		t.Fatalf("restored order %v, want %v", restored.navOrderKeys(), keys)
 	}
 
-	state.moveSidebarPage(1, last+1)
+	state.moveSidebarPage(1, notes+1) // insert before the original successor
 	if state.navRows != nil || state.navOrderKeys() != nil {
 		t.Fatal("moving the rows back to the table's order did not clear the saved order")
 	}
@@ -229,7 +234,7 @@ func TestSidebarOrderCleansASavedOrder(t *testing.T) {
 	for _, item := range state.navPages() {
 		got = append(got, item.page)
 	}
-	want := []navPage{navPageNotes, navPageHosts, navPageSnippets, navPageWorkspaces, navPageMonitor, navPageSessionLogs, navPageKeychain, navPageProxies, navPageForwards, navPageKnownHosts}
+	want := []navPage{navPageNotes, navPageHosts, navPageSnippets, navPageWorkspaces, navPageMonitor, navPageSessionLogs, navPageKeychain, navPageProxies, navPageForwards, navPageKnownHosts, navPageStorage, navPageKubernetes}
 	if !slices.Equal(got, want) {
 		t.Fatalf("cleaned order %v, want %v", got, want)
 	}

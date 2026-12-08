@@ -16,9 +16,9 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/ai/agent"
-	"motty/internal/ai/gate"
-	"motty/internal/ai/tools"
+	"octays/internal/ai/agent"
+	"octays/internal/ai/gate"
+	"octays/internal/ai/tools"
 )
 
 type installedFixtureBackend struct {
@@ -41,7 +41,7 @@ func TestForeignCLIConfigSentinel(t *testing.T) {
 // Opt-in uses installed CLI binaries but an isolated home and a fake loopback
 // model endpoint: no real account, credential, login, or inference is used.
 func TestInstalledCLIIsolation(t *testing.T) {
-	if os.Getenv("MOTTY_TEST_INSTALLED_CLI") != "1" {
+	if os.Getenv("OCTAYS_TEST_INSTALLED_CLI") != "1" {
 		t.Skip("opt-in installed CLI compatibility test")
 	}
 	for _, kind := range []string{"codex-cli", "claude-code-cli"} {
@@ -90,7 +90,7 @@ func TestInstalledCLIIsolation(t *testing.T) {
 				first := requests == 1
 				callName, callNamespace := "", ""
 				for _, tool := range req.Tools {
-					if tool.Type == "namespace" && strings.HasPrefix(tool.Name, "mcp__motty_") {
+					if tool.Type == "namespace" && strings.HasPrefix(tool.Name, "mcp__octays_") {
 						for _, fn := range tool.Tools {
 							if fn.Type != "function" || fn.Name != "list_sessions" {
 								violation += "; unexpected scoped function: " + fn.Name
@@ -108,10 +108,10 @@ func TestInstalledCLIIsolation(t *testing.T) {
 							continue
 						}
 						names = append(names, tool.Name)
-						if strings.HasPrefix(tool.Name, "mcp__motty_") {
+						if strings.HasPrefix(tool.Name, "mcp__octays_") {
 							callName = tool.Name
 						}
-						if !strings.HasPrefix(tool.Name, "mcp__motty_") || !strings.HasSuffix(tool.Name, "__list_sessions") {
+						if !strings.HasPrefix(tool.Name, "mcp__octays_") || !strings.HasSuffix(tool.Name, "__list_sessions") {
 							violation += "; unexpected native tool: " + tool.Name
 						}
 					} else {
@@ -182,7 +182,7 @@ func TestInstalledCLIIsolation(t *testing.T) {
 				t.Error(violation)
 			}
 			if _, err := os.Stat(marker); !os.IsNotExist(err) {
-				t.Fatal("inherited MCP/hook/notification executed outside Motty Gate")
+				t.Fatal("inherited MCP/hook/notification executed outside Octays Gate")
 			}
 			if err != nil {
 				t.Fatal("installed CLI fixture failed", err)

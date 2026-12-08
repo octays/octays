@@ -8,12 +8,12 @@ import (
 	"strings"
 	"testing"
 
-	"motty/internal/cloudsync"
+	"octays/internal/cloudsync"
 )
 
 // The test binary stands in for gh: it answers `gh auth token --hostname H` the
 // way the real one does, so the tests run the same way on every platform.
-const fakeGHMode = "MOTTY_FAKE_GH_MODE"
+const fakeGHMode = "OCTAYS_FAKE_GH_MODE"
 
 func TestMain(m *testing.M) {
 	switch mode := os.Getenv(fakeGHMode); {
@@ -72,7 +72,7 @@ func TestTheGitHubCLILoginBacksUpWithoutAStoredToken(t *testing.T) {
 }
 
 // A login the user switches or refreshes in gh applies to the next sync without
-// restarting Motty, which only holds if the token is asked for again each time.
+// restarting Octays, which only holds if the token is asked for again each time.
 func TestTheGitHubCLITokenIsReadAgainForEveryOperation(t *testing.T) {
 	server, _ := newFakeGitHub(t)
 	client, err := New(Config{GitHubCLI: true, APIBase: server.URL}, nil)

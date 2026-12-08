@@ -84,11 +84,11 @@ func TestHostKeyInstallCommandPOSIX(t *testing.T) {
 		home := t.TempDir()
 		dir := filepath.Join(home, ".ssh")
 		file := filepath.Join(dir, "authorized_keys")
-		run(t, home, 0, "motty-key-installed\n")
+		run(t, home, 0, "octays-key-installed\n")
 		check(t, file, key)
 		mode(t, dir, 0700)
 		mode(t, file, 0600)
-		run(t, home, 0, "motty-key-already-present\n")
+		run(t, home, 0, "octays-key-already-present\n")
 		check(t, file, key)
 	})
 
@@ -98,7 +98,7 @@ func TestHostKeyInstallCommandPOSIX(t *testing.T) {
 		restricted := append([]byte("restrict,command=\"echo only this\" "), bytes.TrimSpace(key)...)
 		restricted = append(restricted, []byte(" existing comment\r\n")...)
 		write(t, file, restricted)
-		run(t, home, 0, "motty-key-already-present\n")
+		run(t, home, 0, "octays-key-already-present\n")
 		check(t, file, restricted)
 	})
 
@@ -108,9 +108,9 @@ func TestHostKeyInstallCommandPOSIX(t *testing.T) {
 		original := bytes.TrimSpace(ssh.MarshalAuthorizedKey(testDeploySigner(t).PublicKey()))
 		write(t, file, original)
 		want := append(append(bytes.Clone(original), '\n'), key...)
-		run(t, home, 0, "motty-key-installed\n")
+		run(t, home, 0, "octays-key-installed\n")
 		check(t, file, want)
-		run(t, home, 0, "motty-key-already-present\n")
+		run(t, home, 0, "octays-key-already-present\n")
 		check(t, file, want)
 	})
 
@@ -121,20 +121,20 @@ func TestHostKeyInstallCommandPOSIX(t *testing.T) {
 		original := append(bytes.Clone(other), '\n')
 		write(t, file, original)
 		want := append(bytes.Clone(original), key...)
-		run(t, home, 0, "motty-key-installed\n")
+		run(t, home, 0, "octays-key-installed\n")
 		check(t, file, want)
-		run(t, home, 0, "motty-key-already-present\n")
+		run(t, home, 0, "octays-key-already-present\n")
 		check(t, file, want)
 	})
 
 	t.Run("stale lock directory from an older version does not block", func(t *testing.T) {
 		home := t.TempDir()
 		dir := makeSSHDir(t, home)
-		lock := filepath.Join(dir, ".motty-authorized-keys.lock")
+		lock := filepath.Join(dir, ".octays-authorized-keys.lock")
 		if err := os.Mkdir(lock, 0700); err != nil {
 			t.Fatal(err)
 		}
-		run(t, home, 0, "motty-key-installed\n")
+		run(t, home, 0, "octays-key-installed\n")
 		if info, err := os.Stat(lock); err == nil && info.IsDir() {
 			t.Fatal("the stale lock directory was not removed")
 		}

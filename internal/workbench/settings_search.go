@@ -4,7 +4,7 @@ import (
 	"strings"
 	"time"
 
-	"motty/internal/i18n"
+	"octays/internal/i18n"
 
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
@@ -186,7 +186,6 @@ func (state *State) eachSettingsEntry(add func(settingsEntry)) {
 		add(settingsEntry{category: category, label: label, description: description, anchor: anchor})
 	}
 	row(settingsGeneral, m.SettingsLanguage, "")
-	rowSearch(settingsGeneral, m.SettingsInterface, "", "terminal only minimal focus warp interface mode")
 	row(settingsGeneral, m.SettingsTabDoubleClick, "")
 	row(settingsGeneral, m.SettingsTabNumbers, "")
 	row(settingsGeneral, m.SettingsTabNumberKeys, m.SettingsTabNumberKeysDescription)
@@ -258,6 +257,8 @@ func (state *State) eachSettingsEntry(add func(settingsEntry)) {
 	row(settingsTerminal, tools.RightClickPasteRow, tools.RightClickPasteDescription)
 	row(settingsTerminal, tools.InputClickRow, tools.InputClickDescription)
 	row(settingsTerminal, tools.LinkPlainClickRow, tools.LinkPlainClickDescription)
+	row(settingsTerminal, "trzsz (trz/tsz)", tools.TransferDetection)
+	row(settingsTerminal, "ZMODEM (lrzsz · rz/sz)", tools.TransferDetection)
 	row(settingsTerminal, tools.BellRow, tools.BellDescription)
 	row(settingsTerminal, tools.TabTitleRow, tools.TabTitleDescription)
 	row(settingsTerminal, tools.PasteImageRow, tools.PasteImageDescription)
@@ -425,13 +426,6 @@ func (state *State) eachSettingsEntry(add func(settingsEntry)) {
 	row(settingsAbout, tools.GeneralUpdateSource, tools.GeneralUpdateSourceDescription)
 	row(settingsAbout, tools.GeneralUpdateStartup, tools.GeneralUpdateStartupDescription)
 	row(settingsAbout, tools.GeneralUpdate, tools.GeneralUpdateDescription)
-	row(settingsAbout, about.QQ, about.QQDescription)
-	row(settingsAbout, about.WeChat, about.WeChatDescription)
-	row(settingsAbout, about.Discord, "")
-	row(settingsAbout, about.Issues, "")
-	row(settingsAbout, about.Repo, "")
-	row(settingsAbout, about.Docs, "")
-	row(settingsAbout, about.Viva, "")
 }
 
 // previewSettingsResult moves the page to a result without leaving the search:

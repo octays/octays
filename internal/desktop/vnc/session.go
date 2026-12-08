@@ -7,8 +7,8 @@ import (
 	"net"
 	"sync"
 
-	"motty/internal/desktop"
-	"motty/internal/rfb"
+	"octays/internal/desktop"
+	"octays/internal/rfb"
 )
 
 // Session is a desktop.Session on a VNC connection.

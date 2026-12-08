@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/i18n"
+	"octays/internal/i18n"
 )
 
 func TestAboutBuildMetadataAndMissingInformation(t *testing.T) {
@@ -47,12 +47,10 @@ func TestAboutBuildMetadataAndMissingInformation(t *testing.T) {
 	}
 }
 
-func TestAboutShowsTheBuildAndOpensTheCommunityLinks(t *testing.T) {
+func TestAboutShowsBuildAndUpdatesWithoutExternalLinks(t *testing.T) {
 	state := newTestState(t, testOptions(t))
 	var copied string
 	state.options.SetClipboardText = func(value string) error { copied = value; return nil }
-	var opened []string
-	state.options.OpenURL = func(url string) error { opened = append(opened, url); return nil }
 
 	state.Click(hitSettings)
 	state.selectSettingsCategory(settingsAbout)
@@ -69,19 +67,19 @@ func TestAboutShowsTheBuildAndOpensTheCommunityLinks(t *testing.T) {
 	}
 	facts := aboutFacts()
 	tools := state.messages.Tools
-	for _, want := range []string{about.Tagline, about.InfoTitle, about.UpdateTitle, tools.GeneralUpdateStartup, tools.GeneralUpdate, about.CommunityTitle, about.ProjectTitle, about.QQ, about.WeChat, about.Discord, about.Viva, facts.platform, facts.runtime} {
+	for _, want := range []string{about.Tagline, about.InfoTitle, about.UpdateTitle, tools.GeneralUpdateStartup, tools.GeneralUpdate, facts.platform, facts.runtime} {
 		if !contains(texts, want) {
 			t.Errorf("the About page does not paint %q", want)
 		}
 	}
-	for _, id := range []gfx.ID{hitAboutCopyInfo, hitSettingsUpdateStartToggle, hitSettingsUpdateCheck, hitAboutQQ, hitAboutWeChat, hitAboutDiscord, hitAboutIssues, hitAboutRepo, hitAboutDocs, hitAboutViva} {
+	for _, id := range []gfx.ID{hitAboutCopyInfo, hitSettingsUpdateStartToggle, hitSettingsUpdateCheck} {
 		if _, ok := hitByID(&canvas, id); !ok {
 			t.Errorf("the About page does not paint %d", id)
 		}
 	}
 
 	state.Click(hitAboutCopyInfo)
-	for _, want := range []string{"Motty " + facts.version, "platform: " + facts.platform, "runtime: " + facts.runtime} {
+	for _, want := range []string{"Octays " + facts.version, "platform: " + facts.platform, "runtime: " + facts.runtime} {
 		if !strings.Contains(copied, want) {
 			t.Errorf("the copied version info %q does not name %q", copied, want)
 		}
@@ -103,22 +101,9 @@ func TestAboutShowsTheBuildAndOpensTheCommunityLinks(t *testing.T) {
 		t.Errorf("the copy button says %q on a new visit, want %q", hit.Label, about.CopyAction)
 	}
 
-	for _, link := range []struct {
-		id  gfx.ID
-		url string
-	}{
-		{hitAboutQQ, aboutQQURL},
-		{hitAboutWeChat, aboutWeChatURL},
-		{hitAboutDiscord, aboutDiscordURL},
-		{hitAboutIssues, aboutIssuesURL},
-		{hitAboutRepo, aboutRepoURL},
-		{hitAboutDocs, aboutDocsURL},
-		{hitAboutViva, aboutVivaURL},
-	} {
-		opened = nil
-		state.Click(link.id)
-		if len(opened) != 1 || opened[0] != link.url {
-			t.Errorf("%d opened %v, want %q", link.id, opened, link.url)
+	for _, hidden := range []string{about.CommunityTitle, about.ProjectTitle, about.QQ, about.WeChat, about.Discord, about.Issues, about.Repo, about.Docs, about.Viva} {
+		if contains(texts, hidden) {
+			t.Errorf("About still shows %q", hidden)
 		}
 	}
 }

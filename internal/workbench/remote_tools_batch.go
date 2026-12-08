@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"motty/internal/remotetools"
+	"octays/internal/remotetools"
 )
 
 func (state *State) checkedCount() int {

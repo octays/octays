@@ -5,8 +5,8 @@ import (
 	"strings"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/sftpclient"
-	"motty/internal/workbench/icons"
+	"octays/internal/sftpclient"
+	"octays/internal/workbench/icons"
 )
 
 // sftpExtensionIcons maps a lower-case extension to its file-type glyph. The

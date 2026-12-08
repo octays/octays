@@ -4,7 +4,7 @@ import (
 	"sync"
 	"time"
 
-	"motty/internal/cmdhistory"
+	"octays/internal/cmdhistory"
 )
 
 // historyClearJob is shared by windows using one history file. The worker owns

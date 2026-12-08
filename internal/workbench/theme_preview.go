@@ -6,10 +6,10 @@ import (
 	"github.com/vivaui/viva/ui"
 )
 
-const themePreviewSample = "\x1b[32mtudou@motty\x1b[0m:\x1b[34m~/project\x1b[0m $ ls\r\n" +
+const themePreviewSample = "\x1b[32mtudou@octays\x1b[0m:\x1b[34m~/project\x1b[0m $ ls\r\n" +
 	"\x1b[34mapp  docs  src\x1b[0m  \x1b[32mbuild.sh\x1b[0m  README.md\r\n" +
 	"\x1b[36mconfig.json\x1b[0m  \x1b[31marchive.tar.gz\x1b[0m  go.mod\r\n" +
-	"\x1b[32mtudou@motty\x1b[0m:\x1b[34m~/project\x1b[0m $ ll\r\n" +
+	"\x1b[32mtudou@octays\x1b[0m:\x1b[34m~/project\x1b[0m $ ll\r\n" +
 	"total 144K\r\n" +
 	"drwxr-xr-x  3 tudou tudou 4.0K Nov 28 14:30 \x1b[34mapp/\x1b[0m\r\n" +
 	"drwxr-xr-x  4 tudou tudou 4.0K Nov 28 14:30 \x1b[34mdocs/\x1b[0m\r\n" +
@@ -19,7 +19,7 @@ const themePreviewSample = "\x1b[32mtudou@motty\x1b[0m:\x1b[34m~/project\x1b[0m 
 	"-rw-r--r--  1 tudou tudou 1.2K Nov 28 14:34 \x1b[36mconfig.json\x1b[0m\r\n" +
 	"-rw-r--r--  1 tudou tudou 120K Nov 28 14:35 \x1b[31marchive.tar.gz\x1b[0m\r\n" +
 	"-rw-r--r--  1 tudou tudou  324 Nov 28 14:36 go.mod\r\n" +
-	"\x1b[32mtudou@motty\x1b[0m:\x1b[34m~/project\x1b[0m $ "
+	"\x1b[32mtudou@octays\x1b[0m:\x1b[34m~/project\x1b[0m $ "
 
 func (state *State) declareThemePreview(c ui.C) {
 	e := &state.themeEditor

@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/i18n"
+	"octays/internal/i18n"
 )
 
 // The footer gives the actions their room first, and the source picker what is

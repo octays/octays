@@ -15,7 +15,7 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/components"
-	"motty/internal/sftpclient"
+	"octays/internal/sftpclient"
 )
 
 // Editing a remote text file in the system's editor. The file is read through
@@ -413,7 +413,7 @@ func (state *State) externalEditResult(session *Session, view *sftpView, result 
 func (state *State) openInSystemEditor(session *Session, view *sftpView, remote string, content []byte, revision sftpclient.Revision, binary bool) {
 	m := state.messages.Tools
 	name := safeLocalName(remote)
-	dir, err := os.MkdirTemp("", "motty-edit-")
+	dir, err := os.MkdirTemp("", "octays-edit-")
 	if err != nil {
 		view.errorText = fmt.Sprintf(m.ExtEditOpenFailedFmt, name, err)
 		return

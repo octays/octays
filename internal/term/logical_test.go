@@ -261,7 +261,7 @@ func TestLogicalAccessorsRoundTripRetainedRows(t *testing.T) {
 func TestLogicalIdentityLeavesPhysicalRowsUnchanged(t *testing.T) {
 	screen := New(10, 4, 100)
 	screen.SetPromptToken("tok")
-	feed(screen, "\x1b]133;A;motty=tok\x07$ \x1b]133;B;motty=tok\x07")
+	feed(screen, "\x1b]133;A;octays=tok\x07$ \x1b]133;B;octays=tok\x07")
 	if !screen.AtPrompt() {
 		t.Fatal("the prompt marker no longer keeps AtPrompt set")
 	}
@@ -292,7 +292,7 @@ func TestLogicalIdentityLeavesPhysicalRowsUnchanged(t *testing.T) {
 		seen[id] = true
 	}
 
-	feed(screen, "\x1b]133;C;motty=tok\x07")
+	feed(screen, "\x1b]133;C;octays=tok\x07")
 	if screen.AtPrompt() {
 		t.Fatal("the command marker no longer clears AtPrompt")
 	}

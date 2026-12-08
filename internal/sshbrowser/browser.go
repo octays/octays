@@ -12,7 +12,7 @@ import (
 	"strings"
 	"sync"
 
-	"motty/internal/portforward"
+	"octays/internal/portforward"
 )
 
 // ErrBrowserNotFound means no supported browser executable was found.
@@ -64,7 +64,7 @@ func Start(dial portforward.DialFunc, family Family) (*Browser, error) {
 	if err != nil {
 		return nil, err
 	}
-	profile, err := os.MkdirTemp("", "motty-ssh-browser-")
+	profile, err := os.MkdirTemp("", "octays-ssh-browser-")
 	if err != nil {
 		return nil, fmt.Errorf("create browser profile: %w", err)
 	}

@@ -11,7 +11,7 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/localshell"
+	"octays/internal/localshell"
 )
 
 // profileFiles lists the names in the directory of path with the bytes of every
@@ -60,7 +60,7 @@ func elevatedState(t *testing.T, mutate func(*Options)) (*State, Options) {
 	t.Helper()
 	options := testOptions(t)
 	if err := saveState(options.StatePath, savedState{
-		Hosts: sampleHosts, TerminalFontSize: 21, StartupLocal: true, TerminalOnly: false,
+		Hosts: sampleHosts, TerminalFontSize: 21, StartupLocal: true,
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -158,7 +158,7 @@ func TestElevatedWindowHasNoAssistantNoSettingsAndNoWayBackToTheFullWindow(t *te
 	if state.settingsTab || state.activeSection == sectionSettings {
 		t.Fatal("settings opened in an elevated window")
 	}
-	state.chooseTerminalOnly(false)
+	state.Click(hitTerminalOnlyToggle) // no user-facing switch exists any more
 	if !state.terminalOnly {
 		t.Fatal("an elevated window left the terminal-only interface")
 	}
@@ -173,7 +173,7 @@ func TestElevatedWindowHasNoAssistantNoSettingsAndNoWayBackToTheFullWindow(t *te
 
 func TestElevatedWindowNamesItselfAsAdministrator(t *testing.T) {
 	state, _ := elevatedState(t, nil)
-	if got := state.WindowTitle("Motty"); got != "Motty ("+state.messages.Administrator+")" {
+	if got := state.WindowTitle("Octays"); got != "Octays ("+state.messages.Administrator+")" {
 		t.Fatalf("title = %q", got)
 	}
 	_, texts := paintedTexts(state)
@@ -181,7 +181,7 @@ func TestElevatedWindowNamesItselfAsAdministrator(t *testing.T) {
 		t.Fatalf("the window bar of an elevated window does not say %q: %q", state.messages.Administrator, texts)
 	}
 	ordinary := newTestState(t, testOptions(t))
-	if ordinary.WindowTitle("Motty") != "Motty" {
+	if ordinary.WindowTitle("Octays") != "Octays" {
 		t.Fatal("an ordinary window's title changed")
 	}
 	if _, texts := paintedTexts(ordinary); contains(texts, ordinary.messages.Administrator) {

@@ -1,7 +1,7 @@
 package workbench
 
 import (
-	layoutcore "motty/internal/workspace"
+	layoutcore "octays/internal/workspace"
 	"reflect"
 	"testing"
 )

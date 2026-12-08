@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/sftpclient"
+	"octays/internal/sftpclient"
 )
 
 func TestSFTPWindowQueueOrderAndOwnership(t *testing.T) {

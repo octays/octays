@@ -13,7 +13,7 @@ import (
 	"path"
 	"strings"
 
-	"motty/internal/cloudsync"
+	"octays/internal/cloudsync"
 )
 
 // Config says where the file is and who may touch it.
@@ -23,7 +23,7 @@ type Config struct {
 	URL      string
 	User     string
 	Password string
-	// Path is the file under URL, such as motty/backup.mottybak. Folders on the
+	// Path is the file under URL, such as octays/backup.octaysbak. Folders on the
 	// way are created on upload.
 	Path string
 	// AllowInsecureHTTP is the user's consent to HTTP outside loopback.
@@ -91,7 +91,7 @@ func (client *Client) do(ctx context.Context, method, address string, body []byt
 		return nil, err
 	}
 	request.SetBasicAuth(client.config.User, client.config.Password)
-	request.Header.Set("User-Agent", "motty")
+	request.Header.Set("User-Agent", "octays")
 	for key, value := range header {
 		request.Header.Set(key, value)
 	}

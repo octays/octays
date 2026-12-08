@@ -2,7 +2,7 @@ package workbench
 
 import (
 	"errors"
-	"motty/internal/configstore"
+	"octays/internal/configstore"
 	"strings"
 
 	"github.com/google/uuid"

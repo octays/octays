@@ -3,7 +3,7 @@
 # (cd tools/e2esshd && go build -o /tmp/e2esshd . && /tmp/e2esshd 2222).
 # Chinese labels.
 #
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
 #   python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/session_link_e2e.txt
 #
 # A running tab offers 重新连接 and 断开连接 after asking; 断开连接 keeps the tab with

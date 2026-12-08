@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """End to end: download over loopback SFTP, then reveal the actual local file.
 
-Builds a Viva headless Motty and tools/e2esshd in a throwaway directory. The
+Builds a Viva headless Octays and tools/e2esshd in a throwaway directory. The
 file-manager request is captured by Viva's driver; no real window is opened.
 Run from the repository root with `python3 tools/e2e/reveal_download_e2e.py`.
 """
@@ -25,11 +25,11 @@ def free_loopback_port() -> int:
 
 
 def verify() -> None:
-    with tempfile.TemporaryDirectory(prefix="motty-reveal-e2e-") as scratch:
+    with tempfile.TemporaryDirectory(prefix="octays-reveal-e2e-") as scratch:
         root = Path(scratch)
-        binary = root / "motty-head"
+        binary = root / "octays-head"
         server_binary = root / "e2esshd"
-        subprocess.run(["go", "build", "-tags", "vivahead,dev", "-o", str(binary), "./cmd/motty"], cwd=ROOT, check=True)
+        subprocess.run(["go", "build", "-tags", "vivahead,dev", "-o", str(binary), "./cmd/octays"], cwd=ROOT, check=True)
         subprocess.run(["go", "build", "-o", str(server_binary), "."], cwd=ROOT / "tools/e2esshd", check=True)
         port = free_loopback_port()
         env = dict(os.environ, TMPDIR=str(root))
@@ -42,8 +42,8 @@ def verify() -> None:
             home = root / "home"
             home.mkdir()
             download = home / "Downloads" / "alpha.txt"
-            shot = Path(os.environ.get("MOTTY_REVEAL_SHOT", str(root / "reveal.png")))
-            closed_shot = Path(os.environ.get("MOTTY_REVEAL_CLOSED_SHOT", str(root / "reveal-closed.png")))
+            shot = Path(os.environ.get("OCTAYS_REVEAL_SHOT", str(root / "reveal.png")))
+            closed_shot = Path(os.environ.get("OCTAYS_REVEAL_CLOSED_SHOT", str(root / "reveal-closed.png")))
             shot.parent.mkdir(parents=True, exist_ok=True)
             closed_shot.parent.mkdir(parents=True, exist_ok=True)
             script = root / "commands.txt"
@@ -77,7 +77,7 @@ def verify() -> None:
                 'settle 300',
                 'revealedpath',
             ]) + "\n")
-            drive_env = dict(env, MOTTY_HEAD=str(binary), MOTTY_LANG="en", VIVA_HEADLESS="1")
+            drive_env = dict(env, OCTAYS_HEAD=str(binary), OCTAYS_LANG="en", VIVA_HEADLESS="1")
             result = subprocess.run([sys.executable, str(ROOT / "tools/headless_drive.py"), str(home), str(script)],
                                     cwd=ROOT, env=drive_env, capture_output=True, text=True, timeout=90)
             print(result.stdout)

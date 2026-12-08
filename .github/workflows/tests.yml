@@ -10,15 +10,6 @@ permissions:
   contents: read
   pull-requests: read # the `changes` job lists a pull request's files
 
-# Viva is pinned to one commit so that a run of this workflow tests exactly one
-# Motty tree against exactly one framework tree. Before this pin, every job
-# checked out Viva's default branch, so rerunning the same Motty SHA after a
-# Viva push tested different code and could change a green result to red (or the
-# reverse) without any change on the Motty side. Move the pin in the same commit
-# that needs a newer Viva API; do not check out the default branch here.
-env:
-  VIVA_REF: 315b76a7aae4cb3c5703c2c3c2dd817c86aa0b35
-
 # A superseded pull-request run is cancelled: the newer push contains everything
 # the older one would have tested, and leaving the older run in place makes the
 # newer one wait for jobs it cannot use.
@@ -109,32 +100,27 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      # Motty's go.mod replaces Viva with the sibling ../viva checkout.
+      # The Viva frame is vendored in third_party, so one checkout is the whole build.
       - uses: actions/checkout@v7
         with:
-          path: motty
-      - uses: actions/checkout@v7
-        with:
-          repository: vivaui/viva
-          ref: ${{ env.VIVA_REF }}
-          path: viva
+          path: octays
       - uses: actions/setup-go@v7
         with:
-          go-version-file: motty/go.mod
-          cache-dependency-path: motty/go.sum
+          go-version-file: octays/go.mod
+          cache-dependency-path: octays/go.sum
       - name: Check formatting
-        working-directory: motty
+        working-directory: octays
         run: test -z "$(gofmt -l $(git ls-files '*.go'))"
       - name: Vet release build
-        working-directory: motty
+        working-directory: octays
         run: go vet ./...
       - name: Vet development components
-        working-directory: motty
+        working-directory: octays
         run: go vet -tags dev ./internal/workbench
       # No ticker, no file access while painting, no frame asked for forever,
       # unless the line says why with //appaudit:allow.
       - name: Idle and window-thread audit
-        working-directory: motty
+        working-directory: octays
         run: go run github.com/vivaui/viva/tools/appaudit ./cmd/... ./internal/...
 
   macos-transparency:
@@ -146,23 +132,19 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          path: motty
-      - uses: actions/checkout@v7
-        with:
-          repository: vivaui/viva
-          ref: ${{ env.VIVA_REF }}
-          path: viva
+          path: octays
       - uses: actions/setup-go@v7
         with:
-          go-version-file: motty/go.mod
-          cache-dependency-path: motty/go.sum
+          go-version-file: octays/go.mod
+          cache-dependency-path: octays/go.sum
       - name: Test native opacity and transparent screenshots without windows
-        working-directory: viva
+        # The frame's own tests run from the vendored fork the build replaces in.
+        working-directory: octays/third_party/github.com/vivaui/viva
         run: |
           go test -tags vivahead ./internal/platform/darwin -run '^TestNativeWindowOpacityPreservesBackgroundRedraw$' -count=1
           go test -tags vivahead ./headless -run '^TestScreenshotPreservesTransparencyAcrossFrames$' -count=1
       - name: Test transparent terminal redraws over loopback SSH
-        working-directory: motty
+        working-directory: octays
         shell: bash
         run: |
           set -euo pipefail
@@ -180,7 +162,7 @@ jobs:
             fi
             sleep 0.1
           done
-          MOTTY_TEST_TRANSPARENCY_SSH_PORT=2222 go test -tags vivahead ./internal/workbench \
+          OCTAYS_TEST_TRANSPARENCY_SSH_PORT=2222 go test -tags vivahead ./internal/workbench \
             -run '^TestHeadlessTransparentTerminal(ClearsPreviousFrames|LoopbackSSH)$' -count=1 -timeout 5m
 
   tests:
@@ -192,27 +174,22 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          path: motty
-      - uses: actions/checkout@v7
-        with:
-          repository: vivaui/viva
-          ref: ${{ env.VIVA_REF }}
-          path: viva
+          path: octays
       - uses: actions/setup-go@v7
         with:
-          go-version-file: motty/go.mod
-          cache-dependency-path: motty/go.sum
+          go-version-file: octays/go.mod
+          cache-dependency-path: octays/go.sum
       - name: Install mosh for the interop test
         run: sudo apt-get update && sudo apt-get install -y mosh
       - name: Test release build
-        working-directory: motty
+        working-directory: octays
         run: |
           # The workbench package is sharded below: run every other package
           # here, one parallel build of the whole set.
           go test $(go list ./... | grep -v '/internal/workbench$') -count=1 -timeout 20m
       # The patched x/crypto is a module of its own, so ./... above skips it.
       - name: Test the patched x/crypto
-        working-directory: motty/third_party/golang.org/x/crypto
+        working-directory: octays/third_party/golang.org/x/crypto
         run: go test ./ssh -count=1
 
   # The workbench package is one package that runs one test at a time, and the
@@ -232,22 +209,17 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          path: motty
-      - uses: actions/checkout@v7
-        with:
-          repository: vivaui/viva
-          ref: ${{ env.VIVA_REF }}
-          path: viva
+          path: octays
       - uses: actions/setup-go@v7
         with:
-          go-version-file: motty/go.mod
-          cache-dependency-path: motty/go.sum
+          go-version-file: octays/go.mod
+          cache-dependency-path: octays/go.sum
       - name: Test Logo color picker and persistence
         if: matrix.shard == 0
-        working-directory: motty
+        working-directory: octays
         run: go test ./internal/workbench -run '^Test(IconColor|ChinaRed|LogoColor)' -count=1 -timeout 3m
       - name: Test the workbench
-        working-directory: motty
+        working-directory: octays
         env:
           SHARD: ${{ matrix.shard }}
           SHARDS: 4
@@ -272,18 +244,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          path: motty
-      - uses: actions/checkout@v7
-        with:
-          repository: vivaui/viva
-          ref: ${{ env.VIVA_REF }}
-          path: viva
+          path: octays
       - uses: actions/setup-go@v7
         with:
-          go-version-file: motty/go.mod
-          cache-dependency-path: motty/go.sum
+          go-version-file: octays/go.mod
+          cache-dependency-path: octays/go.sum
       - name: Test development components
-        working-directory: motty
+        working-directory: octays
         run: make test-dev
 
   # The workbench tests above only run on Linux: they build everywhere, but no
@@ -333,25 +300,20 @@ jobs:
         run: git config --global core.autocrlf true
       - uses: actions/checkout@v7
         with:
-          path: motty
-      - uses: actions/checkout@v7
-        with:
-          repository: vivaui/viva
-          ref: ${{ env.VIVA_REF }}
-          path: viva
+          path: octays
       # The shards keep a build cache below. setup-go's key carries go.sum
       # alone, so every job sharing it would restore the same cache and only the
       # first to finish could ever store one — which is how the Windows jobs
       # came to rebuild this package from scratch on every run.
       - uses: actions/setup-go@v7
         with:
-          go-version-file: motty/go.mod
+          go-version-file: octays/go.mod
           cache: false
       - name: Restore the Go module cache
         uses: actions/cache@v6
         with:
           path: ~/go/pkg/mod
-          key: go-mod-Windows-${{ hashFiles('motty/go.sum') }}
+          key: go-mod-Windows-${{ hashFiles('octays/go.sum') }}
       - name: Restore the workbench build cache
         uses: actions/cache@v6
         with:
@@ -360,40 +322,40 @@ jobs:
           # binary, so whichever finishes first stores the cache the others
           # restore on the next run. A key per run keeps it following the
           # sources instead of freezing at the first save.
-          key: go-build-win-${{ hashFiles('motty/go.sum') }}-${{ github.run_id }}
+          key: go-build-win-${{ hashFiles('octays/go.sum') }}-${{ github.run_id }}
           restore-keys: |
-            go-build-win-${{ hashFiles('motty/go.sum') }}-
+            go-build-win-${{ hashFiles('octays/go.sum') }}-
             go-build-win-
       - name: Test Logo color picker and persistence
         if: matrix.shard == 0
-        working-directory: motty
+        working-directory: octays
         run: go test ./internal/workbench -run '^Test(IconColor|ChinaRed|LogoColor)' -count=1 -timeout 3m
       - name: Test Windows desktop icon resources and owned shortcuts
         if: matrix.shard == 0
-        working-directory: motty
-        run: go test ./cmd/motty -run '^TestDesktop' -count=1 -timeout 2m
+        working-directory: octays
+        run: go test ./cmd/octays -run '^TestDesktop' -count=1 -timeout 2m
       - name: Test remote tools platform handling
         if: matrix.shard == 0
-        working-directory: motty
+        working-directory: octays
         run: go test -short -run 'Test(Windows|Darwin|Docker)' ./internal/remotetools -count=1
       - name: Test the packages that read checked-out data
         if: matrix.shard == 0
-        working-directory: motty
+        working-directory: octays
         run: go test ./internal/completion ./internal/sshconfig -count=1
       - name: Test the Windows Pi launcher resolution
         if: matrix.shard == 0
-        working-directory: motty
+        working-directory: octays
         run: go test ./internal/ai/cli -run 'TestPi' -count=1
       - name: Test the Windows local terminal's ConPTY and portable update
         if: matrix.shard == 0
         shell: bash
-        working-directory: motty
+        working-directory: octays
         run: |
           go test ./internal/localshell -run 'TestBundledConPTY' -count=1 -timeout 5m
           go test ./internal/selfupdate -run 'TestSignedPortableUpgrade|TestPortableUpgradeRejects|TestWindowsPortable' -count=1 -timeout 5m
       - name: Test the workbench
         shell: bash
-        working-directory: motty
+        working-directory: octays
         env:
           SHARD: ${{ matrix.shard }}
           SHARDS: 5
@@ -433,25 +395,20 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          path: motty
-      - uses: actions/checkout@v7
-        with:
-          repository: vivaui/viva
-          ref: ${{ env.VIVA_REF }}
-          path: viva
+          path: octays
       # The race jobs keep a build cache of their own below: setup-go's key is
       # the go.sum hash alone, so the first job to save claims it and the race
       # artifacts, which take the longest to rebuild, would never be stored.
       - uses: actions/setup-go@v7
         with:
-          go-version-file: motty/go.mod
+          go-version-file: octays/go.mod
           cache: false
       - name: Restore the Go module cache
         uses: actions/cache@v6
         with:
           path: ~/go/pkg/mod
           # Modules for a given go.sum never change, so this key never does.
-          key: go-mod-${{ runner.os }}-${{ hashFiles('motty/go.sum') }}
+          key: go-mod-${{ runner.os }}-${{ hashFiles('octays/go.sum') }}
       - name: Restore this shard's race build cache
         uses: actions/cache@v6
         with:
@@ -464,13 +421,13 @@ jobs:
           # run and then to any group for the race standard library they share.
           # Keeping the whole set to about one gigabyte per run leaves room
           # under the repository's ten-gigabyte cache limit for the other jobs.
-          key: go-race-${{ matrix.cache }}-${{ hashFiles('motty/go.sum') }}-${{ github.run_id }}
+          key: go-race-${{ matrix.cache }}-${{ hashFiles('octays/go.sum') }}-${{ github.run_id }}
           restore-keys: |
-            go-race-${{ matrix.cache }}-${{ hashFiles('motty/go.sum') }}-
+            go-race-${{ matrix.cache }}-${{ hashFiles('octays/go.sum') }}-
             go-race-${{ matrix.cache }}-
             go-race-
       - name: Run the race detector
-        working-directory: motty
+        working-directory: octays
         env:
           SHARD: ${{ matrix.shard }}
           SHARDS: 4

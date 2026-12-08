@@ -15,8 +15,8 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/remotetools"
-	"motty/internal/sshconn"
+	"octays/internal/remotetools"
+	"octays/internal/sshconn"
 )
 
 // monitorProcessMenuFixture opens the panel on its process page with two known
@@ -49,7 +49,7 @@ func monitorProcessMenuFixture(t *testing.T) (*State, *Session, *headless.Sessio
 }
 
 // guardMarker is the acknowledgement token a process-guard command carries.
-var guardMarker = regexp.MustCompile(`motty-guard-[0-9a-f]{32}:`)
+var guardMarker = regexp.MustCompile(`octays-guard-[0-9a-f]{32}:`)
 
 func TestMonitorProcessRightClickCopiesThePID(t *testing.T) {
 	state, session, view := monitorProcessMenuFixture(t)
@@ -116,10 +116,10 @@ func TestMonitorProcessConfirmationRefusesReusedPID(t *testing.T) {
 	}
 	fake.mu.Lock()
 	fake.runCommand = func(_ context.Context, command string, _ int) ([]byte, error) {
-		if strings.Contains(command, "motty-process-guard") {
+		if strings.Contains(command, "octays-process-guard") {
 			return []byte(guardMarker.FindString(command) + "changed\n"), nil
 		}
-		if strings.Contains(command, "motty-process-identities") {
+		if strings.Contains(command, "octays-process-identities") {
 			return []byte("boot " + monitorGuardBoot + "\n812 9999\n"), nil
 		}
 		return nil, nil
@@ -138,7 +138,7 @@ func TestMonitorProcessConfirmationRefusesReusedPID(t *testing.T) {
 	defer fake.mu.Unlock()
 	guarded := ""
 	for _, call := range fake.commandCalls {
-		if strings.Contains(call, "motty-process-guard") {
+		if strings.Contains(call, "octays-process-guard") {
 			guarded = call
 		}
 	}
@@ -166,7 +166,7 @@ func TestMonitorProcessTerminateSignalsTheInstanceBehindThePID(t *testing.T) {
 	}
 	fake.mu.Lock()
 	fake.runCommand = func(_ context.Context, command string, _ int) ([]byte, error) {
-		if strings.Contains(command, "motty-process-identities") {
+		if strings.Contains(command, "octays-process-identities") {
 			return []byte("boot 12345678-1234-1234-1234-123456789abc\n812 4242\n"), nil
 		}
 		// The guard acknowledges with the random marker it generated, so the
@@ -290,14 +290,14 @@ func scriptMonitorProcessHost(t *testing.T, fake *fakeConn) {
 	fake.mu.Lock()
 	fake.runCommand = func(_ context.Context, command string, _ int) ([]byte, error) {
 		switch {
-		case strings.Contains(command, "motty-process-identities"):
+		case strings.Contains(command, "octays-process-identities"):
 			return []byte("boot " + monitorGuardBoot + "\n812 4242\n"), nil
 		case strings.Contains(command, "ps -e -o pid="):
 			return []byte("812 1 www-data S 0.7 1.2 131481 900000 01:02:03 nginx: worker process\n"), nil
-		case strings.Contains(command, "motty-process-command"):
+		case strings.Contains(command, "octays-process-command"):
 			cmdline := base64.StdEncoding.EncodeToString([]byte("nginx\x00-g\x00daemon\x00"))
-			return []byte("motty-command-before " + monitorGuardBoot + " 4242\n" + cmdline +
-				"\nmotty-command-after " + monitorGuardBoot + " 4242\n"), nil
+			return []byte("octays-command-before " + monitorGuardBoot + " 4242\n" + cmdline +
+				"\noctays-command-after " + monitorGuardBoot + " 4242\n"), nil
 		}
 		return nil, nil
 	}

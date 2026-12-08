@@ -12,8 +12,8 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/i18n"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/i18n"
+	layoutcore "octays/internal/workspace"
 )
 
 func TestSFTPToolbarCustomizationFromContextMenu(t *testing.T) {
@@ -62,7 +62,7 @@ func TestSFTPToolbarCustomizationFromContextMenu(t *testing.T) {
 			}
 			shot := func(name string) {
 				t.Helper()
-				if dir := os.Getenv("MOTTY_TOOLBAR_SCREENSHOT_DIR"); dir != "" {
+				if dir := os.Getenv("OCTAYS_TOOLBAR_SCREENSHOT_DIR"); dir != "" {
 					must(os.MkdirAll(dir, 0700))
 					must(view.Screenshot(filepath.Join(dir, fmt.Sprintf("sftp-%s-%g.png", name, scale))))
 				}

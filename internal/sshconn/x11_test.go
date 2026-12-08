@@ -13,7 +13,7 @@ import (
 
 	"golang.org/x/crypto/ssh"
 
-	"motty/internal/x11fwd"
+	"octays/internal/x11fwd"
 )
 
 // xauthFile is a one-entry Xauthority file for MIT-MAGIC-COOKIE-1.
@@ -30,7 +30,7 @@ func xauthFile(hostname, number string, cookie []byte) []byte {
 // environment that finds it, plus the cookie it will be sent.
 func localX(t *testing.T) (env x11fwd.Environ, setups <-chan x11fwd.Setup) {
 	t.Helper()
-	dir, err := os.MkdirTemp("", "motty-x11-")
+	dir, err := os.MkdirTemp("", "octays-x11-")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/rdpcore/protocol/tpkt"
-	"motty/internal/rdpcore/protocol/x224"
+	"octays/internal/rdpcore/protocol/tpkt"
+	"octays/internal/rdpcore/protocol/x224"
 )
 
 // negotiationServer answers X.224 connection requests with reply and records

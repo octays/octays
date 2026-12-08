@@ -10,7 +10,7 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/sessionimport"
+	"octays/internal/sessionimport"
 )
 
 func requireActionNotice(t *testing.T, state *State, detail string, kind components.ToastType) {

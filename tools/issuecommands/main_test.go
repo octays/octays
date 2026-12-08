@@ -43,7 +43,7 @@ type fake struct {
 func newFake(t *testing.T, respond func(args []string) (string, error)) (*github, *fake) {
 	t.Helper()
 	f := &fake{respond: respond}
-	gh := newGitHub("t8y2/motty", func(args ...string) (string, error) {
+	gh := newGitHub("t8y2/octays", func(args ...string) (string, error) {
 		f.calls = append(f.calls, args)
 		return f.respond(args)
 	})
@@ -84,7 +84,7 @@ func (f *fake) mentions(text string) bool {
 }
 
 func issueEnv(body, user string) environment {
-	return environment{number: 7, body: body, user: user, userType: "User", repo: "t8y2/motty"}
+	return environment{number: 7, body: body, user: user, userType: "User", repo: "t8y2/octays"}
 }
 
 func issueJSON(state string, logins ...string) string {
@@ -275,7 +275,7 @@ func TestClose(t *testing.T) {
 	t.Run("closes for the assignee with a merged pull request", func(t *testing.T) {
 		gh, f := newFake(t, closeResponder(func(args []string) string {
 			return closePage("OPEN", "main", []string{"alice"},
-				[]string{pullRequestSource(42, "MERGED", "main", "2026-10-26T03:00:00Z", "alice", "t8y2/motty")}, false, "")
+				[]string{pullRequestSource(42, "MERGED", "main", "2026-10-26T03:00:00Z", "alice", "t8y2/octays")}, false, "")
 		}))
 
 		status, err := handle(issueEnv("/close", "alice"), gh)
@@ -296,7 +296,7 @@ func TestClose(t *testing.T) {
 	t.Run("only the assignee can close", func(t *testing.T) {
 		gh, f := newFake(t, closeResponder(func(args []string) string {
 			return closePage("OPEN", "main", []string{"bob"},
-				[]string{pullRequestSource(42, "MERGED", "main", "2026-10-26T03:00:00Z", "alice", "t8y2/motty")}, false, "")
+				[]string{pullRequestSource(42, "MERGED", "main", "2026-10-26T03:00:00Z", "alice", "t8y2/octays")}, false, "")
 		}))
 
 		status, err := handle(issueEnv("/close", "alice"), gh)
@@ -316,10 +316,10 @@ func TestClose(t *testing.T) {
 			name   string
 			source string
 		}{
-			{"still open", pullRequestSource(42, "OPEN", "main", "", "alice", "t8y2/motty")},
-			{"another branch", pullRequestSource(42, "MERGED", "dev", "2026-10-26T03:00:00Z", "alice", "t8y2/motty")},
-			{"a fork", pullRequestSource(42, "MERGED", "main", "2026-10-26T03:00:00Z", "alice", "someone/motty")},
-			{"another author", pullRequestSource(42, "MERGED", "main", "2026-10-26T03:00:00Z", "bob", "t8y2/motty")},
+			{"still open", pullRequestSource(42, "OPEN", "main", "", "alice", "t8y2/octays")},
+			{"another branch", pullRequestSource(42, "MERGED", "dev", "2026-10-26T03:00:00Z", "alice", "t8y2/octays")},
+			{"a fork", pullRequestSource(42, "MERGED", "main", "2026-10-26T03:00:00Z", "alice", "someone/octays")},
+			{"another author", pullRequestSource(42, "MERGED", "main", "2026-10-26T03:00:00Z", "bob", "t8y2/octays")},
 		}
 		for _, test := range tests {
 			t.Run(test.name, func(t *testing.T) {
@@ -345,7 +345,7 @@ func TestClose(t *testing.T) {
 		gh, f := newFake(t, closeResponder(func(args []string) string {
 			if slices.Contains(args, "endCursor=PAGE2") {
 				return closePage("OPEN", "main", []string{"alice"},
-					[]string{pullRequestSource(42, "MERGED", "main", "2026-10-26T03:00:00Z", "alice", "t8y2/motty")}, false, "")
+					[]string{pullRequestSource(42, "MERGED", "main", "2026-10-26T03:00:00Z", "alice", "t8y2/octays")}, false, "")
 			}
 			return closePage("OPEN", "main", []string{"alice"}, nil, true, "PAGE2")
 		}))

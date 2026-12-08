@@ -11,7 +11,7 @@ import (
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/keymap"
-	"motty/internal/term"
+	"octays/internal/term"
 )
 
 func selectionState() (*State, *Session, terminalGeometry) {
@@ -1222,13 +1222,13 @@ func TestTheOwnersPromptTakesBackTheModesAKilledProgramLeft(t *testing.T) {
 		screen.Write([]byte("line\r\n"))
 	}
 	// A prompt, then a full-screen program arming the modes it wants.
-	screen.Write([]byte("\x1b]133;A;motty=tok\a$ \x1b]133;B;motty=tok\a\x1b]133;C;motty=tok\a"))
+	screen.Write([]byte("\x1b]133;A;octays=tok\a$ \x1b]133;B;octays=tok\a\x1b]133;C;octays=tok\a"))
 	screen.Write([]byte("\x1b[?1049h\x1b[?1003h\x1b[?1006h"))
 	// It is killed: no teardown arrives, and its modes are still armed.
 	if modes := screen.Modes(); !modes.AltScreen || modes.Mouse != term.MouseAny {
 		t.Fatalf("the program's modes were not taken: %+v", modes)
 	}
-	screen.Write([]byte("\x1b]133;D;130;motty=tok\a\x1b]133;A;motty=tok\a$ \x1b]133;B;motty=tok\a"))
+	screen.Write([]byte("\x1b]133;D;130;octays=tok\a\x1b]133;A;octays=tok\a$ \x1b]133;B;octays=tok\a"))
 
 	hit := terminalTestHit(state, session)
 	x, y := cellPoint(geometry, 2, 7, state.cellWidth, state.cellHeight)

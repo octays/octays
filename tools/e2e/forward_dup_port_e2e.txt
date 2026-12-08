@@ -63,7 +63,7 @@ settle 300
 click "添加转发"
 settle 1000
 expect count role:tab 0
-shot /tmp/motty-641-two-rules.png
+shot /tmp/octays-641-two-rules.png
 
 # 启动第一条:后台隧道完成主机密钥与密码,行状态到运行中。
 click id:forwards/forward-row/#1
@@ -83,7 +83,7 @@ click id:forwards/forward-row-start-stop/#2
 waitfor "已有转发使用该本地端口" 5000
 expect count role:tab 0
 settle 800
-shot /tmp/motty-641-conflict.png
+shot /tmp/octays-641-conflict.png
 
 # 停掉第一条,第二条即可启动,同一端口换它监听。密码未选择保存,所以
 # 第二条的后台隧道会再次询问。
@@ -98,5 +98,5 @@ key enter
 waitfor "运行中" 8000
 expect count role:tab 0
 settle 800
-shot /tmp/motty-641-swapped.png
+shot /tmp/octays-641-swapped.png
 layout

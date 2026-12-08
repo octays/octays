@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/gfx"
-	layoutcore "motty/internal/workspace"
+	layoutcore "octays/internal/workspace"
 )
 
 func TestVerticalTabsSettingsPersistAndSupportKeyboard(t *testing.T) {
@@ -485,7 +485,10 @@ func TestTheKeyboardRevealsAPageRowInTheShortSidebar(t *testing.T) {
 	canvas.Reset()
 	state.Paint(&canvas, size)
 	area := state.tabStrip.area
-	last := sidebarPages[len(sidebarPages)-1].id
+	// The storage row is past the list at this height entirely; the notes row
+	// above it is the one the list clips but still lays out, which is the row
+	// the keyboard has to scroll into view.
+	last := hitNotes
 	row, ok := hitByID(&canvas, last)
 	if !ok || row.Bounds.Height >= navigationItemHeight {
 		t.Fatalf("the last page row is whole at this height: %+v in %+v", row.Bounds, area)

@@ -2,8 +2,8 @@
 # with nested groups has a chevron on its chip that opens a menu of them, one level per
 # fly-out; choosing a nested group filters to it and the chip names it ("School › Tianshui").
 #
-#   go build -tags vivahead,dev -o /tmp/motty-head ./cmd/motty
-#   MOTTY_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/host_filter_chips_e2e.txt
+#   go build -tags vivahead,dev -o /tmp/octays-head ./cmd/octays
+#   OCTAYS_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/host_filter_chips_e2e.txt
 # lang: en
 # The click coordinates are the headless window's logical pixels at its default size.
 click "New Host"

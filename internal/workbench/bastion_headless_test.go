@@ -11,16 +11,16 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/i18n"
-	"motty/internal/monitoring"
-	"motty/internal/remotestats"
-	"motty/internal/sshconn"
+	"octays/internal/i18n"
+	"octays/internal/monitoring"
+	"octays/internal/remotestats"
+	"octays/internal/sshconn"
 )
 
 func TestBastionStatesHeadlessScreenshots(t *testing.T) {
-	dir := os.Getenv("MOTTY_BASTION_SCREENSHOTS")
+	dir := os.Getenv("OCTAYS_BASTION_SCREENSHOTS")
 	if dir == "" {
-		t.Skip("set MOTTY_BASTION_SCREENSHOTS to generate bastion UI state screenshots")
+		t.Skip("set OCTAYS_BASTION_SCREENSHOTS to generate bastion UI state screenshots")
 	}
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
@@ -57,7 +57,7 @@ func TestBastionStatesHeadlessScreenshots(t *testing.T) {
 		state.Wake()
 
 		view1, err := headless.Open(state.WindowConfig(app.Config{
-			Title: "Motty", Width: 1320, Height: 820, Tree: Tree(), Paint: state.Paint,
+			Title: "Octays", Width: 1320, Height: 820, Tree: Tree(), Paint: state.Paint,
 			OnPointer: state.Pointer, OnKey: state.Key, OnScroll: state.Scroll, OnResize: state.Resize,
 		}), nil, headless.Options{Scale: 1.5})
 		if err != nil {
@@ -83,7 +83,7 @@ func TestBastionStatesHeadlessScreenshots(t *testing.T) {
 		})
 
 		view2, err := headless.Open(state.WindowConfig(app.Config{
-			Title: "Motty", Width: 1320, Height: 820, Tree: Tree(), Paint: state.Paint,
+			Title: "Octays", Width: 1320, Height: 820, Tree: Tree(), Paint: state.Paint,
 			OnPointer: state.Pointer, OnKey: state.Key, OnScroll: state.Scroll, OnResize: state.Resize,
 		}), nil, headless.Options{Scale: 1.5})
 		if err != nil {
@@ -170,7 +170,7 @@ func TestBastionStatesHeadlessScreenshots(t *testing.T) {
 		s.openDashboardEditor(true)
 
 		view5, err := headless.Open(s.WindowConfig(app.Config{
-			Title: "Motty", Width: 1320, Height: 820, Tree: Tree(), Paint: s.Paint,
+			Title: "Octays", Width: 1320, Height: 820, Tree: Tree(), Paint: s.Paint,
 			OnPointer: s.Pointer, OnKey: s.Key, OnShortcut: s.Shortcut, OnScroll: s.Scroll, OnResize: s.Resize,
 		}), nil, headless.Options{Scale: 1.5})
 		if err != nil {
@@ -192,7 +192,7 @@ func TestBastionStatesHeadlessScreenshots(t *testing.T) {
 		s.dashboard.engine.SetStatus("host-bastion", monitoring.Unsupported)
 
 		view6, err := headless.Open(s.WindowConfig(app.Config{
-			Title: "Motty", Width: 1320, Height: 820, Tree: Tree(), Paint: s.Paint,
+			Title: "Octays", Width: 1320, Height: 820, Tree: Tree(), Paint: s.Paint,
 			OnPointer: s.Pointer, OnKey: s.Key, OnShortcut: s.Shortcut, OnScroll: s.Scroll, OnResize: s.Resize,
 		}), nil, headless.Options{Scale: 1.5})
 		if err != nil {

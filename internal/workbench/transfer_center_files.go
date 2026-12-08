@@ -2,8 +2,8 @@ package workbench
 
 import (
 	"github.com/vivaui/viva/ui"
-	"motty/internal/sftpclient"
-	"motty/internal/workbench/icons"
+	"octays/internal/sftpclient"
+	"octays/internal/workbench/icons"
 )
 
 // Keep only parent tasks in rows. A folder can contain many more files than

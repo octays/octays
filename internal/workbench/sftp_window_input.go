@@ -12,7 +12,7 @@ import (
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/keymap"
-	"motty/internal/sftpclient"
+	"octays/internal/sftpclient"
 )
 
 type sftpWindowDrag struct {
@@ -140,7 +140,7 @@ func (w *sftpWindow) trackFileDrag(event gfx.PointerEvent) {
 			}
 		}
 	}
-	// The pointer is outside this window and over no other Motty window: the
+	// The pointer is outside this window and over no other Octays window: the
 	// drag leaves the application, and the desktop takes it from here. Only a
 	// held move starts it; the release that follows is the desktop's.
 	if event.Kind == gfx.PointerMove && !w.owner.ownWindowAt(w.drag.screen, w) {

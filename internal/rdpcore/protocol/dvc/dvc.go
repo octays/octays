@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"log/slog"
 
-	"motty/internal/rdpcore/util"
+	"octays/internal/rdpcore/util"
 )
 
 // DRDYNVC command constants (bits 7-4 of the header byte).

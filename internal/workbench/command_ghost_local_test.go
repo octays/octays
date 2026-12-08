@@ -15,7 +15,7 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
 	"github.com/vivaui/viva/keymap"
-	"motty/internal/cmdhistory"
+	"octays/internal/cmdhistory"
 )
 
 func TestControlFAcceptsInALocalShellWithoutExecuting(t *testing.T) {

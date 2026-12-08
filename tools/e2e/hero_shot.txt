@@ -8,9 +8,9 @@
 #   python3 tools/e2e/hero_fixture.py "$SFTP_ROOT"    # the deploy tree, pinned dates
 #   data=$(mktemp -d)
 #   go run ./tools/e2e/heroseed "$data/ai.db" "$SFTP_ROOT/logs/app.log"
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
 #   envsubst < tools/e2e/hero_shot.txt > /tmp/hero.txt
-#   MOTTY_DATA_DIR=$data python3 tools/headless_drive.py "$(mktemp -d)" /tmp/hero.txt
+#   OCTAYS_DATA_DIR=$data python3 tools/headless_drive.py "$(mktemp -d)" /tmp/hero.txt
 #
 # The shot is 1400x875 points (2x = 2800x1750), the 16:10 shape of a window someone
 # actually runs, big enough that the terminal has the room its lines need and the
@@ -41,7 +41,7 @@
 # resize the panels, not text over text.
 #
 # For the light variant add `click "Switch to light theme"` after `appearance`
-# (appearance only changes the system setting, not Motty's theme), and shoot to
+# (appearance only changes the system setting, not Octays's theme), and shoot to
 # another path. Convert with: cwebp -q 88 -m 6 in.png -o out.webp
 resize 1400 875
 appearance dark

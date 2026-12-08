@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"motty/internal/ai/llm"
-	"motty/internal/ai/tools"
-	"motty/internal/shellkind"
+	"octays/internal/ai/llm"
+	"octays/internal/ai/tools"
+	"octays/internal/shellkind"
 )
 
 // sendRaw runs a backend Send while the test pumps the window thread, which

@@ -16,8 +16,8 @@ import (
 	"github.com/vivaui/viva/document"
 	"github.com/vivaui/viva/text"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/filecontent"
-	"motty/internal/sftpclient"
+	"octays/internal/filecontent"
+	"octays/internal/sftpclient"
 )
 
 type fileWindowManager struct {

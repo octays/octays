@@ -18,8 +18,8 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/i18n"
-	"motty/internal/sftpclient"
+	"octays/internal/i18n"
+	"octays/internal/sftpclient"
 )
 
 type sftpNativeHost struct {
@@ -264,7 +264,7 @@ func TestSFTPWindowNativeDragTransfersBothWaysAndKeepsConnection(t *testing.T) {
 	if err != nil || string(guide) != "guide\n" {
 		t.Fatal("recursive directory download failed", err)
 	}
-	if dir := os.Getenv("MOTTY_SFTP_WINDOW_SCREENSHOT_DIR"); dir != "" {
+	if dir := os.Getenv("OCTAYS_SFTP_WINDOW_SCREENSHOT_DIR"); dir != "" {
 		os.MkdirAll(dir, 0700)
 		view.Rest()
 		view.Screenshot(filepath.Join(dir, "dual-transfer.png"))
@@ -682,7 +682,7 @@ func TestSFTPWindowLayoutAndEntryAtDisplayScales(t *testing.T) {
 			if entry.Width == 0 || files.Width == 0 || entry.X != files.X || entry.Y < files.Y+files.Height {
 				t.Fatal("independent-window entry is not below the file control in the right tool rail", entry, files)
 			}
-			if dir := os.Getenv("MOTTY_SFTP_WINDOW_SCREENSHOT_DIR"); dir != "" {
+			if dir := os.Getenv("OCTAYS_SFTP_WINDOW_SCREENSHOT_DIR"); dir != "" {
 				os.MkdirAll(dir, 0700)
 				view.Screenshot(filepath.Join(dir, fmt.Sprintf("dual-%.2f.png", scale)))
 			}

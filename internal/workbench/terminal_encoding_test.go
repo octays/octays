@@ -10,8 +10,8 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"golang.org/x/text/encoding/simplifiedchinese"
 
-	"motty/internal/charset"
-	"motty/internal/sshconn"
+	"octays/internal/charset"
+	"octays/internal/sshconn"
 )
 
 // encodingLiveSession is liveSession for a host with a remote charset. The

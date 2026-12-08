@@ -8,9 +8,9 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
-	"motty/internal/i18n"
-	"motty/internal/term"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/i18n"
+	"octays/internal/term"
+	layoutcore "octays/internal/workspace"
 )
 
 // terminalFindHits is the place of the controls this file paints.

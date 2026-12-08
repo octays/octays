@@ -5,7 +5,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"motty/internal/term"
+	"octays/internal/term"
 )
 
 const (

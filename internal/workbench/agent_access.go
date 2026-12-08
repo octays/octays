@@ -9,11 +9,11 @@ import (
 	"sync"
 
 	"github.com/vivaui/viva/app"
-	"motty/internal/ai/gate"
-	"motty/internal/ai/tools"
+	"octays/internal/ai/gate"
+	"octays/internal/ai/tools"
 )
 
-// The access level of `motty mcp-serve` follows the settings page while the
+// The access level of `octays mcp-serve` follows the settings page while the
 // server runs, the way the hosts opened to agents do: the client owns the
 // process and may keep it for days, so a level read once at startup would leave
 // a lowered level unenforced until the client happened to restart it. The level
@@ -62,14 +62,14 @@ func agentModeRank(mode gate.Mode) int {
 
 // agentInstructions do not depend on the level: a client reads them once, when
 // it connects, and the level can change afterwards.
-const agentInstructions = "Tools to work on the saved hosts the user opened to you in Motty. Call list_hosts or list_sessions to get a host id. " +
+const agentInstructions = "Tools to work on the saved hosts the user opened to you in Octays. Call list_hosts or list_sessions to get a host id. " +
 	"A host connects when you first use it. Commands run without a terminal and keep no state between calls. " +
-	"What the tools may do follows the access level the user sets in Motty, and the tool list changes with it while this server runs. " +
+	"What the tools may do follows the access level the user sets in Octays, and the tool list changes with it while this server runs. " +
 	"Nobody can approve anything here: under the read-only and command levels a call that would need approval is refused; " +
 	"under full access, commands, file changes and note edits run without approval, and a note edit also writes the Markdown file a linked note points to. " +
 	"terminal_start, when offered, runs a command in the background and returns a job id at once; read it with terminal_poll and end it with terminal_stop, so a long command does not hold up the conversation. " +
 	"note_query searches the user's local note library; note_edit changes it and is offered only with full access. " +
-	"File transfer tools (sftp_upload, sftp_download, transfer_cancel) are offered only under full access with a local directory allowed under Settings > Without Motty open, or with the server started with --transfer-root <local directory>."
+	"File transfer tools (sftp_upload, sftp_download, transfer_cancel) are offered only under full access with a local directory allowed under Settings > Without Octays open, or with the server started with --transfer-root <local directory>."
 
 // callAccessKey carries the access a call was let through under.
 type callAccessKey struct{}
@@ -182,7 +182,7 @@ func (b *agentBackend) watchAccess() (stop func()) {
 		}
 	})
 	if err != nil {
-		fmt.Fprintln(b.options.Log, "motty mcp-serve: a changed access level reaches the tool list at the next call:", err)
+		fmt.Fprintln(b.options.Log, "octays mcp-serve: a changed access level reaches the tool list at the next call:", err)
 		return func() {}
 	}
 	done := make(chan struct{})
@@ -208,7 +208,7 @@ func (b *agentBackend) watchAccess() (stop func()) {
 				continue
 			}
 			if err := b.refreshAccess(); err != nil {
-				fmt.Fprintln(b.options.Log, "motty mcp-serve: keeping the access level read earlier:", err)
+				fmt.Fprintln(b.options.Log, "octays mcp-serve: keeping the access level read earlier:", err)
 			}
 		}
 	}()

@@ -3,7 +3,7 @@ package workbench
 import (
 	"context"
 
-	"motty/internal/cmdhistory"
+	"octays/internal/cmdhistory"
 )
 
 func (state *State) completionContext() context.Context {

@@ -1,6 +1,6 @@
 # lang: zh-CN
 # Issue 1897: the file settings row names both uploads and downloads. Run:
-#   MOTTY_HEAD=/tmp/motty-head-1897 python3 tools/headless_drive.py --build "$(mktemp -d)" /tmp/issue1897-settings.txt
+#   OCTAYS_HEAD=/tmp/octays-head-1897 python3 tools/headless_drive.py --build "$(mktemp -d)" /tmp/issue1897-settings.txt
 click "本地终端"
 settle 800
 click id:shell/window-settings

@@ -14,8 +14,8 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
 	"github.com/vivaui/viva/text/find"
-	"motty/internal/configformat"
-	"motty/internal/i18n"
+	"octays/internal/configformat"
+	"octays/internal/i18n"
 )
 
 // The code editor of the file window. The reusable parts, the grid, the line

@@ -5,7 +5,7 @@ import (
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/i18n"
+	"octays/internal/i18n"
 )
 
 // Keep explanations and actions readable when the settings navigation leaves

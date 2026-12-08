@@ -78,7 +78,7 @@ var powerShellRunnerSwitches = []string{"command", "commandwithargs", "file", "e
 // powerShellStaysInteractive reports whether PowerShell started with args
 // would still open an interactive session: every argument is a switch (or its
 // value) that only shapes the session. A command, a script file, standard input
-// or a bare word makes it run that instead, and Motty's own prompt integration,
+// or a bare word makes it run that instead, and Octays's own prompt integration,
 // which is itself a command, must then stay out of the way.
 func powerShellStaysInteractive(args []string) bool {
 	for index := 0; index < len(args); index++ {

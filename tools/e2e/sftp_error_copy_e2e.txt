@@ -6,8 +6,8 @@
 #   mkdir -p /tmp/i1889-locked/khglreport/WEB-INF/classes/com/example/report/very-long-dir-name
 #   chmod 000 /tmp/i1889-locked/khglreport/WEB-INF/classes/com/example/report/very-long-dir-name
 #   cd tools/e2esshd && go build -o /tmp/e2esshd . && /tmp/e2esshd 2889
-#   go build -tags vivahead,dev -o /tmp/motty-head ./cmd/motty
-#   MOTTY_HEAD=/tmp/motty-head python3 tools/headless_drive.py "$(mktemp -d)" \
+#   go build -tags vivahead,dev -o /tmp/octays-head ./cmd/octays
+#   OCTAYS_HEAD=/tmp/octays-head python3 tools/headless_drive.py "$(mktemp -d)" \
 #     tools/e2e/sftp_error_copy_e2e.txt
 click "Search"
 type tester@127.0.0.1:2889

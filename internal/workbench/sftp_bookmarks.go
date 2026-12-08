@@ -509,7 +509,11 @@ func (w *sftpWindow) declareBookmarkField(c ui.C, i int) ui.Box {
 	}
 	b.fieldRows[i].For = id
 	field := ui.FormField(c, &b.fieldRows[i], label).FillWidth().Height(56)
-	field.Children(func() { ui.TextField(c, &b.fieldTexts[i], label, "", ui.WithID(id)) })
+	limit := 0
+	if i == 0 {
+		limit = displayNameMaxRunes
+	}
+	field.Children(func() { ui.TextField(c, &b.fieldTexts[i], label, "", ui.WithID(id), ui.MaxLength(limit)) })
 	return field
 }
 

@@ -488,7 +488,7 @@ func TestHeadlessLocalTerminalShortcutOpensItsTab(t *testing.T) {
 // Clear all is the way to start from no shortcuts at all, for a user whose shell
 // or editor wants keys the defaults hold. Every action is left unbound, the
 // choice survives a restart, a key that was bound reaches the terminal instead
-// of running a Motty action, and Reset defaults brings the table back.
+// of running a Octays action, and Reset defaults brings the table back.
 func TestHeadlessShortcutClearAllLeavesNothingBoundAndSurvivesARestart(t *testing.T) {
 	options := freshOptions(t)
 	state := newTestState(t, options)

@@ -29,7 +29,7 @@ type toolbarSpec struct {
 var toolbarCatalog = [3][]toolbarSpec{
 	toolbarWindow: {
 		{"transfers", hitTransferCenter, iconTransfer}, {"hosts", hitHostsPanel, iconDirectoryTree}, {"assistant", hitAIToggle, iconBot},
-		{"local-terminal", hitWindowLocalTerminal, iconTerminal}, {"terminal-only", hitTerminalOnlyToggle, iconSquareTerminal},
+		{"local-terminal", hitWindowLocalTerminal, iconTerminal},
 		{"commands", hitCommandPalette, iconSearch},
 		{"theme", hitTheme, iconMoon}, {"settings", hitWindowSettings, iconSettings},
 	},
@@ -268,8 +268,6 @@ func (state *State) toolbarLabel(id gfx.ID) string {
 		return m.SettingsAppearance
 	case hitWindowSettings:
 		return m.NavSettings
-	case hitTerminalOnlyToggle:
-		return m.SettingsInterfaceTerminalOnly
 	case hitBroadcast:
 		return m.Tools.BroadcastTip
 	case hitTerminalSnippets:

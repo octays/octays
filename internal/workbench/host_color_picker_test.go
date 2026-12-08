@@ -10,7 +10,7 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
 	"github.com/vivaui/viva/text"
-	"motty/internal/i18n"
+	"octays/internal/i18n"
 )
 
 // The host form's colour picker is the page control: the trigger opens the

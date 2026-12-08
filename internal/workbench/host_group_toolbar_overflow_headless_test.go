@@ -82,7 +82,7 @@ func TestHostGroupToolbarNativeOverflowAndKeyboard(t *testing.T) {
 	if _, ok := hitByIDSnapshot(view.Snapshot().Hits, hitHostFilterMore); ok {
 		t.Fatal("filter overflow remained visible while hosts are checked")
 	}
-	if dir := os.Getenv("MOTTY_GROUP_TOOLBAR_SCREENSHOTS"); dir != "" {
+	if dir := os.Getenv("OCTAYS_GROUP_TOOLBAR_SCREENSHOTS"); dir != "" {
 		must(view.Rest())
 		must(os.MkdirAll(dir, 0700))
 		must(view.Screenshot(filepath.Join(dir, "433-compact-overflow-selected.png")))

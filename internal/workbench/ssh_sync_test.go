@@ -10,7 +10,7 @@ import (
 
 	"github.com/vivaui/viva/gfx"
 
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 func newSyncState(t *testing.T, config string) (*State, string) {
@@ -143,7 +143,7 @@ Host *
 	if !strings.HasPrefix(file, "Host mine\n    HostName mine.example\n    User me\n    Port 2200\n") {
 		t.Fatalf("the user's own block changed:\n%s", file)
 	}
-	if _, err := os.Stat(path + ".motty-backup"); err != nil {
+	if _, err := os.Stat(path + ".octays-backup"); err != nil {
 		t.Fatalf("no copy of the file was kept: %v", err)
 	}
 
@@ -238,14 +238,14 @@ func TestSSHSyncDeletionsFollowOwnership(t *testing.T) {
 		t.Fatalf("web was not written:\n%s", readSyncFile(t, path))
 	}
 
-	// Deleting a host that Motty wrote removes its block; one the user wrote
+	// Deleting a host that Octays wrote removes its block; one the user wrote
 	// stays in the file and is not brought back.
 	state.hostActionIDs = []uint32{syncedHost(t, state, "web").ID}
 	state.confirmDeleteHosts()
 	state.hostActionIDs = []uint32{syncedHost(t, state, "mine").ID}
 	state.confirmDeleteHosts()
 	file := readSyncFile(t, path)
-	if strings.Contains(file, "Host web") || strings.Contains(file, "motty") || !strings.Contains(file, "Host mine\n    HostName mine.example\n") {
+	if strings.Contains(file, "Host web") || strings.Contains(file, "octays") || !strings.Contains(file, "Host mine\n    HostName mine.example\n") {
 		t.Fatalf("file after deleting both:\n%s", file)
 	}
 	state.syncSSHConfig(true)

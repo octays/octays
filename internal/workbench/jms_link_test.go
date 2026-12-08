@@ -50,7 +50,7 @@ func TestParseConnectionReadsALegacyJumpServerToken(t *testing.T) {
 	}
 }
 
-// A link for a protocol Motty does not open from JumpServer says which; a
+// A link for a protocol Octays does not open from JumpServer says which; a
 // damaged one is refused without guessing, and neither puts the token on screen.
 func TestParseConnectionRefusesJumpServerLinksItCannotOpen(t *testing.T) {
 	rdp := jmsLink(`{"protocol":"rdp","id":"t","value":"v","endpoint":{"host":"h","port":3389}}`, base64.StdEncoding)

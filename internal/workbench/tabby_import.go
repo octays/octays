@@ -10,11 +10,11 @@ import (
 	"slices"
 
 	"github.com/vivaui/viva/app"
-	"motty/internal/keyidentity"
-	"motty/internal/sessionimport"
-	"motty/internal/sshconfig"
-	"motty/internal/sshconn"
-	"motty/internal/vault"
+	"octays/internal/keyidentity"
+	"octays/internal/sessionimport"
+	"octays/internal/sshconfig"
+	"octays/internal/sshconn"
+	"octays/internal/vault"
 )
 
 func (state *State) importTabby() {
@@ -222,7 +222,7 @@ func (state *State) planTabbyPrivateKey(path string) (string, []vault.Change, er
 	if _, found, err := vaultFile.Get(passphraseSecretName(ref)); err != nil || found {
 		return ref, changes, err
 	}
-	// If Motty already knows the file's passphrase, carry it over to its copy.
+	// If Octays already knows the file's passphrase, carry it over to its copy.
 	password, found, err := vaultFile.Get(passphraseSecretName(path))
 	if err != nil {
 		return "", nil, err

@@ -1,7 +1,7 @@
 # lang: zh-CN
 # End to end: the settings page is a tab of the window bar (issue 1177). Run:
-#   go build -tags vivahead,dev -o /tmp/motty-head-1177 ./cmd/motty
-#   MOTTY_HEAD=/tmp/motty-head-1177 python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/settings_tab_e2e.txt
+#   go build -tags vivahead,dev -o /tmp/octays-head-1177 ./cmd/octays
+#   OCTAYS_HEAD=/tmp/octays-head-1177 python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/settings_tab_e2e.txt
 # Issue 1177: the settings page shows as a tab on the window bar.
 click "本地终端"
 settle 800

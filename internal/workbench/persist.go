@@ -15,13 +15,13 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/keymap"
 	"github.com/vivaui/viva/text"
-	"motty/internal/configstore"
-	"motty/internal/i18n"
-	"motty/internal/monitoring"
-	"motty/internal/muxsession"
-	"motty/internal/sshbrowser"
-	"motty/internal/sshconn"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/configstore"
+	"octays/internal/i18n"
+	"octays/internal/monitoring"
+	"octays/internal/muxsession"
+	"octays/internal/sshbrowser"
+	"octays/internal/sshconn"
+	layoutcore "octays/internal/workspace"
 )
 
 // stateFileVersion is the only state-file format this build reads; a file of
@@ -34,8 +34,10 @@ const shortcutSchemaVersion = 1
 // workspace metadata to restore tabs without reconnecting. Run-local numeric
 // IDs are not saved; stable host catalog IDs are.
 type savedState struct {
-	RecentConnectSort bool                 `json:"recent_connect_sort,omitempty"`
-	RecentConnections map[string]time.Time `json:"recent_connections,omitempty"`
+	KubeProfiles      map[string]savedKubeProfile `json:"kube_profiles,omitempty"`
+	KubeViews         *savedKubeViews             `json:"kube_views,omitempty"`
+	RecentConnectSort bool                        `json:"recent_connect_sort,omitempty"`
+	RecentConnections map[string]time.Time        `json:"recent_connections,omitempty"`
 	// LocalShellsExpanded keeps the new-tab picker listing the shells under the
 	// Local Terminal row once the user has opened it there.
 	LocalShellsExpanded bool `json:"local_shells_expanded,omitempty"`
@@ -58,7 +60,6 @@ type savedState struct {
 	TabNumbers                 bool                    `json:"tab_numbers,omitempty"`
 	HiddenNav                  []string                `json:"hidden_nav,omitempty"`
 	NavOrder                   []string                `json:"nav_order,omitempty"`
-	TerminalOnly               bool                    `json:"terminal_only,omitempty"`
 	HideAppNavigation          bool                    `json:"hide_app_navigation,omitempty"`
 	RDPFloatingHosts           bool                    `json:"rdp_floating_hosts,omitempty"`
 	VerticalTabsAutoHide       bool                    `json:"vertical_tabs_auto_hide,omitempty"`
@@ -133,6 +134,8 @@ type savedState struct {
 	TerminalToolbarPosition   string       `json:"terminal_toolbar_position,omitempty"`
 	ToastPlacement            string       `json:"toast_position,omitempty"`
 	TerminalToolbarSize       string       `json:"terminal_toolbar_size,omitempty"`
+	DetectTrzsz               bool         `json:"terminal_detect_trzsz,omitempty"`
+	DetectZmodem              bool         `json:"terminal_detect_zmodem,omitempty"`
 	TerminalBellOff           bool         `json:"terminal_bell_off,omitempty"`
 	TerminalLigaturesOff      bool         `json:"terminal_ligatures_off,omitempty"`
 	TerminalPasteConfirmOff   bool         `json:"terminal_paste_confirm_off,omitempty"`
@@ -214,6 +217,7 @@ type savedState struct {
 	Snippets             []savedSnippet      `json:"snippets,omitempty"`
 	SnippetGroups        []savedSnippetGroup `json:"snippet_groups,omitempty"`
 	SnippetShortcuts     []savedSnippetKey   `json:"snippet_shortcuts,omitempty"`
+	StorageAccounts      []savedStorage      `json:"storage_accounts,omitempty"`
 	Autofill             []savedAutofill     `json:"autofill_rules,omitempty"`
 	Credentials          []savedCredential   `json:"credentials,omitempty"`
 	ProxyProfiles        []savedProxyProfile `json:"proxy_profiles,omitempty"`
@@ -418,6 +422,19 @@ type savedForward struct {
 	// absent unless chosen.
 	ViaShell bool   `json:"via_shell,omitempty"`
 	Relay    string `json:"relay_command,omitempty"`
+}
+
+// savedStorage is one object-storage account. The secret is in the vault under
+// the account's ID, and never travels with the state file.
+type savedStorage struct {
+	ID                uint32 `json:"id,omitempty"`
+	Name              string `json:"name"`
+	Provider          string `json:"provider,omitempty"`
+	Endpoint          string `json:"endpoint"`
+	Region            string `json:"region,omitempty"`
+	AccessKey         string `json:"access_key,omitempty"`
+	PathStyle         bool   `json:"path_style,omitempty"`
+	AllowInsecureHTTP bool   `json:"allow_insecure_http,omitempty"`
 }
 
 type savedProxy struct {
@@ -637,7 +654,8 @@ func (state *State) snapshot() savedState {
 		TabNumbers:                 state.tabNumbers,
 		HiddenNav:                  state.hiddenNav.savedKeys(),
 		NavOrder:                   state.navOrderKeys(),
-		TerminalOnly:               state.terminalOnly,
+		KubeProfiles:               state.kubernetes.profiles(),
+		KubeViews:                  state.kubernetes.views(),
 		HideAppNavigation:          state.appNavigation.hide,
 		RDPFloatingHosts:           state.rdpFloatingHosts,
 		VerticalTabsAutoHide:       state.verticalTabs.autoHide,
@@ -702,47 +720,48 @@ func (state *State) snapshot() savedState {
 		TerminalToolbarPosition:    state.terminalToolbarPosition.String(),
 		TerminalToolbarSize:        state.terminalToolbarSize.String(),
 		ToastPlacement:             state.toastPlacement.String(),
-		TerminalBellOff:            state.terminalBellOff,
-		TerminalLigaturesOff:       state.terminalLigaturesOff,
-		TerminalPasteConfirmOff:    state.pasteConfirmOff,
-		TerminalPasteLineDelayMS:   state.pasteLineDelayMS,
-		TerminalInputClickOff:      state.terminalInputClickOff,
-		TerminalLinkPlainClick:     state.terminalLinkPlainClick,
-		AIPanelWidth:               state.ai.panelWidth,
-		AIComposerHeight:           state.ai.composerHeight,
-		MonitorPanelWidth:          state.monitorWidth,
-		TerminalSchemeDark:         state.terminalSchemes[appearanceDark],
-		TerminalSchemeLight:        state.terminalSchemes[appearanceLight],
-		AppearanceFollowTerminal:   state.appearanceFollowTerminal,
-		TerminalPadding:            state.terminalPad.String(),
-		TerminalGutter:             state.terminalGutter.String(),
-		TerminalIntense:            state.terminalIntense.String(),
-		TerminalLineHeightPercent:  int(state.terminalLineHeight.Value),
-		TerminalScrollbarSize:      state.terminalScrollbarSize.String(),
-		TerminalNotifications:      notifyString(state.notifyOff),
-		TerminalPasteImage:         notifyString(state.pasteImageOff),
-		ContainerPreferBash:        state.containerPreferBash,
-		TerminalPasswordHint:       notifyString(state.passwordHintOff),
-		TerminalCloseConfirm:       notifyString(state.closeConfirmOff),
-		CloseWindowConfirm:         notifyString(state.closeWindowConfirmOff),
-		CommandHistory:             state.history.on,
-		CommandSuggestOff:          state.history.suggestOff,
-		CommandCompletionMode:      state.completionMode().persistName(),
-		CommandAcceptHintOff:       state.history.acceptHintOff,
-		CommandTabCycle:            state.history.tabCycle,
-		SessionLogsOff:             state.sessionLogsOff,
-		SessionLogsView:            state.snapshotSessionLogsView(),
-		CommandInlineSuggestOff:    state.history.inlineOff,
-		SFTPParallel:               state.sftpParallel,
-		SFTPKeepTimes:              notifyString(state.sftpKeepTimesOff),
-		SFTPFollow:                 notifyString(state.sftpFollowOff),
-		SFTPTerminalFollow:         state.sftpTerminalFollow,
-		SFTPPathInput:              state.sftpPathInput,
-		SFTPPanelAutoOpen:          state.sftpPanelAutoOpen,
-		SFTPClearCompleted:         state.sftpClearCompleted,
-		SFTPTransferAutoOpenOff:    state.sftpTransferAutoOpenOff,
-		SFTPDirectoryTree:          state.sftpDirectoryTree,
-		SFTPRenameOnClick:          state.sftpRenameOnClick,
+		DetectTrzsz:                state.detectTrzsz, DetectZmodem: state.detectZmodem,
+		TerminalBellOff:           state.terminalBellOff,
+		TerminalLigaturesOff:      state.terminalLigaturesOff,
+		TerminalPasteConfirmOff:   state.pasteConfirmOff,
+		TerminalPasteLineDelayMS:  state.pasteLineDelayMS,
+		TerminalInputClickOff:     state.terminalInputClickOff,
+		TerminalLinkPlainClick:    state.terminalLinkPlainClick,
+		AIPanelWidth:              state.ai.panelWidth,
+		AIComposerHeight:          state.ai.composerHeight,
+		MonitorPanelWidth:         state.monitorWidth,
+		TerminalSchemeDark:        state.terminalSchemes[appearanceDark],
+		TerminalSchemeLight:       state.terminalSchemes[appearanceLight],
+		AppearanceFollowTerminal:  state.appearanceFollowTerminal,
+		TerminalPadding:           state.terminalPad.String(),
+		TerminalGutter:            state.terminalGutter.String(),
+		TerminalIntense:           state.terminalIntense.String(),
+		TerminalLineHeightPercent: int(state.terminalLineHeight.Value),
+		TerminalScrollbarSize:     state.terminalScrollbarSize.String(),
+		TerminalNotifications:     notifyString(state.notifyOff),
+		TerminalPasteImage:        notifyString(state.pasteImageOff),
+		ContainerPreferBash:       state.containerPreferBash,
+		TerminalPasswordHint:      notifyString(state.passwordHintOff),
+		TerminalCloseConfirm:      notifyString(state.closeConfirmOff),
+		CloseWindowConfirm:        notifyString(state.closeWindowConfirmOff),
+		CommandHistory:            state.history.on,
+		CommandSuggestOff:         state.history.suggestOff,
+		CommandCompletionMode:     state.completionMode().persistName(),
+		CommandAcceptHintOff:      state.history.acceptHintOff,
+		CommandTabCycle:           state.history.tabCycle,
+		SessionLogsOff:            state.sessionLogsOff,
+		SessionLogsView:           state.snapshotSessionLogsView(),
+		CommandInlineSuggestOff:   state.history.inlineOff,
+		SFTPParallel:              state.sftpParallel,
+		SFTPKeepTimes:             notifyString(state.sftpKeepTimesOff),
+		SFTPFollow:                notifyString(state.sftpFollowOff),
+		SFTPTerminalFollow:        state.sftpTerminalFollow,
+		SFTPPathInput:             state.sftpPathInput,
+		SFTPPanelAutoOpen:         state.sftpPanelAutoOpen,
+		SFTPClearCompleted:        state.sftpClearCompleted,
+		SFTPTransferAutoOpenOff:   state.sftpTransferAutoOpenOff,
+		SFTPDirectoryTree:         state.sftpDirectoryTree,
+		SFTPRenameOnClick:         state.sftpRenameOnClick,
 		// Stored negated so a state written before the choice was remembered
 		// keeps the server pane's default of showing dotfiles.
 		SFTPHiddenOff:              !state.sftpShowHidden,
@@ -778,6 +797,7 @@ func (state *State) snapshot() savedState {
 		IdentityFiles:              make([]string, 0, len(state.identities)),
 		Forwards:                   make([]savedForward, 0, len(state.forwards)),
 		Proxies:                    make([]savedProxy, 0, len(state.proxies)),
+		StorageAccounts:            make([]savedStorage, 0, len(state.storage.accounts)),
 		Sessions:                   make([]savedSession, 0, len(state.sessions)),
 	}
 	if state.localProxyPortSet {
@@ -901,6 +921,16 @@ func (state *State) snapshot() savedState {
 			JumpAddress: jump.Address, JumpUser: jump.User, JumpPort: jump.Port, Stopped: route.Stopped,
 			ViaShell: route.ViaShell, RelayCommand: route.Relay,
 		})
+	}
+	for _, account := range state.storage.accounts {
+		saved.StorageAccounts = append(saved.StorageAccounts, savedStorage{
+			ID: account.ID, Name: account.Name, Provider: account.Provider, Endpoint: account.Endpoint,
+			Region: account.Region, AccessKey: account.AccessKey, PathStyle: account.PathStyle,
+			AllowInsecureHTTP: account.AllowInsecureHTTP,
+		})
+	}
+	if len(state.storage.accounts) == 0 {
+		saved.StorageAccounts = nil
 	}
 	for index := range state.sessions {
 		session := &state.sessions[index]
@@ -1162,6 +1192,7 @@ func (state *State) restore(saved savedState) {
 	state.restoreWorkspaceLayouts(saved.WorkspaceLayouts)
 	state.rebuildTabOptions()
 	state.restoreWorkspace(saved.Workspace)
+	state.kubernetes.restoreViews(saved.KubeViews)
 	state.restoreNoteSidebars(saved.NoteSidebars, saved.NoteView.Panel)
 	migratedPanels := state.migratePanelDocks(saved)
 	if state.mergedHosts || staleDefaults || migratedPanels || saved.Theme == "terminal" {
@@ -1239,7 +1270,7 @@ func (state *State) restoreLocal(saved savedState) {
 	state.setTabNumbers(saved.TabNumbers)
 	state.hiddenNav = hiddenNavPages(saved.HiddenNav)
 	state.setNavOrder(saved.NavOrder)
-	state.setTerminalOnly(saved.TerminalOnly)
+	state.kubernetes.restoreProfiles(saved.KubeProfiles)
 	if state.appNavigation.hide != saved.HideAppNavigation {
 		state.appNavigation = appNavigationState{hide: saved.HideAppNavigation}
 	}
@@ -1431,6 +1462,7 @@ func (state *State) restoreShared(saved savedState) {
 		X: min(max(float32(saved.FullscreenBarX), 0), 1),
 		Y: min(max(float32(saved.FullscreenBarY), 0), 1),
 	}
+	state.detectTrzsz, state.detectZmodem = saved.DetectTrzsz, saved.DetectZmodem
 	state.terminalBellOff = saved.TerminalBellOff
 	state.terminalLigaturesOff = saved.TerminalLigaturesOff
 	state.pasteConfirmOff = saved.TerminalPasteConfirmOff
@@ -1563,6 +1595,7 @@ func (state *State) restoreShared(saved savedState) {
 	}
 	state.restoreForwardsWithBindAddresses(saved.Forwards, saved.ForwardBindAddresses)
 	state.restoreProxies(saved.Proxies)
+	state.restoreStorage(saved.StorageAccounts)
 	if (saved.AIProviders != nil || saved.AICLIProviders != nil) && !state.starting {
 		state.importAIProviderCollections(saved.AIProviders, saved.AICLIProviders)
 	}
@@ -1598,6 +1631,10 @@ func (state *State) workspaceName() string {
 		return "forwards"
 	case sectionProxies:
 		return "proxies"
+	case sectionKubernetes:
+		return "kubernetes"
+	case sectionStorage:
+		return "storage"
 	case sectionNotes:
 		return "notes"
 	case sectionSnippets:
@@ -1683,6 +1720,10 @@ func (state *State) restoreWorkspace(workspace string) {
 		state.activeSection = sectionForwards
 	case "proxies":
 		state.activeSection = sectionProxies
+	case "kubernetes":
+		state.activeSection = sectionKubernetes
+	case "storage":
+		state.activeSection = sectionStorage
 	case "notes":
 		state.activeSection = sectionNotes
 	case "snippets":
@@ -1694,6 +1735,26 @@ func (state *State) restoreWorkspace(workspace string) {
 		state.settingsCategory = settingsShortcuts
 	default:
 		state.activeSection = sectionHosts
+	}
+}
+
+// restoreStorage loads the saved accounts. Secrets are not here; they are in
+// the vault, which the page reads when it connects.
+func (state *State) restoreStorage(saved []savedStorage) {
+	accounts := state.storage.accounts[:0]
+	for _, entry := range saved {
+		if entry.Name == "" || entry.Endpoint == "" {
+			continue
+		}
+		accounts = append(accounts, storageAccount{
+			ID: entry.ID, Name: entry.Name, Provider: entry.Provider, Endpoint: entry.Endpoint,
+			Region: entry.Region, AccessKey: entry.AccessKey, PathStyle: entry.PathStyle,
+			AllowInsecureHTTP: entry.AllowInsecureHTTP,
+		})
+	}
+	state.storage.accounts = accounts
+	if _, ok := state.storage.accountByID(state.storage.selected); !ok {
+		state.storage.selected = 0
 	}
 }
 

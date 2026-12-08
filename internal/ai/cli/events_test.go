@@ -1,7 +1,7 @@
 package cli
 
 import (
-	"motty/internal/ai/llm"
+	"octays/internal/ai/llm"
 	"strings"
 	"testing"
 )
@@ -15,8 +15,8 @@ func TestClaudeMixedContentSnapshotsEmitEachTextBlockOnce(t *testing.T) {
 		{"text then tool", []string{
 			`{"type":"stream_event","event":{"type":"message_start"}}`,
 			`{"type":"stream_event","event":{"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"Before tool."}}}`,
-			`{"type":"stream_event","event":{"type":"content_block_start","index":1,"content_block":{"type":"tool_use","id":"call_1","name":"mcp__motty__list_sessions","input":{}}}}`,
-			`{"type":"assistant","message":{"content":[{"type":"text","text":"Before tool."},{"type":"tool_use","id":"call_1","name":"mcp__motty__list_sessions","input":{}}]}}`,
+			`{"type":"stream_event","event":{"type":"content_block_start","index":1,"content_block":{"type":"tool_use","id":"call_1","name":"mcp__octays__list_sessions","input":{}}}}`,
+			`{"type":"assistant","message":{"content":[{"type":"text","text":"Before tool."},{"type":"tool_use","id":"call_1","name":"mcp__octays__list_sessions","input":{}}]}}`,
 		}, "Before tool."},
 		{"streamed and snapshot only blocks", []string{
 			`{"type":"stream_event","event":{"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"First."}}}`,

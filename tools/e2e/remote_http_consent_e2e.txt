@@ -1,4 +1,4 @@
-# Use an isolated MOTTY_DATA_DIR and MOTTY_LANG=en with a vivahead build.
+# Use an isolated OCTAYS_DATA_DIR and OCTAYS_LANG=en with a vivahead build.
 # Check the remote-HTTP error and checkbox through the real form/input path.
 # No remote connection is made: the checked draft is canceled before saving.
 
@@ -11,7 +11,7 @@ type alice
 key tab
 type test-server-password
 key tab
-type motty/backup.mottybak
+type octays/backup.octaysbak
 key tab
 type test-backup-password
 click "Save"

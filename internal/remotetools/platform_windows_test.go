@@ -50,7 +50,7 @@ func TestWindowsRemoteProcessScriptOnRealCIM(t *testing.T) {
 }
 
 func TestWindowsDockerQueriesOnRealCLI(t *testing.T) {
-	if os.Getenv("MOTTY_TEST_DOCKER_NATIVE") != "1" {
+	if os.Getenv("OCTAYS_TEST_DOCKER_NATIVE") != "1" {
 		t.Skip("opt-in local Docker Desktop smoke test")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)

@@ -227,13 +227,6 @@ func (state *State) windowDockTool(spec toolbarSpec) barTool {
 		if state.aiPanelVisible() {
 			tool.style = iconButtonActive
 		}
-	case hitTerminalOnlyToggle:
-		// The same button leads back: lit while the window is local-terminal only.
-		if state.terminalOnly {
-			tool.style, tool.hint = iconButtonActive, state.messages.SettingsInterfaceTerminalOnlyOff
-		} else {
-			tool.hint = state.messages.SettingsInterfaceTerminalOnlyOn
-		}
 	}
 	return tool
 }

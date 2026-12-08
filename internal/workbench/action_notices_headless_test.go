@@ -10,7 +10,7 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/i18n"
+	"octays/internal/i18n"
 )
 
 func TestForwardCreationDisabledThroughNativeDriver(t *testing.T) {
@@ -43,7 +43,7 @@ func TestForwardCreationDisabledThroughNativeDriver(t *testing.T) {
 				if buttons != 2 || state.modal != modalNone || len(state.fileNotices.items) != 0 {
 					t.Fatalf("disabled controls reacted to a click: buttons=%d modal=%d notices=%v", buttons, state.modal, state.fileNotices.items)
 				}
-				if dir := os.Getenv("MOTTY_ACTION_NOTICE_SCREENSHOTS"); dir != "" && scale == 1.25 {
+				if dir := os.Getenv("OCTAYS_ACTION_NOTICE_SCREENSHOTS"); dir != "" && scale == 1.25 {
 					if err = view.Screenshot(filepath.Join(dir, "forward-disabled-"+language.String()+".png")); err != nil {
 						t.Fatal(err)
 					}

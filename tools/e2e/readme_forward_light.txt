@@ -1,8 +1,8 @@
 # The README's light port-forwarding shot (assets/readme-forward-light.png):
 # local and proxy rules through saved hosts, in the light appearance.
 #
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
-#   MOTTY_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/readme_forward_light.txt
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
+#   OCTAYS_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/readme_forward_light.txt
 #
 # The host catalog is the same fixture as readme_hosts.txt, so the rules point at
 # services that picture already lists instead of invented addresses. Each rule
@@ -20,7 +20,7 @@
 # listener cell carries the "Remote · " prefix and is cut off at this width, and
 # a clipped address in the README reads as a defect rather than as the feature.
 #
-# Light is chosen in Settings rather than with the appearance line: Motty opens
+# Light is chosen in Settings rather than with the appearance line: Octays opens
 # pinned to dark and ignores the system appearance until the reader asks.
 #
 # Where a rule travels is chosen in the host picker, not left on the default:

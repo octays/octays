@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"motty/internal/desktop/pins"
-	"motty/internal/sshconn"
+	"octays/internal/desktop/pins"
+	"octays/internal/sshconn"
 )
 
 func TestRDPRejectedChangedCertificateCanBeForgottenFromFailurePage(t *testing.T) {

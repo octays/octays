@@ -6,13 +6,13 @@ import (
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/keymap"
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 func TestDuplicateTerminalShortcutTilesWithSameDirectory(t *testing.T) {
 	state, world, _, shell := liveSession(t)
 	firstID := state.activeSessionID
-	reportDirectory(state, &state.sessions[0], shell, "/data/workspace/ai/motty")
+	reportDirectory(state, &state.sessions[0], shell, "/data/workspace/ai/octays")
 	chord := state.shortcuts.chords.Chord(shortcutDuplicateTerminal)
 	if chord != (keymap.Chord{Modifiers: gfx.ModifierAlt | gfx.ModifierShift, Char: 't'}) {
 		t.Fatalf("unexpected default chord: %+v", chord)
@@ -32,7 +32,7 @@ func TestDuplicateTerminalShortcutTilesWithSameDirectory(t *testing.T) {
 	conn.shell(t)
 	conn.mu.Lock()
 	defer conn.mu.Unlock()
-	if len(conn.configs) != 1 || conn.configs[0].StartDirectory != "/data/workspace/ai/motty" {
+	if len(conn.configs) != 1 || conn.configs[0].StartDirectory != "/data/workspace/ai/octays" {
 		t.Fatalf("unexpected startup configs: %+v", conn.configs)
 	}
 }

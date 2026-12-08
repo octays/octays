@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/sessionlog"
-	"motty/internal/sshconn"
+	"octays/internal/sessionlog"
+	"octays/internal/sshconn"
 )
 
 // The default keeps an ended tab: its screen is what the next Enter connects

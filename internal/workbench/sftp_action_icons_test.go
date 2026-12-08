@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/workbench/icons"
+	"octays/internal/workbench/icons"
 )
 
 func TestSFTPActionIconsRegistered(t *testing.T) {

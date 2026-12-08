@@ -13,10 +13,10 @@ import (
 	"sync"
 	"time"
 
-	"motty/internal/ai/gate"
-	"motty/internal/ai/store"
-	"motty/internal/ai/tools"
-	"motty/internal/sftpclient"
+	"octays/internal/ai/gate"
+	"octays/internal/ai/store"
+	"octays/internal/ai/tools"
+	"octays/internal/sftpclient"
 )
 
 const maxAgentTransfers = 32

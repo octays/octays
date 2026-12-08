@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 // forwardTunnel is the SSH transport a forward uses when no open tab already

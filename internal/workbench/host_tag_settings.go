@@ -8,7 +8,7 @@ import (
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
 
-	"motty/internal/i18n"
+	"octays/internal/i18n"
 )
 
 // The Host tags group of Settings manages the tags: the ones added there, the
@@ -241,7 +241,7 @@ func (state *State) openAddHostTagForm() {
 		run: func(state *State, form *formDialog) string {
 			return state.addHostTag(form.value(0))
 		},
-	}, formField{label: m.NameLabel})
+	}, formField{label: m.NameLabel, maxRunes: maxHostTagRunes})
 }
 
 func (state *State) openRenameHostTagForm(name string) {
@@ -251,7 +251,7 @@ func (state *State) openRenameHostTagForm(name string) {
 		run: func(state *State, form *formDialog) string {
 			return state.renameHostTag(name, form.value(0))
 		},
-	}, formField{label: m.NameLabel, placeholder: name})
+	}, formField{label: m.NameLabel, maxRunes: maxHostTagRunes, placeholder: name})
 	form.set(0, name)
 }
 

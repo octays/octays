@@ -6,7 +6,7 @@ import (
 	"sync"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/assets"
+	"octays/assets"
 )
 
 const (

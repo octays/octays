@@ -3,7 +3,7 @@ package workbench
 import (
 	"strings"
 
-	"motty/internal/ai/mcp"
+	"octays/internal/ai/mcp"
 )
 
 // setMCPEndpoint tells a window where external agents can reach it, for the

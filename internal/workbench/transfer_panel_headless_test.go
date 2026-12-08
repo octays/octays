@@ -13,8 +13,8 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/i18n"
-	"motty/internal/sftpclient"
+	"octays/internal/i18n"
+	"octays/internal/sftpclient"
 )
 
 func TestTransferPanelFitsItsRowsAndCapsLongHistory(t *testing.T) {
@@ -153,7 +153,7 @@ func TestTransferConflictQuickDialogUploadsAcrossSurfaces(t *testing.T) {
 				if state.transfers.open {
 					t.Fatal("a conflict opened the full transfer center")
 				}
-				if dir := os.Getenv("MOTTY_TRANSFER_SCREENSHOTS"); dir != "" {
+				if dir := os.Getenv("OCTAYS_TRANSFER_SCREENSHOTS"); dir != "" {
 					if err := os.MkdirAll(dir, 0o755); err != nil {
 						t.Fatal(err)
 					}

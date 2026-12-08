@@ -6,8 +6,8 @@ import (
 	"time"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/desktop"
-	"motty/internal/sshconn"
+	"octays/internal/desktop"
+	"octays/internal/sshconn"
 )
 
 func TestSSHAppendsCurrentTOTPWithoutSavingTheCode(t *testing.T) {

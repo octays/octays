@@ -9,10 +9,10 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/ai/agent"
-	"motty/internal/ai/llm"
-	"motty/internal/ai/risk"
-	"motty/internal/ai/store"
+	"octays/internal/ai/agent"
+	"octays/internal/ai/llm"
+	"octays/internal/ai/risk"
+	"octays/internal/ai/store"
 )
 
 // windowsOnOneStore makes two windows of one process over one store, the way the

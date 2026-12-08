@@ -111,7 +111,7 @@ func script(body string) string {
 }
 
 // missingMarker is the first line a listing writes when the program is absent.
-const missingMarker = "motty:missing"
+const missingMarker = "octays:missing"
 
 // ListCommand is the command whose output ParseList reads. It exits 0 when
 // the program reports no sessions or no server is running.

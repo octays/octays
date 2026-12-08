@@ -15,9 +15,9 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/configstore"
-	"motty/internal/i18n"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/configstore"
+	"octays/internal/i18n"
+	layoutcore "octays/internal/workspace"
 )
 
 // This exercises the real pointer/click dispatcher and a local PTY. No SSH
@@ -510,7 +510,7 @@ func TestToolbarDockFormat21UpgradePreservesPlacementAndGuardsSize(t *testing.T)
 
 func toolbarDockShot(t *testing.T, view *headless.Session, name string) {
 	t.Helper()
-	if dir := os.Getenv("MOTTY_TOOLBAR_DOCK_SCREENSHOT_DIR"); dir != "" {
+	if dir := os.Getenv("OCTAYS_TOOLBAR_DOCK_SCREENSHOT_DIR"); dir != "" {
 		if err := view.Rest(); err != nil {
 			t.Fatal(err)
 		}

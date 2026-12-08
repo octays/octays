@@ -15,7 +15,7 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/sftpclient"
+	"octays/internal/sftpclient"
 )
 
 func typeLinkField(t *testing.T, state *State, hit gfx.ID, value string) {

@@ -8,15 +8,15 @@ import (
 	"net"
 	"testing"
 
-	"motty/internal/rdpcore/protocol/disp"
-	"motty/internal/rdpcore/protocol/dvc"
-	"motty/internal/rdpcore/protocol/egfx"
-	"motty/internal/rdpcore/protocol/lic"
-	"motty/internal/rdpcore/protocol/mcs"
-	"motty/internal/rdpcore/protocol/pdu"
-	"motty/internal/rdpcore/protocol/sec"
-	"motty/internal/rdpcore/protocol/tpkt"
-	"motty/internal/rdpcore/protocol/x224"
+	"octays/internal/rdpcore/protocol/disp"
+	"octays/internal/rdpcore/protocol/dvc"
+	"octays/internal/rdpcore/protocol/egfx"
+	"octays/internal/rdpcore/protocol/lic"
+	"octays/internal/rdpcore/protocol/mcs"
+	"octays/internal/rdpcore/protocol/pdu"
+	"octays/internal/rdpcore/protocol/sec"
+	"octays/internal/rdpcore/protocol/tpkt"
+	"octays/internal/rdpcore/protocol/x224"
 )
 
 func sendLicensingRawPDU(conn net.Conn, channelID uint16, payload []byte) error {

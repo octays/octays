@@ -8,7 +8,7 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/markdown"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/update"
+	"octays/internal/update"
 )
 
 const (
@@ -27,7 +27,7 @@ const (
 	// updateDialogWidth leaves the footer's single row room for the source
 	// picker and the three actions in English, whose words are the widest the
 	// dialog ships.
-	updateDialogWidth float32 = 640
+	updateDialogWidth float32 = 672
 	// updateSourceSelectWidth is the footer's source picker: the host the check
 	// and the download use, in the corner the actions leave free. It is a
 	// maximum: the select takes what the row leaves so it can shrink instead of

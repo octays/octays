@@ -6,7 +6,7 @@ import (
 	"strings"
 	"sync"
 
-	"motty/internal/systemid"
+	"octays/internal/systemid"
 )
 
 // LocalSystem is this machine's system, named the way a remote host's is: the

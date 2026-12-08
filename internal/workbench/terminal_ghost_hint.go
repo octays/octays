@@ -4,7 +4,7 @@ import (
 	"strings"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/term"
+	"octays/internal/term"
 )
 
 // The badge beside an inline suggestion names the key that accepts it, as

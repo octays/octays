@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""End to end for the MCP server that needs no window, `motty mcp-serve`, run as
+"""End to end for the MCP server that needs no window, `octays mcp-serve`, run as
 a real child process over stdio against the loopback SSH fixture. Normally started
 by tools/e2e/run_agent_mcp_e2e.sh, which first runs the window side
 (agent_mcp_setup_e2e.txt) to save the hosts and trust the fixture's key:
 
-    python3 tools/e2e/agent_mcp_e2e.py /tmp/motty-bin HOME_DIR DATA_DIR
+    python3 tools/e2e/agent_mcp_e2e.py /tmp/octays-bin HOME_DIR DATA_DIR
 
 It checks what an agent sees and can do: the tools, only the host that was opened,
 commands with both output streams and their exit status, a refusal where approval
@@ -26,7 +26,7 @@ def check(name, ok, detail=""):
 
 class Server:
     def __init__(self, data_dir):
-        env = dict(os.environ, HOME=home, MOTTY_DATA_DIR=data_dir, MOTTY_LANG="en")
+        env = dict(os.environ, HOME=home, OCTAYS_DATA_DIR=data_dir, OCTAYS_LANG="en")
         self.process = subprocess.Popen([binary, "mcp-serve"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                         stderr=subprocess.PIPE, env=env, text=True, bufsize=1)
         self.next_id = 0
@@ -84,7 +84,7 @@ check("a command runs on the only host", not error and "hello-from-agent" in tex
 error, text = server.call("terminal_exec", {"session": host_id, "command": "echo to-stdout; echo to-stderr >&2; exit 4"})
 check("both streams and the exit status come back", "to-stdout" in text and "to-stderr" in text and "[exit status 4]" in text, text)
 
-error, text = server.call("terminal_exec", {"command": "rm -rf /tmp/motty-agent-e2e"})
+error, text = server.call("terminal_exec", {"command": "rm -rf /tmp/octays-agent-e2e"})
 check("a command that needs approval is refused", error and "approval" in text, text)
 
 error, text = server.call("terminal_exec", {"session": "closed-host", "command": "echo nope"})
@@ -111,7 +111,7 @@ open(os.path.join(fresh, "known_hosts"), "w").close()
 server = Server(fresh)
 server.rpc("initialize", {"protocolVersion": "2025-06-18"})
 error, text = server.call("terminal_exec", {"command": "echo should-not-run"})
-check("an untrusted host key is refused with what to do", error and "connect to it once from the Motty window" in text and "should-not-run" not in text, text)
+check("an untrusted host key is refused with what to do", error and "connect to it once from the Octays window" in text and "should-not-run" not in text, text)
 check("it did not trust the key by itself", open(os.path.join(fresh, "known_hosts")).read().strip() == "")
 server.close()
 

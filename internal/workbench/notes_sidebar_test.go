@@ -1,9 +1,9 @@
 package workbench
 
 import (
-	layoutcore "motty/internal/workspace"
 	"net/http"
 	"net/http/httptest"
+	layoutcore "octays/internal/workspace"
 	"strings"
 	"testing"
 	"time"

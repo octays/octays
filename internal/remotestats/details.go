@@ -177,7 +177,7 @@ func (w *DetailsWorker) Close() {
 	}
 }
 
-const detailsCommand = `# motty-monitor-details-v1
+const detailsCommand = `# octays-monitor-details-v1
 LC_ALL=C
 export LC_ALL
 [ -r /proc/stat ] && [ -r /proc/loadavg ] && [ -r /proc/uptime ] || exit 1
@@ -261,7 +261,7 @@ fi
 // processesCommand reads what the host is running and how its kernel breaks its
 // memory down. ps orders by CPU, and a name is the rest of the row after the RSS:
 // `comm` may contain spaces, and the last column runs to the end of the line.
-const processesCommand = `# motty-monitor-processes-v1
+const processesCommand = `# octays-monitor-processes-v1
 ps -eo pid,pcpu,pmem,rss,comm --sort=-pcpu 2>/dev/null | awk 'NR>1 && NR<=1025 {
 	name = $5
 	for (i = 6; i <= NF; i++) name = name " " $i

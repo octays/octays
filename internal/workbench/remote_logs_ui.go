@@ -8,10 +8,10 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"motty/internal/highlight"
-	"motty/internal/sshconn"
-	"motty/internal/workbench/icons"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/highlight"
+	"octays/internal/sshconn"
+	"octays/internal/workbench/icons"
+	layoutcore "octays/internal/workspace"
 
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
@@ -471,7 +471,7 @@ func (state *State) declareRemoteLogForm(c ui.C, session *Session, view *remoteL
 				ui.Text(c, fmt.Sprintf(m.RemovePrompt, view.formOriginal.Path)).FillWidth().Ellipsis()
 			} else {
 				ui.Text(c, m.Name)
-				ui.TextField(c, &view.name, m.Name, "", ui.WithID(hitRemoteLogName)).Height(32)
+				ui.TextField(c, &view.name, m.Name, "", ui.WithID(hitRemoteLogName), ui.MaxLength(displayNameMaxRunes)).Height(32)
 				ui.Text(c, m.Path)
 				ui.Slot(c).FillWidth().Height(32).Draw(func(d *ui.DrawContext) {
 					value := view.path.String()

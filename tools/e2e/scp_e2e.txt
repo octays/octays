@@ -3,12 +3,12 @@
 #
 #   cd tools/e2esshd && go build -o /tmp/e2esshd . && cd ../..
 #   E2E_NO_SFTP=1 /tmp/e2esshd 2234 &
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
 #   mkdir -p /tmp/scp-out /tmp/scp-updir/inner /tmp/scp-home
 #   echo uploaded > /tmp/scp-up; echo one > /tmp/scp-updir/one.txt; echo two > /tmp/scp-updir/inner/two.txt
-#   MOTTY_LANG=en python3 tools/headless_drive.py /tmp/scp-home tools/e2e/scp_e2e.txt
+#   OCTAYS_LANG=en python3 tools/headless_drive.py /tmp/scp-home tools/e2e/scp_e2e.txt
 #
-# (MOTTY_LANG only keeps the labels English.) Afterwards /tmp/scp-out holds alpha.txt and docs/guide.txt, and the
+# (OCTAYS_LANG only keeps the labels English.) Afterwards /tmp/scp-out holds alpha.txt and docs/guide.txt, and the
 # fixture's root (printed as "sftp root" at start) holds the uploaded file, the
 # uploaded folder with its nested file, and the renamed folder.
 

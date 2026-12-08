@@ -15,12 +15,12 @@ import (
 
 // These tests run the engine against the real trz and tsz programs, which sit
 // at the other end of a transfer. They are skipped where those programs are not
-// installed. MOTTY_TRZSZ_TSZ and MOTTY_TRZSZ_TRZ name a build that is not on
+// installed. OCTAYS_TRZSZ_TSZ and OCTAYS_TRZSZ_TRZ name a build that is not on
 // PATH, so a local check can use one without changing the environment.
 
 func referenceProgram(t *testing.T, name string) string {
 	t.Helper()
-	env := map[string]string{"tsz": "MOTTY_TRZSZ_TSZ", "trz": "MOTTY_TRZSZ_TRZ"}[name]
+	env := map[string]string{"tsz": "OCTAYS_TRZSZ_TSZ", "trz": "OCTAYS_TRZSZ_TRZ"}[name]
 	if path := os.Getenv(env); path != "" {
 		return path
 	}

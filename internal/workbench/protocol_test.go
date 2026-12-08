@@ -10,9 +10,9 @@ import (
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
-	"motty/internal/serial"
-	"motty/internal/sessionimport"
-	"motty/internal/sshconn"
+	"octays/internal/serial"
+	"octays/internal/sessionimport"
+	"octays/internal/sshconn"
 )
 
 // streamWorld replaces the opener of Telnet and serial streams with one that

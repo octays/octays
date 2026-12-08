@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/ai/gate"
-	"motty/internal/ai/llm"
-	"motty/internal/ai/store"
+	"octays/internal/ai/gate"
+	"octays/internal/ai/llm"
+	"octays/internal/ai/store"
 )
 
 // TestProbeOpenAIReasoningModelSendsTheAcceptedCap reproduces the answer OpenAI

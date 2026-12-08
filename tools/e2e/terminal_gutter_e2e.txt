@@ -1,9 +1,9 @@
 # 端到端：行号栏的时间跟随被原地重写的行；备用屏幕不显示时间栏。
 # 需要无头 Viva 构建和 2271 端口的 e2esshd 夹具：
 #
-#   go build -tags vivahead,dev -o /tmp/motty-head-gutter ./cmd/motty
+#   go build -tags vivahead,dev -o /tmp/octays-head-gutter ./cmd/octays
 #   (cd tools/e2esshd && go build -o /tmp/e2esshd-gutter .) && /tmp/e2esshd-gutter 2271 &
-#   MOTTY_HEAD=/tmp/motty-head-gutter \
+#   OCTAYS_HEAD=/tmp/octays-head-gutter \
 #     python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/terminal_gutter_e2e.txt
 #
 # 验证点：

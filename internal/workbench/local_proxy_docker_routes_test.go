@@ -12,7 +12,7 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
 
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 // The Docker view's three copy/open buttons, clicked through the real window, with the tunnel up.

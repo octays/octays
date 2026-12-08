@@ -10,7 +10,7 @@ import (
 )
 
 func TestLocalCommandHelper(t *testing.T) {
-	if os.Getenv("MOTTY_LOCAL_COMMAND_HELPER") != "1" {
+	if os.Getenv("OCTAYS_LOCAL_COMMAND_HELPER") != "1" {
 		return
 	}
 	if os.Args[len(os.Args)-1] != "official-auth" {
@@ -23,7 +23,7 @@ func TestLocalCommandHelper(t *testing.T) {
 }
 func TestLocalCommandUsesArgvAndInteractiveInput(t *testing.T) {
 	exe, _ := os.Executable()
-	shell, err := Start(Config{Shell: exe, Args: []string{"-test.run=^TestLocalCommandHelper$", "--", "official-auth"}, Env: []string{"MOTTY_LOCAL_COMMAND_HELPER=1"}, Cols: 80, Rows: 12})
+	shell, err := Start(Config{Shell: exe, Args: []string{"-test.run=^TestLocalCommandHelper$", "--", "official-auth"}, Env: []string{"OCTAYS_LOCAL_COMMAND_HELPER=1"}, Cols: 80, Rows: 12})
 	if err != nil {
 		t.Fatal(err)
 	}

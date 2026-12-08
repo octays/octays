@@ -10,7 +10,7 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/i18n"
+	"octays/internal/i18n"
 )
 
 func TestHostTagsNativeQueryKeepsFocusAndDoesNotSubmitTheHost(t *testing.T) {
@@ -56,7 +56,7 @@ func TestHostTagsNativeQueryKeepsFocusAndDoesNotSubmitTheHost(t *testing.T) {
 			}
 		}
 		click(hitDialogTags)
-		if dir := os.Getenv("MOTTY_TAGS_SCREENSHOTS"); dir != "" && scale == 1 {
+		if dir := os.Getenv("OCTAYS_TAGS_SCREENSHOTS"); dir != "" && scale == 1 {
 			if err := os.MkdirAll(dir, 0700); err != nil {
 				t.Fatal(err)
 			}
@@ -119,7 +119,7 @@ func TestHostTagsNativeQueryKeepsFocusAndDoesNotSubmitTheHost(t *testing.T) {
 		if err := view.Keys("Enter"); err != nil {
 			t.Fatal(err)
 		}
-		if dir := os.Getenv("MOTTY_TAGS_SCREENSHOTS"); dir != "" && scale == 1 {
+		if dir := os.Getenv("OCTAYS_TAGS_SCREENSHOTS"); dir != "" && scale == 1 {
 			if err := view.Screenshot(filepath.Join(dir, "host-tags-selected.png")); err != nil {
 				t.Fatal(err)
 			}

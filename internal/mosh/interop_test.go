@@ -17,7 +17,7 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/term"
+	"octays/internal/term"
 )
 
 // The wire format and the shutdown handshake are only proven against the
@@ -34,8 +34,8 @@ func TestAgainstRealMoshServer(t *testing.T) {
 		defer killMosh(pid)
 
 		waitForOutput(t, client, 10*time.Second, "prompt", nil)
-		client.SendInput([]byte("echo MOTTY_MOSH_OK\r"))
-		waitForOutput(t, client, 10*time.Second, "echo", []byte("MOTTY_MOSH_OK"))
+		client.SendInput([]byte("echo OCTAYS_MOSH_OK\r"))
+		waitForOutput(t, client, 10*time.Second, "echo", []byte("OCTAYS_MOSH_OK"))
 
 		// The same keystrokes must reach the shell once. The file is the
 		// execution count; screen text cannot tell an echo from a redraw.
@@ -73,7 +73,7 @@ func TestAgainstRealMoshServer(t *testing.T) {
 
 		// A short path keeps the command on one row, so the screen can be
 		// counted without joining wrapped lines.
-		runs := "/tmp/motty_mosh_typing_runs"
+		runs := "/tmp/octays_mosh_typing_runs"
 		os.Remove(runs)
 		defer os.Remove(runs)
 		typed := "echo x>>" + runs

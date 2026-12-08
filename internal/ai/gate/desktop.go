@@ -8,8 +8,8 @@ import (
 	"strings"
 	"sync"
 
-	"motty/internal/ai/risk"
-	"motty/internal/ai/tools"
+	"octays/internal/ai/risk"
+	"octays/internal/ai/tools"
 )
 
 // Image is a picture a tool hands back: the screen of a remote desktop.

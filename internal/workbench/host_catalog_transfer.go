@@ -10,18 +10,18 @@ import (
 	"unicode"
 
 	"github.com/vivaui/viva/app"
-	"motty/internal/backup"
-	"motty/internal/sshconn"
-	"motty/internal/vault"
+	"octays/internal/backup"
+	"octays/internal/sshconn"
+	"octays/internal/vault"
 )
 
 const (
-	hostCatalogEncryptedFormat  = "motty-host-catalog-encrypted"
+	hostCatalogEncryptedFormat  = "octays-host-catalog-encrypted"
 	hostCatalogEncryptedVersion = 1
 	// The two exports are saved under different names, so the files are told
 	// apart on disk: only the encrypted one holds saved passwords.
-	plainHostCatalogName     = "motty-hosts.json"
-	encryptedHostCatalogName = "motty-hosts-encrypted.json"
+	plainHostCatalogName     = "octays-hosts.json"
+	encryptedHostCatalogName = "octays-hosts-encrypted.json"
 )
 
 type hostCatalogSecret struct {
@@ -124,7 +124,7 @@ func (state *State) writeExportedHostCatalog(data []byte, count int, suggestedNa
 		Title:            state.messages.ExportHosts,
 		SuggestedName:    suggestedName,
 		DefaultExtension: "json",
-		Filters:          []app.FileFilter{{Name: "Motty host catalog", Pattern: "*.json"}},
+		Filters:          []app.FileFilter{{Name: "Octays host catalog", Pattern: "*.json"}},
 	})
 	if errors.Is(err, app.ErrCanceled) || err == nil && path == "" {
 		return
@@ -266,7 +266,7 @@ func (state *State) importHostCatalog() {
 	paths, err := state.options.OpenFiles(app.OpenFileOptions{
 		Title:           state.messages.HostCatalogPickerTitle,
 		ShowHiddenFiles: true,
-		Filters:         []app.FileFilter{{Name: "Motty host catalog", Pattern: "*.json"}},
+		Filters:         []app.FileFilter{{Name: "Octays host catalog", Pattern: "*.json"}},
 	})
 	if errors.Is(err, app.ErrCanceled) || err == nil && len(paths) == 0 {
 		return

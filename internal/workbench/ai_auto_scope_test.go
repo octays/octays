@@ -5,8 +5,8 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/ai/gate"
-	"motty/internal/ai/risk"
+	"octays/internal/ai/gate"
+	"octays/internal/ai/risk"
 )
 
 // agentPanel opens the assistant with a model in Agent mode: the only mode that

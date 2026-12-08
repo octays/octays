@@ -8,8 +8,8 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
 	"golang.org/x/crypto/ssh"
-	"motty/internal/keyidentity"
-	"motty/internal/sshconn"
+	"octays/internal/keyidentity"
+	"octays/internal/sshconn"
 )
 
 // addKeyByHand does what the user does to paste a key: Add Key, Paste, the text,

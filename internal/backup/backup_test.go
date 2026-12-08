@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/configstore"
-	"motty/internal/vault"
+	"octays/internal/configstore"
+	"octays/internal/vault"
 )
 
 func sample() Document {
@@ -83,7 +83,7 @@ func TestAWrongPasswordAndAChangedFileAreBothRefused(t *testing.T) {
 func TestOnlyBackupsOfThisProgramAreRecognised(t *testing.T) {
 	for name, data := range map[string]string{
 		"empty": "", "text": "hello", "other json": `{"format":"something-else"}`,
-		"absurd cost": `{"format":"motty-backup","version":2,"kdf":{"name":"argon2id","time":999999,"memory_kib":65536,"threads":4,"salt":"AAAAAAAAAAAAAAAAAAAAAA=="},"nonce":"AAAA","data":"AAAA"}`,
+		"absurd cost": `{"format":"octays-backup","version":2,"kdf":{"name":"argon2id","time":999999,"memory_kib":65536,"threads":4,"salt":"AAAAAAAAAAAAAAAAAAAAAA=="},"nonce":"AAAA","data":"AAAA"}`,
 	} {
 		if _, err := Open([]byte(data), "correct horse"); !errors.Is(err, ErrNotBackup) {
 			t.Errorf("%s: %v", name, err)
@@ -98,5 +98,25 @@ func TestOnlyBackupsOfThisProgramAreRecognised(t *testing.T) {
 func TestAShortPasswordIsRefusedAtSealing(t *testing.T) {
 	if _, err := Seal(sample(), strings.Repeat("a", MinPasswordLength-1)); !errors.Is(err, ErrWeakPassword) {
 		t.Fatalf("err = %v", err)
+	}
+}
+
+// A backup sealed under the program's earlier name still opens: the marker in
+// the file is the old name and cannot change with the program.
+func TestABackupSealedUnderTheEarlierNameOpens(t *testing.T) {
+	plain, err := json.Marshal(sample())
+	if err != nil {
+		t.Fatal(err)
+	}
+	sealed, err := SealEnvelope(legacyFormat, version, plain, "correct horse")
+	if err != nil {
+		t.Fatal(err)
+	}
+	document, err := Open(sealed, "correct horse")
+	if err != nil {
+		t.Fatalf("a legacy backup no longer opens: %v", err)
+	}
+	if len(document.Records) != len(sample().Records) {
+		t.Fatalf("legacy backup opened with %d records, want %d", len(document.Records), len(sample().Records))
 	}
 }

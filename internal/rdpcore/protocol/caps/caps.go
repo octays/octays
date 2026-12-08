@@ -7,7 +7,7 @@ import (
 	"encoding/binary"
 	"log/slog"
 
-	"motty/internal/rdpcore/util"
+	"octays/internal/rdpcore/util"
 )
 
 // Capability set type constants
@@ -282,7 +282,7 @@ func putSurfaceCommands(buf []byte, off int) {
 func putBitmapCodecs(buf []byte, off int) {
 	putCapHeader(buf, off, TypeBitmapCodecs, bitmapCodecsSize)
 	p := off + 4
-	buf[p] = 1 // bitmapCodecCount: only what the client decodes (Motty divergence: RemoteFX and its image codec were advertised without a decoder)
+	buf[p] = 1 // bitmapCodecCount: only what the client decodes (Octays divergence: RemoteFX and its image codec were advertised without a decoder)
 	p++
 
 	// Codec 1: NSCodec (codecID=0x01)

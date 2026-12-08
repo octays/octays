@@ -5,7 +5,7 @@ import (
 	"maps"
 	"slices"
 
-	layoutcore "motty/internal/workspace"
+	layoutcore "octays/internal/workspace"
 
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
@@ -595,6 +595,12 @@ func (state *State) clickTerminalTools(id gfx.ID) bool {
 		state.save()
 	case id == hitSettingsLigatures:
 		state.terminalLigaturesOff = !state.terminalLigaturesOff
+		state.save()
+	case id == hitSettingsTrzsz:
+		state.detectTrzsz = !state.detectTrzsz
+		state.save()
+	case id == hitSettingsZmodem:
+		state.detectZmodem = !state.detectZmodem
 		state.save()
 	case id == hitSettingsBellToggle:
 		state.terminalBellOff = !state.terminalBellOff

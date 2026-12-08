@@ -4,7 +4,7 @@ import (
 	"slices"
 
 	"github.com/vivaui/viva/ui"
-	"motty/internal/localshell"
+	"octays/internal/localshell"
 )
 
 var (

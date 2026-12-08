@@ -12,7 +12,7 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/i18n"
+	"octays/internal/i18n"
 )
 
 func TestHostCatalogControlsNativeSelectionOrderingAndExport(t *testing.T) {
@@ -72,7 +72,7 @@ func TestHostCatalogControlsNativeSelectionOrderingAndExport(t *testing.T) {
 						shot := func(name string) {
 							t.Helper()
 							must(view.Rest())
-							if directory := os.Getenv("MOTTY_HOST_CATALOG_SCREENSHOTS"); directory != "" && language == i18n.Chinese {
+							if directory := os.Getenv("OCTAYS_HOST_CATALOG_SCREENSHOTS"); directory != "" && language == i18n.Chinese {
 								must(os.MkdirAll(directory, 0700))
 								must(view.Screenshot(filepath.Join(directory, fmt.Sprintf("%s-%dx%d-view%d-light%v.png", name, int(size.Width), int(size.Height), mode, light))))
 							}
@@ -193,7 +193,7 @@ func TestHostCatalogControlsNativeCompactPanel(t *testing.T) {
 	if len(state.hostSelections) != 3 || state.hostOrder != hostOrderName {
 		t.Fatal("compact selection/order controls did not activate")
 	}
-	if directory := os.Getenv("MOTTY_HOST_CATALOG_SCREENSHOTS"); directory != "" {
+	if directory := os.Getenv("OCTAYS_HOST_CATALOG_SCREENSHOTS"); directory != "" {
 		if err := view.Rest(); err != nil {
 			t.Fatal(err)
 		}

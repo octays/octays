@@ -7,7 +7,7 @@ import (
 
 	"github.com/vivaui/viva/text"
 
-	"motty/internal/adb"
+	"octays/internal/adb"
 )
 
 // The device tab's screen-mirroring button, in the pane's tools.

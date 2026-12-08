@@ -18,7 +18,7 @@ import (
 // File transfer over the clipboard (MS-RDPECLIP 2.2.5, 3.1.5): the side that
 // copied files announces FileGroupDescriptorW and FileContents in its format
 // list; the side that pastes asks for the descriptor list, then for each file's
-// size and byte ranges. This file is the copying side, the one Motty is when the
+// size and byte ranges. This file is the copying side, the one Octays is when the
 // user copies files on this computer and pastes them in the remote desktop.
 
 // PDU types of the file contents exchange.

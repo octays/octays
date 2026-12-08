@@ -11,10 +11,10 @@ import (
 	"sync"
 	"time"
 
-	"motty/internal/ai/gate"
-	"motty/internal/ai/tools"
-	"motty/internal/shellkind"
-	"motty/internal/zmodem"
+	"octays/internal/ai/gate"
+	"octays/internal/ai/tools"
+	"octays/internal/shellkind"
+	"octays/internal/zmodem"
 )
 
 // rz/sz over the terminal the user is looking at. SFTP follows the SSH session,
@@ -549,7 +549,7 @@ func (target *rzszDownload) Open(info zmodem.FileInfo) (io.WriteCloser, error) {
 			return nil, fmt.Errorf("%s already exists", final)
 		}
 	}
-	partial := final + ".motty-partial"
+	partial := final + ".octays-partial"
 	if info, err := os.Lstat(partial); err == nil {
 		if info.Mode()&os.ModeSymlink != 0 {
 			return nil, errors.New("local symbolic links are refused")

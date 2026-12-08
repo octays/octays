@@ -14,7 +14,7 @@ import (
 	"log/slog"
 	"math"
 
-	"motty/internal/rdpcore/util"
+	"octays/internal/rdpcore/util"
 )
 
 // Dynamic channel name for display control.

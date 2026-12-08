@@ -3,7 +3,7 @@ package workbench
 import (
 	"github.com/vivaui/viva/ui"
 
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 // hostIconArtKey is what an option's art depends on: the system the automatic

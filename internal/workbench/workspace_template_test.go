@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"motty/internal/localshell"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/localshell"
+	layoutcore "octays/internal/workspace"
 )
 
 func TestNewWorkspaceTemplateValidatesAndStabilizesInput(t *testing.T) {

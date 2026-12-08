@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/vivaui/viva/text"
-	"motty/internal/sessionlog"
+	"octays/internal/sessionlog"
 )
 
 func sessionLogActionState(t *testing.T) (*State, sessionlog.Record) {

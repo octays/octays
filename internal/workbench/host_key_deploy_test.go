@@ -17,7 +17,7 @@ import (
 
 	"golang.org/x/crypto/ssh"
 	"golang.org/x/crypto/ssh/knownhosts"
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 type deployTestVault map[string]string
@@ -188,7 +188,7 @@ func TestHostKeyDeploymentUsesFreshExactKeyHandshake(t *testing.T) {
 										return
 									}
 									installed.Store(true)
-									_, _ = io.WriteString(ch, "motty-key-installed\n")
+									_, _ = io.WriteString(ch, "octays-key-installed\n")
 									_, _ = ch.SendRequest("exit-status", false, ssh.Marshal(struct{ Status uint32 }{0}))
 									return
 								}

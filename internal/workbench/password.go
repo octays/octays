@@ -6,8 +6,8 @@ import (
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
-	"motty/internal/otp"
-	"motty/internal/sshconn"
+	"octays/internal/otp"
+	"octays/internal/sshconn"
 )
 
 // The password dialog answers one keyboard-interactive round. A round is one

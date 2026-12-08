@@ -1,6 +1,6 @@
 package rdp
 
-import "motty/internal/desktop"
+import "octays/internal/desktop"
 
 // Keys are sent as scancodes of the PC/AT set 1, which every RDP server maps
 // through the keyboard layout it was told about (US English). An extended key

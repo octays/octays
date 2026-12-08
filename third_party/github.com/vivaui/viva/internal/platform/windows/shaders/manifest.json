@@ -1,0 +1,31 @@
+{
+  "source_sha256": "0a87c0024b7eaed6bfd77f1c47843e77dff754954839ed9156a029358f8ed548",
+  "compiler": "d3dcompiler_47.dll",
+  "flags": 34816,
+  "entries": [
+    {
+      "name": "rectangleVertex",
+      "profile": "vs_5_0",
+      "sha256": "cf2f256447720e809e81cdc38b6f015b8ac72cee432324dba946f781558e8129",
+      "bytes": 6808
+    },
+    {
+      "name": "rectangleFragment",
+      "profile": "ps_5_0",
+      "sha256": "568dc12dba9084a4e72eff46fd01022b8fe4fb9397cfa258e84f134bdb46709e",
+      "bytes": 11308
+    },
+    {
+      "name": "textVertex",
+      "profile": "vs_5_0",
+      "sha256": "9aae8cd4ab52b16ee24a465887e7c92d178dd950068b6f1db6d564f1b7fb4178",
+      "bytes": 2164
+    },
+    {
+      "name": "textFragment",
+      "profile": "ps_5_0",
+      "sha256": "2d79ce8be175bfdae8f807268157325e7122e72d57185b202dff778293d25007",
+      "bytes": 2576
+    }
+  ]
+}

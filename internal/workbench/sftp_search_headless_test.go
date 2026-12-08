@@ -4,7 +4,7 @@ package workbench
 
 import (
 	"fmt"
-	"motty/internal/sftpclient"
+	"octays/internal/sftpclient"
 	"os"
 	"path/filepath"
 	"strings"
@@ -14,7 +14,7 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/i18n"
+	"octays/internal/i18n"
 )
 
 func TestSFTPSearchHeadlessFlow(t *testing.T) {
@@ -30,7 +30,7 @@ func TestSFTPSearchHeadlessFlow(t *testing.T) {
 
 	var fallback app.TextInput
 	preview, err := headless.Open(app.Config{
-		Title: "Motty SFTP search", Width: 1400, Height: 900, Tree: Tree(),
+		Title: "Octays SFTP search", Width: 1400, Height: 900, Tree: Tree(),
 		Paint: state.Paint, OnPointer: state.Pointer, OnKey: state.Key, OnShortcut: state.Shortcut, OnScroll: state.Scroll, OnResize: state.Resize,
 		TextInput: func(context app.TextInputContext) *app.TextInput {
 			if input := state.SFTPInput(context); input != nil {
@@ -96,7 +96,7 @@ func TestSFTPSearchHeadlessFlow(t *testing.T) {
 	if _, ok := hit(sftpListRowID(t, view.active(), 2)); !ok {
 		t.Fatal("the third result is not on screen")
 	}
-	if dir := os.Getenv("MOTTY_SFTP_SEARCH_SCREENSHOTS"); dir != "" {
+	if dir := os.Getenv("OCTAYS_SFTP_SEARCH_SCREENSHOTS"); dir != "" {
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			t.Fatal(err)
 		}
@@ -117,7 +117,7 @@ func TestSFTPSearchHeadlessFlow(t *testing.T) {
 	if view.selected < 0 || view.rows[view.selected].entry.Name != "Guide-v2.md" {
 		t.Fatalf("the result was not selected in its folder: rows %v, selected %d", rowNames(view.rows), view.selected)
 	}
-	if dir := os.Getenv("MOTTY_SFTP_SEARCH_SCREENSHOTS"); dir != "" {
+	if dir := os.Getenv("OCTAYS_SFTP_SEARCH_SCREENSHOTS"); dir != "" {
 		if err := preview.Screenshot(filepath.Join(dir, "revealed.png")); err != nil {
 			t.Fatal(err)
 		}
@@ -177,7 +177,7 @@ func TestSFTPSearchStatusShowsEveryNoticeInTheNarrowPanel(t *testing.T) {
 		state.setLanguage(language)
 		state.refreshSFTPFilterStatus(view, &view.sftpFolder)
 		preview, err := headless.Open(app.Config{
-			Title: "Motty SFTP search status", Width: 1400, Height: 900, Tree: Tree(),
+			Title: "Octays SFTP search status", Width: 1400, Height: 900, Tree: Tree(),
 			Paint: state.Paint, OnPointer: state.Pointer, OnKey: state.Key, OnShortcut: state.Shortcut, OnScroll: state.Scroll, OnResize: state.Resize,
 		}, nil, headless.Options{Scale: 1})
 		if err != nil {
@@ -186,7 +186,7 @@ func TestSFTPSearchStatusShowsEveryNoticeInTheNarrowPanel(t *testing.T) {
 		if err := preview.Wait(100 * time.Millisecond); err != nil {
 			t.Fatal(err)
 		}
-		if dir := os.Getenv("MOTTY_SFTP_SEARCH_SCREENSHOTS"); dir != "" {
+		if dir := os.Getenv("OCTAYS_SFTP_SEARCH_SCREENSHOTS"); dir != "" {
 			if err := os.MkdirAll(dir, 0o755); err != nil {
 				t.Fatal(err)
 			}

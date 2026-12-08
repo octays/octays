@@ -13,7 +13,7 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/serial"
+	"octays/internal/serial"
 )
 
 // paintHostCardTexts paints one card on a canvas of its own and returns what it
@@ -132,7 +132,7 @@ func TestHostCardShowsConnectionAndCentersCheckbox(t *testing.T) {
 					t.Fatal(err)
 				}
 				defer view.Close()
-				if dir := os.Getenv("MOTTY_HOST_CARD_SCREENSHOTS"); dir != "" {
+				if dir := os.Getenv("OCTAYS_HOST_CARD_SCREENSHOTS"); dir != "" {
 					if err := view.Screenshot(filepath.Join(dir, t.Name()[strings.LastIndex(t.Name(), "/")+1:]+".png")); err != nil {
 						t.Fatal(err)
 					}
@@ -264,7 +264,7 @@ func TestHostGridSeparatesParentDirectHostsFromSubgroup(t *testing.T) {
 				t.Fatal(err)
 			}
 			defer view.Close()
-			if dir := os.Getenv("MOTTY_HOST_GRID_SCREENSHOTS"); dir != "" {
+			if dir := os.Getenv("OCTAYS_HOST_GRID_SCREENSHOTS"); dir != "" {
 				if err := view.Screenshot(filepath.Join(dir, name+".png")); err != nil {
 					t.Fatal(err)
 				}

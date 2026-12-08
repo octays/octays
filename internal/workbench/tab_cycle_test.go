@@ -5,7 +5,7 @@ import (
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/keymap"
-	layoutcore "motty/internal/workspace"
+	layoutcore "octays/internal/workspace"
 )
 
 // tabIndex is where the active tab stands on the tab bar.
@@ -85,7 +85,7 @@ func TestControlTabDoesNothingBehindADialogOrWithOneTab(t *testing.T) {
 }
 
 // A program that asks for key releases (the kitty keyboard protocol, which
-// terminal UIs such as coding agents enable) makes Motty see the end of every
+// terminal UIs such as coding agents enable) makes Octays see the end of every
 // press. A release keeps the identity of the press it ends, so after a tab
 // switch it still names the terminal of the tab that was left. Ending a press
 // is not aiming the keyboard there, so the tab the shortcut chose stays in

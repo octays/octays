@@ -12,7 +12,7 @@ import (
 	"strings"
 	"unicode/utf16"
 
-	"motty/internal/rdpcore/util"
+	"octays/internal/rdpcore/util"
 )
 
 // NTLM message type constants

@@ -8,9 +8,9 @@ import (
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/autofill"
-	"motty/internal/configstore"
-	"motty/internal/vault"
+	"octays/internal/autofill"
+	"octays/internal/configstore"
+	"octays/internal/vault"
 )
 
 // Deleting a rule from Settings asks first. An autofill rule that sends a fixed

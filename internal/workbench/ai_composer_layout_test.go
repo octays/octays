@@ -9,10 +9,10 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/ai/agent"
-	"motty/internal/ai/reasoning"
-	"motty/internal/ai/store"
-	"motty/internal/i18n"
+	"octays/internal/ai/agent"
+	"octays/internal/ai/reasoning"
+	"octays/internal/ai/store"
+	"octays/internal/i18n"
 )
 
 func TestAIComposerControlsStayInsideTheMessageBox(t *testing.T) {
@@ -131,7 +131,7 @@ func TestAIComposerNarrowPanelTakesPointerClicks(t *testing.T) {
 			if err := view.Rest(); err != nil {
 				t.Fatal(err)
 			}
-			if dir := os.Getenv("MOTTY_AI_COMPOSER_SCREENSHOTS"); dir != "" {
+			if dir := os.Getenv("OCTAYS_AI_COMPOSER_SCREENSHOTS"); dir != "" {
 				if err := os.MkdirAll(dir, 0700); err != nil {
 					t.Fatal(err)
 				}

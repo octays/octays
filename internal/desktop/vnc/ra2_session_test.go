@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/desktop"
+	"octays/internal/desktop"
 )
 
 // rsaIdentityPeer stops before encrypted authentication. It lets the session

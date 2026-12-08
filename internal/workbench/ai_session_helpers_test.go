@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/ai/agent"
-	"motty/internal/ai/llm"
-	"motty/internal/ai/store"
-	"motty/internal/sshconn"
+	"octays/internal/ai/agent"
+	"octays/internal/ai/llm"
+	"octays/internal/ai/store"
+	"octays/internal/sshconn"
 )
 
 // scriptedModel answers each request from a script: a function of the request.

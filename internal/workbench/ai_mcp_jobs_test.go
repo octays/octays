@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/shellkind"
+	"octays/internal/shellkind"
 )
 
 type writerFunc func([]byte)

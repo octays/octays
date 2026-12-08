@@ -10,7 +10,7 @@ import (
 	"net/url"
 	"strings"
 
-	"motty/internal/cloudsync"
+	"octays/internal/cloudsync"
 )
 
 var errDownloadVersion = errors.New("webdav: the redirected download has no WebDAV file version; in AList or OpenList, select the native proxy WebDAV policy")

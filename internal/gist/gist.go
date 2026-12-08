@@ -18,7 +18,7 @@ import (
 	"net/url"
 	"strings"
 
-	"motty/internal/cloudsync"
+	"octays/internal/cloudsync"
 )
 
 // Provider is the service that holds the snippet.
@@ -62,7 +62,7 @@ type Config struct {
 }
 
 // DefaultFile is the file name used when the user gives none.
-const DefaultFile = "motty-backup.mottybak.b64"
+const DefaultFile = "octays-backup.octaysbak.b64"
 
 // DefaultAPIBase is where GitHub's gists live.
 const DefaultAPIBase = "https://api.github.com"
@@ -201,7 +201,7 @@ func (client *Client) do(ctx context.Context, token, method, route string, body 
 	} else {
 		request.Header.Set("Accept", "application/json")
 	}
-	request.Header.Set("User-Agent", "motty")
+	request.Header.Set("User-Agent", "octays")
 	if body != nil {
 		request.Header.Set("Content-Type", "application/json")
 	}
@@ -421,7 +421,7 @@ func (client *Client) Get(ctx context.Context) (data []byte, tag string, err err
 	}
 	data, err = base64.StdEncoding.DecodeString(strings.TrimSpace(content))
 	if err != nil {
-		return nil, "", errors.New("gist: the file is not a Motty backup")
+		return nil, "", errors.New("gist: the file is not a Octays backup")
 	}
 	tag = client.tag(g)
 	if tag == "" && client.config.Provider == Gitee && content != "" {
@@ -457,7 +457,7 @@ func (client *Client) raw(ctx context.Context, file gistFile) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	request.Header.Set("User-Agent", "motty")
+	request.Header.Set("User-Agent", "octays")
 	response, err := client.http.Do(request)
 	if err != nil {
 		return "", err
@@ -498,10 +498,10 @@ func (client *Client) Put(ctx context.Context, data []byte, previous string) (ta
 	var body any = map[string]any{"files": files}
 	if client.config.ID == "" {
 		method, route = http.MethodPost, "/gists"
-		body = map[string]any{"description": "Motty encrypted backup", "public": false, "files": files}
+		body = map[string]any{"description": "Octays encrypted backup", "public": false, "files": files}
 	} else {
 		if client.config.Provider == Gitee {
-			body = map[string]any{"description": "Motty encrypted backup", "files": files}
+			body = map[string]any{"description": "Octays encrypted backup", "files": files}
 		}
 		g, found, err := client.fetch(ctx, token)
 		if err != nil {

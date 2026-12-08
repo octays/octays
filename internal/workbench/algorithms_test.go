@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/text"
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 func TestAHostRemembersItsAlgorithmChoiceAcrossRestartAndCatalog(t *testing.T) {

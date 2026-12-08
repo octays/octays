@@ -14,7 +14,7 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/desktop"
+	"octays/internal/desktop"
 )
 
 func desktopDriver(t *testing.T, state *State) *app.Driver {
@@ -157,7 +157,7 @@ func TestRDPFullscreenFollowsMonitorPixelsAndLeavesForDialogs(t *testing.T) {
 	state.modal = modalPassword
 	state.Wake()
 	if driver.Fullscreen() || state.winChrome.fullscreenSession != 0 {
-		t.Fatal("a Motty dialog was hidden behind fullscreen")
+		t.Fatal("a Octays dialog was hidden behind fullscreen")
 	}
 }
 
@@ -227,9 +227,9 @@ func TestRDPLatencyShowsActualSampleOrExplicitlyUnavailableInEveryPresentation(t
 }
 
 func TestLiveRDPFullscreenUsesTheRealSession(t *testing.T) {
-	address := os.Getenv("MOTTY_RDP_ADDR")
+	address := os.Getenv("OCTAYS_RDP_ADDR")
 	if address == "" {
-		t.Skip("MOTTY_RDP_ADDR not set")
+		t.Skip("OCTAYS_RDP_ADDR not set")
 	}
 	host, portText, err := net.SplitHostPort(address)
 	if err != nil {
@@ -243,8 +243,8 @@ func TestLiveRDPFullscreenUsesTheRealSession(t *testing.T) {
 	state := newTestState(t, options)
 	state.connectionReconnect = reconnectOff
 	driver := desktopDriver(t, state)
-	account := os.Getenv("MOTTY_RDP_USER")
-	if domain := os.Getenv("MOTTY_RDP_DOMAIN"); domain != "" {
+	account := os.Getenv("OCTAYS_RDP_USER")
+	if domain := os.Getenv("OCTAYS_RDP_DOMAIN"); domain != "" {
 		account = domain + `\` + account
 	}
 	addStreamHost(state, Host{Label: "Live RDP", Address: host, Port: uint16(port), User: account, Protocol: protocolRDP})
@@ -253,7 +253,7 @@ func TestLiveRDPFullscreenUsesTheRealSession(t *testing.T) {
 	waitUntil(t, state, "RDP certificate question", func() bool { return state.modal == modalHostKey })
 	state.Click(hitHostKeyOnce)
 	waitUntil(t, state, "RDP password question", func() bool { return state.modal == modalPassword })
-	state.passwordFields[0].Insert(os.Getenv("MOTTY_RDP_PASSWORD"))
+	state.passwordFields[0].Insert(os.Getenv("OCTAYS_RDP_PASSWORD"))
 	state.submitPassword()
 	waitUntil(t, state, "RDP picture", func() bool { return session.desk != nil && session.desk.width > 0 })
 	state.terminalShowLatency = true
@@ -273,7 +273,7 @@ func TestLiveRDPFullscreenUsesTheRealSession(t *testing.T) {
 	if _, ok := hitByIDInSnapshot(driver.Snapshot(), hitDesktopLatency); !ok {
 		t.Fatal("the real RDP session has no RTT badge or unavailable indicator")
 	}
-	directory := os.Getenv("MOTTY_DESKTOP_SCREENSHOT_DIR")
+	directory := os.Getenv("OCTAYS_DESKTOP_SCREENSHOT_DIR")
 	if directory == "" {
 		directory = t.TempDir()
 	}

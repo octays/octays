@@ -1,7 +1,7 @@
 # End to end: a new jump route runs by default and can be stopped and started.
 #
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
-#   MOTTY_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/proxy_start_stop_e2e.txt
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
+#   OCTAYS_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/proxy_start_stop_e2e.txt
 
 click "New Host"
 settle 400

@@ -8,9 +8,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"motty/internal/autofill"
-	"motty/internal/otp"
-	"motty/internal/vault"
+	"octays/internal/autofill"
+	"octays/internal/otp"
+	"octays/internal/vault"
 
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
@@ -579,7 +579,7 @@ func (state *State) declareAutofillBody(c ui.C) {
 	form := &state.autofillRules
 	column := ui.Column(c).Fill().PadSides(2, 4, 0, 4)
 	column.Children(func() {
-		state.declareAutofillField(c, 0, hitAutofillName, m.Name, m.NamePlaceholder, false)
+		state.declareAutofillField(c, 0, hitAutofillName, m.Name, m.NamePlaceholder, false, ui.MaxLength(maxAutofillName))
 		state.declareAutofillField(c, 1, hitAutofillPattern, m.Pattern, m.PatternPlaceholder, false)
 		ui.Text(c, m.Send).FontSize(metrics.FontSizeS).Weight(gfx.WeightMedium).Color(pal.muted).LineHeight(18).MarginSides(0, 0, 4, 2)
 		ui.Row(c).Gap(8).Height(30).MarginSides(0, 0, 8, 0).Children(func() {
@@ -620,7 +620,7 @@ func (state *State) declareAutofillBody(c ui.C) {
 // declareAutofillField declares field i of the rule dialog: a labelled row around a page text
 // bound to the rule's editor, in the invalid look while the dialog shows an error. A secret one has a
 // button that reveals it.
-func (state *State) declareAutofillField(c ui.C, i int, id gfx.ID, label, placeholder string, secret bool) {
+func (state *State) declareAutofillField(c ui.C, i int, id gfx.ID, label, placeholder string, secret bool, opts ...ui.Option) {
 	form, m := &state.autofillRules, state.messages
 	if !form.bound {
 		form.texts[0].Bind(&form.name)
@@ -633,7 +633,7 @@ func (state *State) declareAutofillField(c ui.C, i int, id gfx.ID, label, placeh
 	field.Invalid = form.dialogError != ""
 	field.Secure = secret && !form.fixedShown
 	ui.FormField(c, &form.rows[i], label).FillWidth().Height(dialogRowHeight(c.Theme())).Children(func() {
-		box := ui.TextField(c, field, label, placeholder, ui.WithID(id))
+		box := ui.TextField(c, field, label, placeholder, append(opts, ui.WithID(id))...)
 		if secret {
 			icon, name := lucideIcons[iconEye], m.ShowSecret
 			if form.fixedShown {

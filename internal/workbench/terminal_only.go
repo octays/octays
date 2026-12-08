@@ -5,23 +5,15 @@ import (
 )
 
 // The terminal-only interface is the window of a terminal application: tabs of
-// local shells and nothing of host management around them. It is one switch
-// over the rest of the preferences, not a rewrite of them: the sidebar's pages,
-// the toolbar layouts and the startup choice keep what they hold, and the
-// window shows them again as they were once the switch is off. Saved hosts,
-// keys and notes are not touched either way.
-//
-// What the window keeps is what a terminal needs: its tabs, splits, find,
-// history, completion, snippets, the assistant, and the window-bar switch and
-// settings page that lead back. What it leaves out is every page but the
-// terminals and settings, the panels of host management beside the panes
-// (hosts, files, notes, monitor), the tool rails, and the commands, shortcuts
-// and menu entries that would open any of them. The home of
-// such a window is a terminal: it opens on one, its new-tab button starts one,
-// and closing its last tab closes the window, as a terminal application does.
+// shells and nothing of host management around them. It is no longer a user
+// switch; the one window that is one is an elevated local-terminal window
+// (see elevated.go), which turns the mode on for its whole life. Everything
+// here serves that window: it keeps the terminals, the settings page it has no
+// use for is out of reach, and closing its last tab closes the window, as a
+// terminal application does.
 
-// hitTerminalOnlyToggle is the command palette's way in and out of the mode,
-// so a window that shows nothing but terminals still has one.
+// hitTerminalOnlyToggle names the mode's window-bar place, which no toolbar
+// catalog lists any more.
 var hitTerminalOnlyToggle = tree.ID(shellHits, "terminal-only-toggle")
 
 // setTerminalOnly turns the terminal-only interface on or off and reports
@@ -43,35 +35,6 @@ func (state *State) setTerminalOnly(on bool) bool {
 	state.fitTerminals()
 	state.fitSFTP(state.viewport)
 	return true
-}
-
-// chooseTerminalOnly is the user's switch between the interfaces, from the
-// window bar, the command palette or the settings. Going local-terminal only
-// hides much of the window at once, so it asks first and says what goes and
-// how to come back; going back to the full window needs no question.
-func (state *State) chooseTerminalOnly(on bool) {
-	if state.elevated {
-		return // an elevated window is only ever a terminal
-	}
-	if !on {
-		if state.setTerminalOnly(false) {
-			state.save()
-		}
-		return
-	}
-	if state.terminalOnly {
-		return
-	}
-	m := state.messages
-	state.openForm(formDialog{
-		title: m.SettingsInterfaceConfirmTitle, description: m.SettingsInterfaceConfirmBody, submit: m.SettingsInterfaceConfirm,
-		run: func(state *State, _ *formDialog) string {
-			state.setTerminalOnly(true)
-			state.openTerminalOnlyHome()
-			state.save()
-			return ""
-		},
-	})
 }
 
 // closeTerminalOnlyPanels closes the panels of host management beside the

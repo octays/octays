@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/rdpcore/protocol/lic"
-	"motty/internal/rdpcore/protocol/sec"
-	"motty/internal/rdpcore/protocol/tpkt"
+	"octays/internal/rdpcore/protocol/lic"
+	"octays/internal/rdpcore/protocol/sec"
+	"octays/internal/rdpcore/protocol/tpkt"
 )
 
 func TestLicensingProcessesEarlyEncryptedSaveSessionInfo(t *testing.T) {

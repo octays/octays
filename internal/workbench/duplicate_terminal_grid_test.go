@@ -3,7 +3,7 @@ package workbench
 import (
 	"github.com/vivaui/viva/gfx"
 	"math"
-	layoutcore "motty/internal/workspace"
+	layoutcore "octays/internal/workspace"
 	"testing"
 )
 

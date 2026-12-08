@@ -9,13 +9,13 @@ import (
 
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/text"
-	"motty/internal/sftpclient"
-	"motty/internal/sshconn"
+	"octays/internal/sftpclient"
+	"octays/internal/sshconn"
 )
 
 const (
-	archiveMissingTool = "MOTTY_ARCHIVE_MISSING_TOOL:"
-	archiveExists      = "MOTTY_ARCHIVE_DESTINATION_EXISTS"
+	archiveMissingTool = "OCTAYS_ARCHIVE_MISSING_TOOL:"
+	archiveExists      = "OCTAYS_ARCHIVE_DESTINATION_EXISTS"
 )
 
 type archiveResult struct {
@@ -60,7 +60,7 @@ func archiveUTF8Locale() string {
 }
 
 // compressSuffix returns the recognized output suffix, including its dot.
-// Extraction also supports formats that Motty cannot create.
+// Extraction also supports formats that Octays cannot create.
 func compressSuffix(name string) string {
 	lower := strings.ToLower(name)
 	for _, suffix := range [...]string{".tar.gz", ".tgz", ".zip"} {
@@ -99,7 +99,7 @@ func compressCommand(directory string, names []string, destination string) strin
 	parent := path.Dir(destination)
 	return "( " + tools + archiveToolCheck("mktemp") + archiveToolCheck("ln") +
 		archiveDestinationCheck(destination) + "stage=$(mktemp -d -- " +
-		shellQuote(path.Join(parent, ".motty-compress.XXXXXXXX")) + ") || exit; " +
+		shellQuote(path.Join(parent, ".octays-compress.XXXXXXXX")) + ") || exit; " +
 		"trap 'rm -rf -- \"$stage\"' 0; " +
 		"cd -- " + shellQuote(directory) + " || exit; " + pack + " || exit; " +
 		"if ! ln -- \"$stage/" + payload + "\" " + shellQuote(destination) + "; then " +

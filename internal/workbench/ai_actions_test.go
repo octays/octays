@@ -6,8 +6,8 @@ import (
 	"time"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/ai/agent"
-	"motty/internal/ai/llm"
+	"octays/internal/ai/agent"
+	"octays/internal/ai/llm"
 )
 
 func TestLastAnswerShowsCopyOnHoverAndUsageAtRest(t *testing.T) {

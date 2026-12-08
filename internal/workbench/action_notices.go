@@ -26,7 +26,7 @@ func (state *State) showActionInfo(title, detail string) {
 // Keep native errors and parser details in the diagnostic log. Notices only
 // receive localized explanations and a useful next step.
 func (state *State) showActionFailure(title string, err error, detail string) {
-	log.Printf("motty: %s: %v", title, err)
+	log.Printf("octays: %s: %v", title, err)
 	state.showActionError(title, detail)
 }
 

@@ -3,7 +3,7 @@ package workbench
 import (
 	"testing"
 
-	"motty/internal/configstore"
+	"octays/internal/configstore"
 )
 
 // saveReleaseState writes the layout a release build uses, even when the test

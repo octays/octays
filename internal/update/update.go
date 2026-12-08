@@ -23,29 +23,31 @@ import (
 
 	vivaupdate "github.com/vivaui/viva/update"
 
-	"motty/internal/buildinfo"
-	"motty/internal/netclient"
+	"octays/internal/buildinfo"
+	"octays/internal/netclient"
 )
 
 // Current is the version of this build. A test keeps it equal to viva.toml's.
 const Current = buildinfo.Version
 
 // Feed is the GitHub release the project publishes its builds to.
-const Feed = "https://api.github.com/repos/t8y2/motty/releases/latest"
+const repository = "octays/octays"
+const Feed = "https://api.github.com/repos/" + repository + "/releases/latest"
+const releasesURL = "https://github.com/" + repository + "/releases"
 
 // MirrorFeed is the copy of the newest release on the download host. Unlike
 // Feed it names every file with its size and SHA-256, which is what a download
 // is checked against.
-const MirrorFeed = "https://dl.motty.page/latest.json"
+const MirrorFeed = "https://dl.octays.page/latest.json"
 
 // VivaFeed is the signed Ed25519 feed an installed copy moves to: the same
 // release data as MirrorFeed, in the format github.com/vivaui/viva/update
 // reads, with a patch per asset. It is published beside MirrorFeed while old
 // versions still read that one; see the update ADR.
-const VivaFeed = "https://dl.motty.page/viva/latest.json"
+const VivaFeed = "https://dl.octays.page/viva/latest.json"
 
 // VivaPublicKey is the base64 Ed25519 public key that signs VivaFeed. Its
-// private half is MOTTY_VIVA_UPDATE_KEY in CI, never in the repository.
+// private half is OCTAYS_VIVA_UPDATE_KEY in CI, never in the repository.
 const VivaPublicKey = "nmgLeV6s/EOjzzDOC7G59NotyGPqjTY4/6Ejd4KpcbY="
 
 // ErrNoRelease means the feed has no published release, which is also what a
@@ -119,19 +121,20 @@ const (
 	// A minisign signature is a few hundred bytes; anything far past that is
 	// not one, and the feed should not be allowed to make the app carry it.
 	maxSignatureBytes = 4096
-	// CheckBudget bounds a whole check, caller side: the feeds are
-	// alternatives tried one after another, each may use feedAttemptTimeout,
-	// and the last one still needs room to answer.
+	// CheckBudget covers GitHub metadata and optional signature and mirror requests.
 	CheckBudget = 35 * time.Second
 )
 
-// feedAttemptTimeout bounds one feed in the fallback chain, so a feed that
-// stalls cannot spend the time the next one needs. Tests shorten it.
-var feedAttemptTimeout = 10 * time.Second
+// feedAttemptTimeout limits optional package metadata requests.
+const feedAttemptTimeout = 10 * time.Second
 
 // Latest reads the feed. The client decides timeouts and proxies; nil uses the
 // desktop's proxy settings, as netclient does, with a 15 second timeout.
 func Latest(ctx context.Context, client *http.Client, feed string) (Release, error) {
+	return latestGitHubPackage(ctx, client, feed, "", "", PackageArchive)
+}
+
+func latestGitHubPackage(ctx context.Context, client *http.Client, feed, goos, goarch string, pkg Package) (Release, error) {
 	if client == nil {
 		client = netclient.Client(15 * time.Second)
 	}
@@ -140,7 +143,7 @@ func Latest(ctx context.Context, client *http.Client, feed string) (Release, err
 		return Release{}, err
 	}
 	request.Header.Set("Accept", "application/vnd.github+json")
-	request.Header.Set("User-Agent", "motty/"+Current)
+	request.Header.Set("User-Agent", "octays/"+Current)
 	response, err := client.Do(request)
 	if err != nil {
 		return Release{}, err
@@ -158,6 +161,11 @@ func Latest(ctx context.Context, client *http.Client, feed string) (Release, err
 		Notes      string `json:"body"`
 		Draft      bool   `json:"draft"`
 		Prerelease bool   `json:"prerelease"`
+		Assets     []struct {
+			Name   string `json:"name"`
+			Size   int64  `json:"size"`
+			Digest string `json:"digest"`
+		} `json:"assets"`
 	}
 	if err := json.NewDecoder(io.LimitReader(response.Body, maxFeedBytes)).Decode(&body); err != nil {
 		return Release{}, fmt.Errorf("update: reading the release feed: %w", err)
@@ -170,7 +178,65 @@ func Latest(ctx context.Context, client *http.Client, feed string) (Release, err
 	if !strings.HasPrefix(body.URL, "https://") {
 		return Release{}, errors.New("update: the release page is not an https address")
 	}
-	return Release{Version: version, URL: body.URL, Notes: cutUTF8(body.Notes, maxNotesBytes)}, nil
+	release := Release{Version: version, URL: body.URL, Notes: cutUTF8(body.Notes, maxNotesBytes)}
+	if goos == "" {
+		return release, nil
+	}
+	// Only the configured repository can supply installable packages.
+	if !tagPattern.MatchString(body.Tag) || !strings.EqualFold(body.URL, releasesURL+"/tag/"+body.Tag) {
+		return Release{}, errors.New("update: unexpected GitHub release page")
+	}
+	release.PlatformPackageChecked = body.Assets != nil
+	name := releaseAssetName(version, goos, goarch, pkg)
+	base := releasesURL + "/download/" + body.Tag + "/"
+	hasSignatures := false
+	for _, file := range body.Assets {
+		if file.Name == "SIGNATURES" {
+			hasSignatures = true
+		}
+		if name == "" || file.Name != name {
+			continue
+		}
+		hash, ok := strings.CutPrefix(file.Digest, "sha256:")
+		if !ok || !sha256Pattern.MatchString(hash) || file.Size <= 0 || file.Size > maxAssetBytes {
+			release.PlatformPackageChecked = false
+			continue
+		}
+		release.Asset = Asset{Name: name, URL: base + name, SHA256: hash, Size: file.Size}
+	}
+	if hasSignatures && release.Asset.Has() && Newer(Current, version) {
+		release.Asset.Signature = githubAssetSignature(ctx, client, base+"SIGNATURES", name)
+	}
+	return release, nil
+}
+
+// SIGNATURES contains one tab-separated filename and minisign signature per line.
+func githubAssetSignature(ctx context.Context, client *http.Client, address, name string) string {
+	attempt, cancel := context.WithTimeout(ctx, feedAttemptTimeout)
+	defer cancel()
+	req, err := http.NewRequestWithContext(attempt, http.MethodGet, address, nil)
+	if err != nil {
+		return ""
+	}
+	res, err := client.Do(req)
+	if err != nil {
+		return ""
+	}
+	defer res.Body.Close()
+	if res.StatusCode != http.StatusOK {
+		return ""
+	}
+	data, err := io.ReadAll(io.LimitReader(res.Body, maxFeedBytes+1))
+	if err != nil || len(data) > maxFeedBytes {
+		return ""
+	}
+	for line := range strings.SplitSeq(string(data), "\n") {
+		file, signature, ok := strings.Cut(strings.TrimSuffix(line, "\r"), "\t")
+		if ok && file == name {
+			return validSignature(signature)
+		}
+	}
+	return ""
 }
 
 // cutUTF8 keeps at most limit bytes of text, never splitting a character.
@@ -184,9 +250,7 @@ func cutUTF8(text string, limit int) string {
 	return text[:limit]
 }
 
-// Check asks the mirror for the newest release and, when the mirror cannot
-// answer, GitHub. The package is chosen for goos and goarch; a GitHub answer has
-// none, because it carries no checksums to hold a download to.
+// Check reads the latest published GitHub release for this platform.
 func Check(ctx context.Context, client *http.Client, goos, goarch string) (Release, error) {
 	return CheckPackage(ctx, client, goos, goarch, PackageArchive)
 }
@@ -204,8 +268,7 @@ const (
 type Source uint8
 
 const (
-	// SourceOfficial is the project's own mirror: the signed Viva feed on the
-	// official download host, with its mirror and GitHub fallbacks.
+	// SourceOfficial uses the project's GitHub release assets.
 	SourceOfficial Source = iota
 	// SourceCNB is the copy of the same signed feed and the same packages on
 	// CNB, for networks where the official host is slow or unreachable.
@@ -233,49 +296,30 @@ func ParseSource(value string) Source {
 // CNBFeed is the signed Viva feed published beside the packages on CNB. It is
 // the newest release's asset under CNB's "latest" alias, so a check from that
 // source never touches the official host.
-const CNBFeed = "https://cnb.cool/dbxio.com/motty/-/releases/latest/download/latest.json"
+const CNBFeed = "https://cnb.cool/dbxio.com/octays/-/releases/latest/download/latest.json"
 
 // cnbReleases is the directory CNB serves a release's assets from.
-const cnbReleases = "https://cnb.cool/dbxio.com/motty/-/releases/download/"
+const cnbReleases = "https://cnb.cool/dbxio.com/octays/-/releases/download/"
 
-// CheckPackage selects the package matching the installation on this machine.
-// It prefers the signed Viva feed, which is where patches and the one trust
-// root live; the mirror feed stays for a .deb (the Viva feed has no Debian
-// asset) and for the migration window, when the Viva feed is not published yet
-// or cannot be reached. Each feed gets its own attempt timeout: a stalled Viva
-// feed must not spend the time the mirror or GitHub fallback needs.
+// CheckPackage selects the GitHub release asset for this installation.
 func CheckPackage(ctx context.Context, client *http.Client, goos, goarch string, pkg Package) (Release, error) {
-	if pkg != PackageDeb {
-		attempt, cancel := context.WithTimeout(ctx, feedAttemptTimeout)
-		release, err := checkVivaPackageAt(attempt, client, VivaFeed, []string{VivaPublicKey}, goos, goarch, pkg)
-		cancel()
-		if err == nil {
-			return release, nil
-		}
-	}
-	return checkFeedsPackage(ctx, client, MirrorFeed, Feed, goos, goarch, pkg)
+	return latestGitHubPackage(ctx, client, Feed, goos, goarch, pkg)
 }
 
-// CheckPackageFrom asks the source the user selected. The CNB source reads the
-// same signed feed from the CNB copy and points the package at the CNB release.
-// When that copy cannot answer, the official feeds still decide, so a mirror
-// that is not published yet never makes updates impossible; the returned error
-// is then the CNB one, because that is the source the user chose. A .deb has no
-// asset in the signed feed, so it keeps the official path whatever the source.
+// CheckPackageFrom always takes version, notes and release page from GitHub.
+// CNB can supply a signed download of the same package.
 func CheckPackageFrom(ctx context.Context, client *http.Client, goos, goarch string, pkg Package, source Source) (Release, error) {
-	if source != SourceCNB || pkg == PackageDeb {
-		return CheckPackage(ctx, client, goos, goarch, pkg)
+	release, err := CheckPackage(ctx, client, goos, goarch, pkg)
+	if err != nil || source != SourceCNB || pkg == PackageDeb || !release.Asset.Has() || !Newer(Current, release.Version) {
+		return release, err
 	}
 	attempt, cancel := context.WithTimeout(ctx, feedAttemptTimeout)
-	release, err := checkVivaPackageAt(attempt, client, CNBFeed, []string{VivaPublicKey}, goos, goarch, pkg)
-	cancel()
-	if err == nil {
-		return cnbRelease(release, goos, goarch, pkg), nil
+	defer cancel()
+	mirror, err := checkVivaPackageAt(attempt, client, CNBFeed, []string{VivaPublicKey}, goos, goarch, pkg)
+	if err == nil && mirror.Version == release.Version && mirror.Asset.Size == release.Asset.Size && mirror.Asset.SHA256 == release.Asset.SHA256 {
+		release.Asset = cnbRelease(mirror, goos, goarch, pkg).Asset
 	}
-	if official, officialErr := CheckPackage(ctx, client, goos, goarch, pkg); officialErr == nil {
-		return official, nil
-	}
-	return Release{}, err
+	return release, nil
 }
 
 // cnbRelease points the package and the patches of a release read from the CNB
@@ -284,7 +328,7 @@ func CheckPackageFrom(ctx context.Context, client *http.Client, goos, goarch str
 // keeps the file name its URL in the feed has; one whose URL names no file is
 // dropped, which leaves that update to the full package.
 func cnbRelease(release Release, goos, goarch string, pkg Package) Release {
-	name := cnbAssetName(release.Version, goos, goarch, pkg)
+	name := releaseAssetName(release.Version, goos, goarch, pkg)
 	if !release.Asset.Has() || name == "" {
 		return release
 	}
@@ -320,18 +364,18 @@ func patchFileName(rawURL string) string {
 	return file
 }
 
-// cnbAssetName is the name the release's asset has on CNB, which is the name
+// releaseAssetName is the name the published asset has on GitHub and CNB, which is the name
 // the release published: the stable name with the version in it, and the .deb
 // naming the architecture instead.
-func cnbAssetName(version, goos, goarch string, pkg Package) string {
+func releaseAssetName(version, goos, goarch string, pkg Package) string {
 	stable := StableNamePackage(goos, goarch, pkg)
 	if stable == "" || version == "" {
 		return ""
 	}
 	if pkg == PackageDeb {
-		return "motty_" + version + "_" + goarch + ".deb"
+		return "octays_" + version + "_" + goarch + ".deb"
 	}
-	return strings.Replace(stable, "motty-", "motty-"+version+"-", 1)
+	return strings.Replace(stable, "octays-", "octays-"+version+"-", 1)
 }
 
 // checkVivaPackageAt reads a Viva feed. The feed URL and keys are parameters so
@@ -372,7 +416,6 @@ func checkVivaPackageAt(ctx context.Context, client *http.Client, feedURL string
 	release := Release{
 		Version:                feed.Latest.Version,
 		URL:                    feed.Latest.NotesURL,
-		Notes:                  fetchReleaseNotes(ctx, client, feed.Latest.Version),
 		PlatformPackageChecked: true,
 		Asset: Asset{
 			Name: StableNamePackage(goos, goarch, pkg), URL: asset.URL,
@@ -381,7 +424,7 @@ func checkVivaPackageAt(ctx context.Context, client *http.Client, feedURL string
 		},
 	}
 	if release.URL == "" {
-		release.URL = "https://github.com/t8y2/motty/releases/tag/v" + feed.Latest.Version
+		release.URL = releasesURL + "/tag/v" + feed.Latest.Version
 	}
 	return release, nil
 }
@@ -414,7 +457,7 @@ func mapVivaPatches(patches []vivaupdate.Patch) []Patch {
 }
 
 // AppID is the application identifier the update feed names.
-const AppID = "dev.motty.app"
+const AppID = "dev.octays.app"
 
 // DownloadPatch fetches a delta listed by the signed feed and verifies its size
 // and digest. The caller applies it with ApplyPatch.
@@ -464,118 +507,17 @@ func selectVivaAsset(feed *vivaupdate.Feed, goos, goarch string, pkg Package) (v
 	return feed.Asset(goos, goarch)
 }
 
-// fetchReleaseNotes is releaseNotes, replaceable by tests.
-var fetchReleaseNotes = releaseNotes
-
-// releaseNotes reads the release notes for the update dialog. It checks the
-// mirror feed first (which carries the notes without GitHub API rate limits),
-// and falls back to the GitHub release body. A failed lookup leaves the dialog
-// saying there are no notes.
-func releaseNotes(ctx context.Context, client *http.Client, version string) string {
-	githubURL := "https://api.github.com/repos/t8y2/motty/releases/tags/v" + version
-	return releaseNotesFrom(ctx, client, MirrorFeed, githubURL, version)
-}
-
-func releaseNotesFrom(ctx context.Context, client *http.Client, mirrorURL, githubURL, version string) string {
-	if client == nil {
-		client = netclient.Client(15 * time.Second)
-	}
-	if notes := mirrorNotes(ctx, client, mirrorURL, version); notes != "" {
-		return notes
-	}
-	return githubNotes(ctx, client, githubURL)
-}
-
-func mirrorNotes(ctx context.Context, client *http.Client, feedURL, version string) string {
-	if feedURL == "" {
-		return ""
-	}
-	request, err := http.NewRequestWithContext(ctx, http.MethodGet, feedURL, nil)
-	if err != nil {
-		return ""
-	}
-	request.Header.Set("User-Agent", "motty/"+Current)
-	response, err := client.Do(request)
-	if err != nil {
-		return ""
-	}
-	defer response.Body.Close()
-	if response.StatusCode != http.StatusOK {
-		return ""
-	}
-	var body struct {
-		Version string `json:"version"`
-		Notes   string `json:"notes"`
-	}
-	if err := json.NewDecoder(io.LimitReader(response.Body, maxFeedBytes)).Decode(&body); err != nil {
-		return ""
-	}
-	if body.Version != version || strings.TrimSpace(body.Notes) == "" {
-		return ""
-	}
-	return cutUTF8(body.Notes, maxNotesBytes)
-}
-
-func githubNotes(ctx context.Context, client *http.Client, url string) string {
-	if url == "" {
-		return ""
-	}
-	request, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
-	if err != nil {
-		return ""
-	}
-	request.Header.Set("Accept", "application/vnd.github+json")
-	request.Header.Set("User-Agent", "motty/"+Current)
-	response, err := client.Do(request)
-	if err != nil {
-		return ""
-	}
-	defer response.Body.Close()
-	if response.StatusCode != http.StatusOK {
-		return ""
-	}
-	var body struct {
-		Body string `json:"body"`
-	}
-	if err := json.NewDecoder(io.LimitReader(response.Body, maxFeedBytes)).Decode(&body); err != nil {
-		return ""
-	}
-	return cutUTF8(body.Body, maxNotesBytes)
-}
-
-func checkFeeds(ctx context.Context, client *http.Client, mirrorFeed, githubFeed, goos, goarch string) (Release, error) {
-	return checkFeedsPackage(ctx, client, mirrorFeed, githubFeed, goos, goarch, PackageArchive)
-}
-
-// checkFeedsPackage asks the mirror and, when it cannot answer, GitHub. Each
-// one gets its own attempt timeout, so a mirror that stalls still leaves the
-// fallback enough time to answer.
-func checkFeedsPackage(ctx context.Context, client *http.Client, mirrorFeed, githubFeed, goos, goarch string, pkg Package) (Release, error) {
-	mirrorCtx, cancelMirror := context.WithTimeout(ctx, feedAttemptTimeout)
-	release, err := latestMirrorPackage(mirrorCtx, client, mirrorFeed, goos, goarch, pkg)
-	cancelMirror()
-	if err == nil {
-		return release, nil
-	}
-	githubCtx, cancelGitHub := context.WithTimeout(ctx, feedAttemptTimeout)
-	defer cancelGitHub()
-	if fallback, fallbackErr := Latest(githubCtx, client, githubFeed); fallbackErr == nil || errors.Is(fallbackErr, ErrNoRelease) {
-		return fallback, fallbackErr
-	}
-	return Release{}, err
-}
-
 // StableName is the name the mirror gives the package of a platform, or "" for
 // a platform that has none: the three systems the release builds for, on the
 // architectures it builds for.
 func StableName(goos, goarch string) string {
 	switch {
 	case goos == "darwin" && (goarch == "arm64" || goarch == "amd64"):
-		return "motty-darwin-" + goarch + ".zip"
+		return "octays-darwin-" + goarch + ".zip"
 	case goos == "linux" && (goarch == "arm64" || goarch == "amd64"):
-		return "motty-linux-" + goarch + ".tar.gz"
+		return "octays-linux-" + goarch + ".tar.gz"
 	case goos == "windows" && (goarch == "arm64" || goarch == "amd64"):
-		return "motty-windows-" + goarch + "-setup.exe"
+		return "octays-windows-" + goarch + "-setup.exe"
 	}
 	return ""
 }
@@ -584,13 +526,13 @@ func StableName(goos, goarch string) string {
 func StableNamePackage(goos, goarch string, pkg Package) string {
 	if pkg == PackagePortable {
 		if goos == "windows" && (goarch == "arm64" || goarch == "amd64") {
-			return "motty-windows-" + goarch + ".zip"
+			return "octays-windows-" + goarch + ".zip"
 		}
 		return ""
 	}
 	if pkg == PackageDeb {
 		if goos == "linux" && (goarch == "arm64" || goarch == "amd64") {
-			return "motty_" + goarch + ".deb"
+			return "octays_" + goarch + ".deb"
 		}
 		return ""
 	}
@@ -623,7 +565,7 @@ func latestMirrorPackage(ctx context.Context, client *http.Client, feed, goos, g
 	if err != nil {
 		return Release{}, err
 	}
-	request.Header.Set("User-Agent", "motty/"+Current)
+	request.Header.Set("User-Agent", "octays/"+Current)
 	response, err := client.Do(request)
 	if err != nil {
 		return Release{}, err
@@ -670,9 +612,9 @@ func latestMirrorPackage(ctx context.Context, client *http.Client, feed, goos, g
 			release.PlatformPackageChecked = false
 			break
 		}
-		name := strings.Replace(stable, "motty-", "motty-"+body.Version+"-", 1)
+		name := strings.Replace(stable, "octays-", "octays-"+body.Version+"-", 1)
 		if pkg == PackageDeb {
-			name = "motty_" + body.Version + "_" + goarch + ".deb"
+			name = "octays_" + body.Version + "_" + goarch + ".deb"
 		}
 		pinned := url.URL{Scheme: "https", Host: base.Host, Path: "/releases/" + body.Tag + "/" + name}
 		release.Asset = Asset{Name: name, URL: pinned.String(), SHA256: file.SHA256, Size: file.Size, Signature: validSignature(file.Signature)}

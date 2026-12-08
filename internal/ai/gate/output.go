@@ -9,7 +9,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"motty/internal/ai/tools"
+	"octays/internal/ai/tools"
 )
 
 const MaxRetainedOutput = 4 << 20

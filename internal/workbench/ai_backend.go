@@ -8,10 +8,10 @@ import (
 	"sync"
 	"time"
 
-	"motty/internal/ai/gate"
-	"motty/internal/ai/tools"
-	"motty/internal/sftpclient"
-	"motty/internal/sshconn"
+	"octays/internal/ai/gate"
+	"octays/internal/ai/tools"
+	"octays/internal/sftpclient"
+	"octays/internal/sshconn"
 )
 
 const (

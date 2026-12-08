@@ -1,8 +1,8 @@
 # End to end: the Deploy-to-hosts dialog's host list scrolls with the wheel and
 # shows a scrollbar, so hosts below the room it has are reachable (issue #1934).
 #
-#   go build -tags vivahead,dev -o /tmp/motty-head ./cmd/motty
-#   MOTTY_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/deploy_key_scroll_e2e.txt
+#   go build -tags vivahead,dev -o /tmp/octays-head ./cmd/octays
+#   OCTAYS_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/deploy_key_scroll_e2e.txt
 #
 # lang: en
 resize 1400 900

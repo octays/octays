@@ -9,7 +9,7 @@ import (
 	"github.com/vivaui/viva/text"
 	"github.com/vivaui/viva/text/find"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/workbench/icons"
+	"octays/internal/workbench/icons"
 )
 
 var (

@@ -12,9 +12,9 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/i18n"
-	"motty/internal/sshconn"
-	"motty/internal/vault"
+	"octays/internal/i18n"
+	"octays/internal/sshconn"
+	"octays/internal/vault"
 )
 
 // The outbound proxy: one SOCKS5 or HTTP CONNECT proxy that carries the first

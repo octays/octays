@@ -1,5 +1,5 @@
 # Windows: detect shells -> select PowerShell -> real ConPTY command -> CMD.
-# Build with -tags vivahead. Use an isolated MOTTY_DATA_DIR and MOTTY_LANG=en.
+# Build with -tags vivahead. Use an isolated OCTAYS_DATA_DIR and OCTAYS_LANG=en.
 # The runner's PSModulePath should name Windows PowerShell's own Modules folder.
 # Set PYTHONUTF8=1 if Python's default encoding is not UTF-8.
 

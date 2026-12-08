@@ -2,12 +2,12 @@
 // checks, and writes the SIGNATURES manifest that tools/mirror-release.sh copies
 // into latest.json.
 //
-//	updatesign generate -out ~/.motty/updater-signing.key
+//	updatesign generate -out ~/.octays/updater-signing.key
 //	updatesign sign -key KEY -version 0.1.2 -dir build/release-0.1.2
 //	updatesign verify -version 0.1.2 -dir build/release-0.1.2
 //
 // The private key never belongs in the repository: the release workflow reads it
-// from MOTTY_UPDATE_SIGNING_KEY and the owner keeps an offline copy.
+// from OCTAYS_UPDATE_SIGNING_KEY and the owner keeps an offline copy.
 package main
 
 import (
@@ -22,7 +22,7 @@ import (
 	"time"
 
 	"aead.dev/minisign"
-	"motty/internal/updatesign"
+	"octays/internal/updatesign"
 )
 
 func main() {
@@ -79,7 +79,7 @@ func packageNames(dir string) ([]string, error) {
 	}
 	var names []string
 	for _, entry := range entries {
-		if entry.IsDir() || !strings.HasPrefix(entry.Name(), "motty") {
+		if entry.IsDir() || !strings.HasPrefix(entry.Name(), "octays") {
 			continue
 		}
 		names = append(names, entry.Name())

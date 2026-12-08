@@ -8,7 +8,7 @@
 # turned off, so the split pane dials its own connection and opens its file
 # panel at once, which is the order that used to lose the message:
 #
-#   go build -tags vivahead,dev -o /tmp/motty-head ./cmd/motty
+#   go build -tags vivahead,dev -o /tmp/octays-head ./cmd/octays
 #   cd tools/e2esshd && go build -o /tmp/e2esshd . && \
 #     E2ESSHD_BANNER=SSH-2.0-OpenSSH_9.6 E2E_ALLOW_EXEC=1 \
 #     E2E_LOGIN_MESSAGE='Welcome to e2e MOTD\nLast login: Sun Nov 22 08:32:48 2026' /tmp/e2esshd 2293 &

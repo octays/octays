@@ -37,7 +37,7 @@ type AboutMessages struct {
 	ProjectTitle      string
 	Repo              string
 	Docs              string
-	// Viva is the desktop framework Motty is built on, listed with the project
+	// Viva is the desktop framework Octays is built on, listed with the project
 	// like the repository and the site.
 	Viva string
 	Join string

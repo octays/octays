@@ -5,8 +5,8 @@
 #
 #   cd tools/e2esshd && go build -o /tmp/e2esshd . && cd ../..
 #   E2E_ONE_SESSION=1 /tmp/e2esshd 2336 >/tmp/e2esshd.log 2>&1 &
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
-#   MOTTY_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/sftp_separate_connection_e2e.txt
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
+#   OCTAYS_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/sftp_separate_connection_e2e.txt
 #
 # Afterwards /tmp/e2esshd.log has one `session-refused session` line (the panel
 # asking the terminal's transport) and one `sftp subsystem opened` line on the

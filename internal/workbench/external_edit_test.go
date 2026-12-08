@@ -14,7 +14,7 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/components"
-	"motty/internal/sftpclient"
+	"octays/internal/sftpclient"
 )
 
 type openedPaths struct {

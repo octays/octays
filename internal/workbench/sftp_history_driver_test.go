@@ -14,7 +14,7 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
 	"github.com/vivaui/viva/text"
-	"motty/internal/i18n"
+	"octays/internal/i18n"
 )
 
 func historyDriverClick(t *testing.T, driver *app.Driver, id gfx.ID) {
@@ -327,7 +327,7 @@ func TestSFTPWindowHistoryNativeRestoreAndIndependentMenus(t *testing.T) {
 		if !found {
 			t.Fatal("detached narrow menu lost full path hint")
 		}
-		if output := os.Getenv("MOTTY_SFTP_HISTORY_SCREENSHOTS"); output != "" {
+		if output := os.Getenv("OCTAYS_SFTP_HISTORY_SCREENSHOTS"); output != "" {
 			os.MkdirAll(output, 0700)
 			if err := preview.Screenshot(filepath.Join(output, fmt.Sprintf("history-window-%s-narrow.png", language))); err != nil {
 				t.Fatal(err)
@@ -457,7 +457,7 @@ func TestSFTPHistorySidebarNarrowVisual(t *testing.T) {
 				t.Fatal(err)
 			}
 			dualHitLabel(t, preview, state.messages.Tools.FilesBack)
-			if output := os.Getenv("MOTTY_SFTP_HISTORY_SCREENSHOTS"); output != "" {
+			if output := os.Getenv("OCTAYS_SFTP_HISTORY_SCREENSHOTS"); output != "" {
 				os.MkdirAll(output, 0700)
 				if err := preview.Screenshot(filepath.Join(output, fmt.Sprintf("history-sidebar-%s-light-narrow.png", language))); err != nil {
 					t.Fatal(err)

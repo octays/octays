@@ -5,8 +5,8 @@ import (
 	"sync"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/sshconn"
-	"motty/internal/workbench/icons"
+	"octays/internal/sshconn"
+	"octays/internal/workbench/icons"
 )
 
 // distroBadge is a distribution's white glyph on the color of its brand.
@@ -246,7 +246,7 @@ func insetRect(bounds gfx.Rect, ratio float32) gfx.Rect {
 }
 
 // wslDistroBadgeArt is the badge of a WSL distribution: the mark of the system
-// it is, the same one a server of that distribution wears. A distribution Motty
+// it is, the same one a server of that distribution wears. A distribution Octays
 // has no mark for is still Linux, so it gets the Linux badge.
 func wslDistroBadgeArt(distro string, dark bool) (badgeArt, bool) {
 	system := wslDistroSystem(distro)

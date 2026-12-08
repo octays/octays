@@ -3,8 +3,8 @@ package cli
 import (
 	"bytes"
 	"encoding/json"
-	"motty/internal/ai/llm"
-	"motty/internal/ai/store"
+	"octays/internal/ai/llm"
+	"octays/internal/ai/store"
 	"os"
 	"reflect"
 	"strings"
@@ -43,7 +43,7 @@ func TestCodexModelCatalog(t *testing.T) {
 
 // TestInstalledCodexModelCatalog verifies the live CLI without submitting a prompt.
 func TestInstalledCodexModelCatalog(t *testing.T) {
-	if os.Getenv("MOTTY_TEST_INSTALLED_CLI") != "1" {
+	if os.Getenv("OCTAYS_TEST_INSTALLED_CLI") != "1" {
 		t.Skip("opt-in installed CLI compatibility test")
 	}
 	provider := New(store.KindCodexCLI, "")

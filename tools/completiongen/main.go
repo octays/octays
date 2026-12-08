@@ -15,7 +15,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"motty/internal/completion"
+	"octays/internal/completion"
 )
 
 const defaultCommit = "6bc2b8d69a2474b6eeb626a85ef83254c2ab7d82"

@@ -4,9 +4,9 @@ import (
 	"errors"
 	"time"
 
-	"motty/internal/backup"
-	"motty/internal/cloudsync"
-	"motty/internal/vault"
+	"octays/internal/backup"
+	"octays/internal/cloudsync"
+	"octays/internal/vault"
 )
 
 // Syncing by itself. A change to anything that is shared, or to a saved

@@ -1,8 +1,8 @@
 package workbench
 
 import (
-	"motty/internal/sshconn"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/sshconn"
+	layoutcore "octays/internal/workspace"
 )
 
 type workspacePaneState uint8

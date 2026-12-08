@@ -11,8 +11,8 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/sftpclient"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/sftpclient"
+	layoutcore "octays/internal/workspace"
 )
 
 func TestSFTPPanelStartupDefaultsOverrideEachWorkspaceWithoutChangingWidths(t *testing.T) {

@@ -1,6 +1,6 @@
 package vnc
 
-import "motty/internal/desktop"
+import "octays/internal/desktop"
 
 // keysymFor is the X11 keysym RFB names a key with: the Latin-1 characters are
 // their own code points, other characters are 0x01000000 plus the code point,

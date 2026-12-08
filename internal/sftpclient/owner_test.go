@@ -26,7 +26,7 @@ func (client *ownerRemote) Lstat(name string) (os.FileInfo, error) {
 	if err != nil {
 		return nil, err
 	}
-	if strings.HasPrefix(path.Base(name), ".motty.edit-") {
+	if strings.HasPrefix(path.Base(name), ".octays.edit-") {
 		return info, nil
 	}
 	stat, ok := info.Sys().(*sftp.FileStat)
@@ -84,7 +84,7 @@ func TestWorkerSavesTextWithTheOriginalOwner(t *testing.T) {
 	if change.uid != 4242 || change.gid != 4343 {
 		t.Fatalf("owner change = %+v, want 4242:4343", change)
 	}
-	if !strings.HasPrefix(path.Base(change.path), ".motty.edit-") {
+	if !strings.HasPrefix(path.Base(change.path), ".octays.edit-") {
 		t.Fatalf("owner changed %q, want the staged replacement", change.path)
 	}
 	if content, err := os.ReadFile(remotePath); err != nil || string(content) != "after\n" {
@@ -139,7 +139,7 @@ func TestWorkerSavesTextInPlaceWhenTheOwnerCannotBePreserved(t *testing.T) {
 	if owner == nil || len(owner.chowns) != 1 {
 		t.Fatalf("owner changes = %+v, want one refused request", owner)
 	}
-	if matches, _ := filepath.Glob(filepath.Join(root, ".motty.*.part")); len(matches) != 0 {
+	if matches, _ := filepath.Glob(filepath.Join(root, ".octays.*.part")); len(matches) != 0 {
 		t.Fatalf("temporary files = %v", matches)
 	}
 }

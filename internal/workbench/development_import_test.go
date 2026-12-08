@@ -15,9 +15,9 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/configstore"
-	"motty/internal/sshconn"
-	"motty/internal/vault"
+	"octays/internal/configstore"
+	"octays/internal/sshconn"
+	"octays/internal/vault"
 )
 
 func developmentImportFixture(t *testing.T) (Options, *memKeys) {
@@ -273,7 +273,7 @@ func TestDevelopmentImportNativeDialog(t *testing.T) {
 		if problems := headless.CheckLayout(view.Snapshot()); len(problems) != 0 {
 			t.Fatalf("import dialog layout: %+v", problems)
 		}
-		if dir := os.Getenv("MOTTY_DEV_IMPORT_SCREENSHOTS"); dir != "" {
+		if dir := os.Getenv("OCTAYS_DEV_IMPORT_SCREENSHOTS"); dir != "" {
 			if err := os.MkdirAll(dir, 0o700); err != nil {
 				t.Fatal(err)
 			}
@@ -313,9 +313,9 @@ func TestDevelopmentImportRejectsIncompatibleSource(t *testing.T) {
 }
 
 func TestDevelopmentImportLoopbackSSH(t *testing.T) {
-	value := os.Getenv("MOTTY_IMPORT_SSH_PORT")
+	value := os.Getenv("OCTAYS_IMPORT_SSH_PORT")
 	if value == "" {
-		t.Skip("set MOTTY_IMPORT_SSH_PORT to the loopback tools/e2esshd port")
+		t.Skip("set OCTAYS_IMPORT_SSH_PORT to the loopback tools/e2esshd port")
 	}
 	port, err := strconv.Atoi(value)
 	if err != nil || port < 1 || port > 65535 {

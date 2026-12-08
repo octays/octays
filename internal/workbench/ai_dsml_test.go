@@ -12,8 +12,8 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/ai/agent"
-	"motty/internal/ai/llm"
+	"octays/internal/ai/agent"
+	"octays/internal/ai/llm"
 )
 
 // The exact leak of issue #225: a DeepSeek lane sends the tool call as text

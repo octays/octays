@@ -2,8 +2,8 @@
 # time (issue #542). Hovering "School" opens its fly-out, hovering "Gansu" opens the
 # next, and clicking "Tianshui" selects the full path School/Gansu/Tianshui.
 #
-#   go build -tags vivahead,dev -o /tmp/motty-head ./cmd/motty
-#   MOTTY_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/host_group_tree_e2e.txt
+#   go build -tags vivahead,dev -o /tmp/octays-head ./cmd/octays
+#   OCTAYS_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/host_group_tree_e2e.txt
 #
 # The move/click coordinates are the headless window's logical pixels for the
 # default 1400x900 size; t2/t3 show the first and second fly-out.

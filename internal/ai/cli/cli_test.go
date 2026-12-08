@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"motty/internal/ai/llm"
-	"motty/internal/ai/tools"
+	"octays/internal/ai/llm"
+	"octays/internal/ai/tools"
 	"os"
 	"strings"
 	"testing"
@@ -14,7 +14,7 @@ import (
 )
 
 func TestCLIHelper(t *testing.T) {
-	if os.Getenv("MOTTY_TEST_CLI") != "yes" {
+	if os.Getenv("OCTAYS_TEST_CLI") != "yes" {
 		return
 	}
 	args := os.Args
@@ -44,7 +44,7 @@ func helperCommand(t *testing.T, mode string) command {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return command{program: exe, args: []string{"-test.run=^TestCLIHelper$", "--", mode}, env: []string{"MOTTY_TEST_CLI=yes"}, dir: t.TempDir()}
+	return command{program: exe, args: []string{"-test.run=^TestCLIHelper$", "--", mode}, env: []string{"OCTAYS_TEST_CLI=yes"}, dir: t.TempDir()}
 }
 func TestRuntimeRejectsMissingCompletionNonzeroAndOversize(t *testing.T) {
 	for _, mode := range []string{"failure", "missing", "oversize"} {
@@ -134,7 +134,7 @@ func TestParsersDeduplicateFinalSnapshotsAndClassifyErrors(t *testing.T) {
 	}
 }
 func TestResolveDoesNotInterpretShellCommands(t *testing.T) {
-	for _, path := range []string{"MOTTY_X=1 codex", "codex --dangerous", "/missing/path with spaces/codex"} {
+	for _, path := range []string{"OCTAYS_X=1 codex", "codex --dangerous", "/missing/path with spaces/codex"} {
 		if _, err := resolve("codex-cli", path); err == nil {
 			t.Fatal("interpreted command", path)
 		}
@@ -156,7 +156,7 @@ func TestBuildersNeverPutTokenInArguments(t *testing.T) {
 			t.Setenv("PI_CODING_AGENT_DIR", t.TempDir())
 			dir := t.TempDir()
 			req := llm.Request{Model: "default", Tools: []llm.ToolSpec{{Name: "list_sessions", Schema: []byte(`{"type":"object"}`)}}}
-			cmd, err := buildCommand(kind, command{program: "agent"}, req, dir, "http://127.0.0.1:1234/mcp", "PRIVATE_TOKEN_123456789012345678901234", []string{"foreign.server"}, "motty_session")
+			cmd, err := buildCommand(kind, command{program: "agent"}, req, dir, "http://127.0.0.1:1234/mcp", "PRIVATE_TOKEN_123456789012345678901234", []string{"foreign.server"}, "octays_session")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -215,12 +215,12 @@ func TestOpenCodeV2BuilderUsesPrivateServerAndNativeConfig(t *testing.T) {
 	dir := t.TempDir()
 	req := llm.Request{Model: "default", Tools: []llm.ToolSpec{{Name: "list_sessions"}}}
 	cmd, err := buildCommand("opencode-cli", command{program: "agent", flavor: openCodeV2}, req, dir,
-		"http://127.0.0.1:1234/mcp", "PRIVATE_TOKEN_123456789012345678901234", []string{"foreign.server"}, "motty_session")
+		"http://127.0.0.1:1234/mcp", "PRIVATE_TOKEN_123456789012345678901234", []string{"foreign.server"}, "octays_session")
 	if err != nil {
 		t.Fatal(err)
 	}
 	args := strings.Join(cmd.args, " ")
-	for _, want := range []string{"--standalone", "run", "--format json", "--agent motty_session", "--title motty", "--thinking"} {
+	for _, want := range []string{"--standalone", "run", "--format json", "--agent octays_session", "--title octays", "--thinking"} {
 		if !strings.Contains(args, want) {
 			t.Fatalf("missing %q in %q", want, args)
 		}
@@ -254,7 +254,7 @@ func TestOpenCodeV2BuilderUsesPrivateServerAndNativeConfig(t *testing.T) {
 	if err := json.Unmarshal([]byte(rawConfig), &config); err != nil {
 		t.Fatal(err)
 	}
-	agent, ok := config.Agents["motty_session"]
+	agent, ok := config.Agents["octays_session"]
 	if !ok {
 		t.Fatal("scoped agent missing")
 	}
@@ -264,10 +264,10 @@ func TestOpenCodeV2BuilderUsesPrivateServerAndNativeConfig(t *testing.T) {
 	if effect := openCodePermissionEffect(agent.Permissions, "read", "*"); effect != "deny" {
 		t.Errorf("agent read effect = %q", effect)
 	}
-	if effect := openCodePermissionEffect(agent.Permissions, "motty_session_list_sessions", "*"); effect != "allow" {
+	if effect := openCodePermissionEffect(agent.Permissions, "octays_session_list_sessions", "*"); effect != "allow" {
 		t.Errorf("scoped tool effect = %q", effect)
 	}
-	server, ok := config.MCP.Servers["motty_session"]
+	server, ok := config.MCP.Servers["octays_session"]
 	if !ok || server.OAuth == nil || *server.OAuth || server.Codemode == nil || *server.Codemode {
 		t.Fatalf("scoped MCP server = %+v", server)
 	}
@@ -307,13 +307,13 @@ func TestQoderBuilderScopesMCPAndDisablesPluginsAndHooks(t *testing.T) {
 	dir := t.TempDir()
 	req := llm.Request{Model: "default", Tools: []llm.ToolSpec{{Name: "list_sessions"}}}
 	cmd, err := buildCommand("qoder-cli", command{program: "agent"}, req, dir,
-		"http://127.0.0.1:1234/mcp", "PRIVATE_TOKEN_123456789012345678901234", []string{"acme@market"}, "motty_session")
+		"http://127.0.0.1:1234/mcp", "PRIVATE_TOKEN_123456789012345678901234", []string{"acme@market"}, "octays_session")
 	if err != nil {
 		t.Fatal(err)
 	}
 	args := strings.Join(cmd.args, " ")
 	for _, want := range []string{"--print", "--output-format stream-json", "--permission-mode dont_ask",
-		"--strict-mcp-config", "--setting-sources user", "--tools", "--allowed-tools mcp__motty_session__list_sessions"} {
+		"--strict-mcp-config", "--setting-sources user", "--tools", "--allowed-tools mcp__octays_session__list_sessions"} {
 		if !strings.Contains(args, want) {
 			t.Fatalf("missing %q in %q", want, args)
 		}
@@ -355,7 +355,7 @@ func TestQoderBuilderScopesMCPAndDisablesPluginsAndHooks(t *testing.T) {
 	if err != nil || json.Unmarshal(raw, &mcp) != nil {
 		t.Fatalf("mcp config = %s: %v", raw, err)
 	}
-	server, ok := mcp.Servers["motty_session"]
+	server, ok := mcp.Servers["octays_session"]
 	if !ok || server.Type != "http" || server.URL != "http://127.0.0.1:1234/mcp" ||
 		server.Headers["Authorization"] != "Bearer PRIVATE_TOKEN_123456789012345678901234" {
 		t.Fatalf("scoped MCP server = %+v", server)
@@ -378,7 +378,7 @@ func TestOpenCodeV2EventStreamUsesTheSameParserContract(t *testing.T) {
 	var text string
 	for _, line := range []string{
 		`{"type":"step_start","part":{"type":"step-start"}}`,
-		`{"type":"tool_use","part":{"type":"tool","tool":"motty_session_echo"}}`,
+		`{"type":"tool_use","part":{"type":"tool","tool":"octays_session_echo"}}`,
 		`{"type":"step_finish","part":{"reason":"tool-calls","tokens":{"input":3,"output":1}}}`,
 		`{"type":"text","part":{"type":"text","text":"hello"}}`,
 		`{"type":"text","part":{"type":"text","text":" world"}}`,

@@ -3,7 +3,7 @@ package gate
 import (
 	"sync/atomic"
 
-	"motty/internal/ai/risk"
+	"octays/internal/ai/risk"
 )
 
 // Scope is the highest risk a running request executes without asking, shared

@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/ai/gate"
-	"motty/internal/ai/tools"
+	"octays/internal/ai/gate"
+	"octays/internal/ai/tools"
 )
 
 func runBridge(t *testing.T, url, token, input string) []string {
@@ -131,7 +131,7 @@ func TestBridgeStartsANewSessionWhenTheServerForgotIt(t *testing.T) {
 	if !strings.Contains(got, `"id":2`) || !strings.Contains(got, "web:22") {
 		t.Fatalf("call after the restart: %s", got)
 	}
-	if strings.Contains(got, "motty-bridge") {
+	if strings.Contains(got, "octays-bridge") {
 		t.Fatalf("the bridge's own initialize reached the client: %s", got)
 	}
 	in.Close()

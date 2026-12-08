@@ -12,9 +12,9 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/i18n"
-	"motty/internal/sessionlog"
-	"motty/internal/sshconn"
+	"octays/internal/i18n"
+	"octays/internal/sessionlog"
+	"octays/internal/sshconn"
 )
 
 // Session logs are the user's view of "what did I connect to, and how did it
@@ -354,6 +354,10 @@ func (state *State) startSessionLog(session *Session, host Host) {
 		if host.localShell != "" {
 			record.ShellName = sessionLogText(filepath.Base(host.localShell))
 		}
+	case host.Protocol == protocolKubeExec:
+		record.TargetKind = sessionlog.TargetShared
+		record.Address = sessionLogText(session.Address)
+		record.Account = ""
 	case session.shared || session.containerCommand != "":
 		record.TargetKind = sessionlog.TargetShared
 	default:
@@ -856,6 +860,8 @@ func sessionLogProtocol(host Host) sessionlog.Protocol {
 		return sessionlog.ProtocolSerial
 	case protocolVNC:
 		return sessionlog.ProtocolVNC
+	case protocolKubeExec:
+		return sessionlog.ProtocolKubernetes
 	case protocolRDP:
 		return sessionlog.ProtocolRDP
 	default:

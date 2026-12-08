@@ -2,9 +2,9 @@
 # loopback SSH connection. Needs a headless Viva build, the mosh package on this
 # machine (mosh-server on PATH), and the e2esshd fixture with exec allowed:
 #
-#   go build -tags vivahead,dev -o /tmp/motty-head ./cmd/motty
+#   go build -tags vivahead,dev -o /tmp/octays-head ./cmd/octays
 #   (cd tools/e2esshd && go build -o /tmp/e2esshd .) && E2E_ALLOW_EXEC=1 /tmp/e2esshd 2259 &
-#   MOTTY_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/mosh_e2e.txt
+#   OCTAYS_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/mosh_e2e.txt
 #
 # The fixture runs mosh-server as the account that started it, so the shell is
 # that account's login shell; the marker proves the terminal reached it over UDP
@@ -29,9 +29,9 @@ waitfor "Password" 5000
 type secret
 key enter
 settle 1500
-type echo MOTTY_MOSH_E2E
+type echo OCTAYS_MOSH_E2E
 key enter
-waitfor "MOTTY_MOSH_E2E" 8000
+waitfor "OCTAYS_MOSH_E2E" 8000
 texts
 layout
 

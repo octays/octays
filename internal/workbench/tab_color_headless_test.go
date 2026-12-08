@@ -10,7 +10,7 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/i18n"
+	"octays/internal/i18n"
 )
 
 func TestTabColorSelectionThroughDriver(t *testing.T) {
@@ -42,7 +42,7 @@ func TestTabColorSelectionThroughDriver(t *testing.T) {
 				if !selected.Selected || !selected.Checked {
 					t.Fatal("selected color ring is missing")
 				}
-				if dir := os.Getenv("MOTTY_TAB_COLOR_SCREENSHOTS"); dir != "" {
+				if dir := os.Getenv("OCTAYS_TAB_COLOR_SCREENSHOTS"); dir != "" {
 					if err := os.MkdirAll(dir, 0700); err != nil {
 						t.Fatal(err)
 					}

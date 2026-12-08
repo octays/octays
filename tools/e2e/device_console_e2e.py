@@ -6,7 +6,7 @@ device's prompt, not wrap it in a POSIX completion marker the device rejects.
     cd tools/e2esshd && go build -o /tmp/e2esshd . && cd ../..
     E2E_DEVICE_CLI=1 E2E_DEVICE_CLI_LOGS=1 E2ESSHD_BANNER=SSH-2.0-HUAWEI-1.5 /tmp/e2esshd 2311 > /tmp/dc-vendor.log 2>&1 &
     E2E_DEVICE_CLI=1 /tmp/e2esshd 2312 > /tmp/dc-plain.log 2>&1 &
-    go build -tags vivahead -o /tmp/motty-head ./cmd/motty
+    go build -tags vivahead -o /tmp/octays-head ./cmd/octays
     python3 tools/e2e/device_console_e2e.py /tmp/dc-vendor.log /tmp/dc-plain.log
 
 The first fixture also prints an asynchronous kernel record after every prompt
@@ -24,10 +24,10 @@ import json, os, re, subprocess, sys, tempfile, threading, time, urllib.error, u
 
 vendor_log, plain_log = sys.argv[1:3]
 home = tempfile.mkdtemp()
-data = os.path.join(home, "motty-data")
+data = os.path.join(home, "octays-data")
 os.makedirs(data, exist_ok=True)
-env = dict(os.environ, VIVA_HEADLESS="1", HOME=home, MOTTY_DATA_DIR=data, MOTTY_LANG="zh-CN")
-proc = subprocess.Popen(["/tmp/motty-head"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+env = dict(os.environ, VIVA_HEADLESS="1", HOME=home, OCTAYS_DATA_DIR=data, OCTAYS_LANG="zh-CN")
+proc = subprocess.Popen(["/tmp/octays-head"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                         stderr=subprocess.PIPE, env=env, text=True, bufsize=1)
 assert proc.stdout.readline().startswith("ok ready")
 failures = []

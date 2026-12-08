@@ -13,15 +13,15 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/autofill"
-	"motty/internal/highlight"
-	"motty/internal/i18n"
+	"octays/internal/autofill"
+	"octays/internal/highlight"
+	"octays/internal/i18n"
 )
 
 func ruleManagerNativeView(t *testing.T, state *State, width, height int, scale float64) *headless.Session {
 	t.Helper()
 	view, err := headless.Open(state.WindowConfig(app.Config{
-		Title: "Motty", Width: width, Height: height, Tree: Tree(), Paint: state.Paint,
+		Title: "Octays", Width: width, Height: height, Tree: Tree(), Paint: state.Paint,
 		OnPointer: state.Pointer, OnKey: state.Key, OnShortcut: state.Shortcut, OnScroll: state.Scroll, OnResize: state.Resize,
 		TextInput: func(context app.TextInputContext) *app.TextInput {
 			if editor := state.EditorFor(context.ID); editor != nil {
@@ -119,7 +119,7 @@ func TestRuleManagerNativeImportFiltersBeforeOpeningList(t *testing.T) {
 
 func screenshotRuleManager(t *testing.T, view *headless.Session, name string) {
 	t.Helper()
-	if directory := os.Getenv("MOTTY_RULE_MANAGEMENT_SCREENSHOTS"); directory != "" {
+	if directory := os.Getenv("OCTAYS_RULE_MANAGEMENT_SCREENSHOTS"); directory != "" {
 		if err := os.MkdirAll(directory, 0o755); err != nil {
 			t.Fatal(err)
 		}

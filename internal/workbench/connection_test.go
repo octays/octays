@@ -14,10 +14,10 @@ import (
 
 	"golang.org/x/crypto/ssh"
 
-	"motty/internal/linkwatch"
-	"motty/internal/sftpclient"
-	"motty/internal/sshconn"
-	"motty/internal/termsize"
+	"octays/internal/linkwatch"
+	"octays/internal/sftpclient"
+	"octays/internal/sshconn"
+	"octays/internal/termsize"
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"

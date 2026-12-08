@@ -18,10 +18,10 @@ import (
 
 	"github.com/vivaui/viva/audio"
 
-	"motty/internal/desktop"
-	rdpcore "motty/internal/rdpcore"
-	"motty/internal/rdpcore/protocol/disp"
-	"motty/internal/rdpcore/protocol/pdu"
+	"octays/internal/desktop"
+	rdpcore "octays/internal/rdpcore"
+	"octays/internal/rdpcore/protocol/disp"
+	"octays/internal/rdpcore/protocol/pdu"
 )
 
 // ErrAuthFailed is returned by Open when the server refused the account or the

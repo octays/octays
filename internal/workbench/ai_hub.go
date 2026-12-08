@@ -13,12 +13,12 @@ import (
 	"time"
 
 	"github.com/vivaui/viva/app"
-	"motty/internal/ai/gate"
-	"motty/internal/ai/mcp"
-	"motty/internal/ai/risk"
-	"motty/internal/ai/store"
-	"motty/internal/ai/tools"
-	"motty/internal/buildinfo"
+	"octays/internal/ai/gate"
+	"octays/internal/ai/mcp"
+	"octays/internal/ai/risk"
+	"octays/internal/ai/store"
+	"octays/internal/ai/tools"
+	"octays/internal/buildinfo"
 )
 
 // mcpDefaultPort is the loopback port the HTTP server prefers while the
@@ -219,7 +219,7 @@ func (hub *AIHub) start(token string, mode gate.Mode, rememberedPort, fixedPort 
 	catalog := tools.All()
 	catalog = append(catalog, tools.ExternalNotes(mode == gate.ModeAllowAll)...)
 	server, err := mcp.New(mcp.Config{
-		Token: token, Dispatch: hub.dispatch, ServerName: "motty", Version: "1",
+		Token: token, Dispatch: hub.dispatch, ServerName: "octays", Version: "1",
 		CallTimeout: mcpCallTimeout, Tools: catalog,
 	})
 	if err != nil {

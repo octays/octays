@@ -185,7 +185,7 @@ func convertMasksToRGBA(buf []byte, w, h, bpp int, xorMask, andMask []byte) (rgb
 	// xrdp sends an X cursor at 32bpp with per-pixel alpha and an all-zero AND
 	// mask; reading alpha only where it is nonzero turns the transparent
 	// border into an opaque black square. Any alpha at all means the channel
-	// is present, so every zero is a transparent pixel. (Motty divergence:
+	// is present, so every zero is a transparent pixel. (Octays divergence:
 	// upstream trusted alpha only where it was nonzero.)
 	alphaData := false
 	if bpp == 32 {

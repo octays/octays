@@ -8,7 +8,7 @@ import "testing"
 func TestSidebarHeaderKeepsTheProductWordmarkInEveryBuild(t *testing.T) {
 	state := newTestState(t, testOptions(t))
 	_, texts := paintedTexts(state)
-	if contains(texts, "Motty Dev") {
+	if contains(texts, "Octays Dev") {
 		t.Fatalf("the sidebar header renames the product: %q", texts)
 	}
 }

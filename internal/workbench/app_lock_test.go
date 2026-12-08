@@ -12,7 +12,7 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/app/systemauth"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/configstore"
+	"octays/internal/configstore"
 )
 
 func finishAppLock(t *testing.T, s *State, action appLockAction, current, next string) error {

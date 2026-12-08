@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	layoutcore "motty/internal/workspace"
+	layoutcore "octays/internal/workspace"
 )
 
 type gridRect struct {

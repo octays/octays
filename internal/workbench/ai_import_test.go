@@ -11,8 +11,8 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/ai/store"
-	"motty/internal/aiproviderimport"
+	"octays/internal/ai/store"
+	"octays/internal/aiproviderimport"
 )
 
 func importCandidate(name, kind, base, key string, models ...string) aiproviderimport.Candidate {

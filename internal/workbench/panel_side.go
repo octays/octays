@@ -3,7 +3,7 @@ package workbench
 import (
 	"github.com/vivaui/viva/components"
 
-	layoutcore "motty/internal/workspace"
+	layoutcore "octays/internal/workspace"
 )
 
 // A panel beside the content stands on the edge the user docked it to (ADR

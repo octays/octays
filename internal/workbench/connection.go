@@ -15,19 +15,19 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
-	"motty/internal/adb"
-	"motty/internal/ai/llm"
-	"motty/internal/ai/store"
-	"motty/internal/aiproviderimport"
-	"motty/internal/buildinfo"
-	"motty/internal/diag"
-	"motty/internal/linkwatch"
-	"motty/internal/localshell"
-	"motty/internal/sftpclient"
-	"motty/internal/sshconn"
-	"motty/internal/update"
-	"motty/internal/vault"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/adb"
+	"octays/internal/ai/llm"
+	"octays/internal/ai/store"
+	"octays/internal/aiproviderimport"
+	"octays/internal/buildinfo"
+	"octays/internal/diag"
+	"octays/internal/linkwatch"
+	"octays/internal/localshell"
+	"octays/internal/sftpclient"
+	"octays/internal/sshconn"
+	"octays/internal/update"
+	"octays/internal/vault"
+	layoutcore "octays/internal/workspace"
 )
 
 // Connection is what the workbench needs from one SSH connection. It is
@@ -188,7 +188,7 @@ type Options struct {
 	// profile. Nil disables discovery, including for explicit test profiles.
 	DevelopmentSource *DevelopmentSource
 	// KnownHostsPath is where trusted host keys are remembered. Empty means
-	// motty/known_hosts under the user's config directory.
+	// octays/known_hosts under the user's config directory.
 	KnownHostsPath string
 	// SSHConfigPath is the OpenSSH config the sync with it reads and writes. Empty
 	// means .ssh/config under the user's home directory.
@@ -690,6 +690,10 @@ const (
 	modalAppLock
 	modalRecordingPlayback
 	modalCopyCredentialConfirm
+	modalStorageEditor
+	modalStorageDetails
+	modalKubeAdd
+	modalKubeManifest
 )
 
 // tone colors a session's headline.
@@ -1043,6 +1047,8 @@ func (state *State) Wake() {
 	state.adoptCompletion()
 	state.pumpNoteLinks()
 	state.pumpRevealResults()
+	state.pumpStorageResults()
+	state.kubernetes.pump()
 	state.pumpFileWindows()
 	if state.syncPending {
 		state.syncPending = false
@@ -1675,6 +1681,19 @@ func (state *State) showNextPrompt() {
 }
 
 func (state *State) closeModal() {
+	if state.modal == modalKubeManifest && state.kubernetes.editor != nil {
+		if state.kubernetes.editor.writing {
+			return
+		}
+		state.kubernetes.editor.job.stop()
+		state.kubernetes.editor = nil
+	}
+	if state.modal == modalKubeAdd {
+		state.kubernetes.addForm = nil
+		if state.kubernetes.importJob.done != nil {
+			state.kubernetes.importJob.stop()
+		}
+	}
 	if state.modal == modalThemeEditor {
 		state.themeEditor = themeEditorState{}
 	}

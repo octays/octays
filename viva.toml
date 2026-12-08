@@ -3,11 +3,11 @@
 #   viva package --target windows --arch amd64         # NSIS installer (not on Apple Silicon: see the ADR)
 #   viva package --target linux --arch amd64 --format tar.gz,deb
 [app]
-name = "Motty"
-id = "dev.motty.app"
+name = "Octays"
+id = "dev.octays.app"
 version = "0.4.65"
-executable = "motty"
-package = "./cmd/motty"
+executable = "octays"
+package = "./cmd/octays"
 icon = "assets/icon.png"
 # Links the system hands to the program (see docs/decisions/0028 in ../viva).
 url_schemes = ["ssh", "telnet", "sftp", "xshell", "xftp", "jms"]
@@ -27,17 +27,17 @@ out = "build/dist"
 
 [mac]
 category = "public.app-category.developer-tools"
-copyright = "Motty"
+copyright = "Octays"
 entitlements = "assets/macos.entitlements"
 
 [mac.info]
-NSMicrophoneUsageDescription = "Motty requests microphone access for programs running in a local terminal or for remote desktop sessions with microphone forwarding enabled."
+NSMicrophoneUsageDescription = "Octays requests microphone access for programs running in a local terminal or for remote desktop sessions with microphone forwarding enabled."
 
 [mac.dmg]
 background = "assets/dmg-background.png"
 
 [windows]
-publisher = "Motty"
+publisher = "Octays"
 
 [linux]
 category = "System"

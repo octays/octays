@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""End to end for the access level of `motty mcp-serve` while it runs (#2200):
-the client owns that process, so a level changed in Motty must reach it without
+"""End to end for the access level of `octays mcp-serve` while it runs (#2200):
+the client owns that process, so a level changed in Octays must reach it without
 the client restarting anything.
 
     services=e2esshd on 2248 with E2E_ALLOW_EXEC=1 and a key in HOME/.ssh
-    python3 tools/e2e/agent_mcp_level_e2e.py /tmp/motty-head /tmp/motty-bin HOME_DIR [PORT]
+    python3 tools/e2e/agent_mcp_level_e2e.py /tmp/octays-head /tmp/octays-bin HOME_DIR [PORT]
 
 The headless window saves a host open to agents, trusts the fixture's key by
 connecting once, and leaves the level at its default (read only). A real
-`motty mcp-serve` child then starts on the same HOME and data directory. The
+`octays mcp-serve` child then starts on the same HOME and data directory. The
 window raises and lowers the level; each change must arrive as
 notifications/tools/list_changed, the next tools/list must show the new catalog,
 and a tool taken away must not run. The settings page is written to
@@ -18,7 +18,7 @@ import json, os, subprocess, sys, threading, time
 
 head, binary, home = sys.argv[1:4]
 port = sys.argv[4] if len(sys.argv) > 4 else "2248"
-data = os.path.join(home, "motty-data")
+data = os.path.join(home, "octays-data")
 os.makedirs(data, exist_ok=True)
 
 failures = []
@@ -30,7 +30,7 @@ def check(name, ok, detail=""):
         failures.append(name)
 
 
-env = dict(os.environ, VIVA_HEADLESS="1", HOME=home, MOTTY_DATA_DIR=data, MOTTY_LANG="en")
+env = dict(os.environ, VIVA_HEADLESS="1", HOME=home, OCTAYS_DATA_DIR=data, OCTAYS_LANG="en")
 window = subprocess.Popen([head], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           stderr=subprocess.PIPE, env=env, text=True, bufsize=1)
 assert window.stdout.readline().startswith("ok ready")

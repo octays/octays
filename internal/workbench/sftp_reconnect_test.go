@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/pkg/sftp"
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 func TestSFTPReconnectRestoresLastAcceptedDirectory(t *testing.T) {

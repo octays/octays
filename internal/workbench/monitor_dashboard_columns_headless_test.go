@@ -21,7 +21,7 @@ func TestDashboardSimpleHostColumnDragsAndFits(t *testing.T) {
 	long := "prod-web-01 - 【信创】 - 核心业务生产服务器"
 	s.hosts[0].Label = long
 	view, err := headless.Open(s.WindowConfig(app.Config{
-		Title: "Motty", Width: 1100, Height: 900, Tree: Tree(),
+		Title: "Octays", Width: 1100, Height: 900, Tree: Tree(),
 		Paint: s.Paint, OnPointer: s.Pointer, OnKey: s.Key, OnShortcut: s.Shortcut, OnScroll: s.Scroll, OnResize: s.Resize,
 	}), nil, headless.Options{})
 	if err != nil {

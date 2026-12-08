@@ -5,7 +5,7 @@ import (
 
 	"github.com/vivaui/viva/gfx"
 
-	"motty/internal/term"
+	"octays/internal/term"
 )
 
 func TestSudoUsesThePasswordPickerWithoutSharedIdentities(t *testing.T) {

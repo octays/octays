@@ -7,7 +7,7 @@ import (
 )
 
 func TestAskpassRoundTrip(t *testing.T) {
-	dir, err := os.MkdirTemp("", "motty-ask-")
+	dir, err := os.MkdirTemp("", "octays-ask-")
 	if err != nil {
 		t.Fatal(err)
 	}

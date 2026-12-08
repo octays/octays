@@ -9,9 +9,9 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/sshconn"
-	"motty/internal/term"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/sshconn"
+	"octays/internal/term"
+	layoutcore "octays/internal/workspace"
 )
 
 func TestSharedTerminalToolbarStaysAtWorkspaceOuterEdge(t *testing.T) {

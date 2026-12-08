@@ -16,7 +16,7 @@ import (
 // because some file systems (APFS) refuse a name that is not UTF-8, so the
 // fixture directory cannot hold one on every machine that runs the checks.
 // Every session sees the same files, and what a client writes stays until the
-// server exits. The listing of /home/motty holds:
+// server exits. The listing of /home/octays holds:
 //
 //	报告.txt      GBK bytes, a file
 //	中文资料/     GBK bytes, a folder holding 测试.txt (GBK)
@@ -26,7 +26,7 @@ var (
 	legacyNamesHandlers sftp.Handlers
 )
 
-const legacyNamesHome = "/home/motty"
+const legacyNamesHome = "/home/octays"
 
 func legacyNamesEnabled() bool { return os.Getenv("E2E_SFTP_GBK") == "1" }
 

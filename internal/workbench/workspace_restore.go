@@ -1,6 +1,6 @@
 package workbench
 
-import layoutcore "motty/internal/workspace"
+import layoutcore "octays/internal/workspace"
 
 // Workspace identity belongs to this window's restore state, alongside its
 // deck. It is independent of template names and of whether sessions are live.

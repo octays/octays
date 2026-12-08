@@ -10,8 +10,8 @@ import (
 
 	"github.com/vivaui/viva/text"
 
-	"motty/internal/charset"
-	"motty/internal/serial"
+	"octays/internal/charset"
+	"octays/internal/serial"
 )
 
 func textEditorWith(value string) text.Editor {
@@ -381,7 +381,7 @@ func TestIdleKeepAliveSkipsARunningCommand(t *testing.T) {
 	term := session.term
 	term.screen.SetPromptToken("t")
 	term.commandReporting = true
-	mark := func(kind string) { term.screen.Write([]byte("\x1b]133;" + kind + ";motty=t\a")) }
+	mark := func(kind string) { term.screen.Write([]byte("\x1b]133;" + kind + ";octays=t\a")) }
 
 	mark("A")
 	term.screen.Write([]byte("$ "))

@@ -14,11 +14,11 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/i18n"
-	"motty/internal/monitoring"
-	"motty/internal/remotestats"
-	"motty/internal/sshconn"
-	"motty/internal/workbench/icons"
+	"octays/internal/i18n"
+	"octays/internal/monitoring"
+	"octays/internal/remotestats"
+	"octays/internal/sshconn"
+	"octays/internal/workbench/icons"
 )
 
 func TestDashboardNativePauseFreezesChartsAndResumeAppends(t *testing.T) {
@@ -34,7 +34,7 @@ func TestDashboardNativePauseFreezesChartsAndResumeAppends(t *testing.T) {
 	for n := 0; n <= 12; n++ {
 		s.dashboard.engine.Publish("host", start.Add(time.Duration(n)*5*time.Second), remotestats.Sample{CPUPercent: float64(n + 20), MemoryTotalBytes: 8 << 30, MemoryUsedBytes: 4 << 30, ReceiveBytesPerSecond: 4000, SendBytesPerSecond: 1000})
 	}
-	view, err := headless.Open(s.WindowConfig(app.Config{Title: "Motty", Width: 1487, Height: 1058, Tree: Tree(), Paint: s.Paint, OnPointer: s.Pointer, OnKey: s.Key, OnShortcut: s.Shortcut, OnScroll: s.Scroll, OnResize: s.Resize}), nil, headless.Options{})
+	view, err := headless.Open(s.WindowConfig(app.Config{Title: "Octays", Width: 1487, Height: 1058, Tree: Tree(), Paint: s.Paint, OnPointer: s.Pointer, OnKey: s.Key, OnShortcut: s.Shortcut, OnScroll: s.Scroll, OnResize: s.Resize}), nil, headless.Options{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -64,7 +64,7 @@ func TestDashboardNativePauseFreezesChartsAndResumeAppends(t *testing.T) {
 	if stopped != 1 {
 		t.Fatalf("stopped status must appear once in the upper-right status, got %d", stopped)
 	}
-	if dir := os.Getenv("MOTTY_DASHBOARD_SCREENSHOTS"); dir != "" {
+	if dir := os.Getenv("OCTAYS_DASHBOARD_SCREENSHOTS"); dir != "" {
 		if err := view.Screenshot(filepath.Join(dir, "dashboard-paused.png")); err != nil {
 			t.Fatal(err)
 		}
@@ -118,7 +118,7 @@ func TestDashboardHeaderActionsFitTheirLabels(t *testing.T) {
 			s.setLanguage(language)
 			s.setAppearance(appearanceDark)
 			s.dashboard.running = map[string]bool{}
-			view, err := headless.Open(s.WindowConfig(app.Config{Title: "Motty", Width: 1440, Height: 900, Tree: Tree(), Paint: s.Paint, OnPointer: s.Pointer, OnKey: s.Key, OnShortcut: s.Shortcut, OnScroll: s.Scroll, OnResize: s.Resize}), nil, headless.Options{ReferenceText: true})
+			view, err := headless.Open(s.WindowConfig(app.Config{Title: "Octays", Width: 1440, Height: 900, Tree: Tree(), Paint: s.Paint, OnPointer: s.Pointer, OnKey: s.Key, OnShortcut: s.Shortcut, OnScroll: s.Scroll, OnResize: s.Resize}), nil, headless.Options{ReferenceText: true})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -153,7 +153,7 @@ func TestDashboardNativeSelectsAndHostCards(t *testing.T) {
 	s.visible = []int{0}
 	s.setLanguage(i18n.Chinese)
 	s.setAppearance(appearanceDark)
-	view, err := headless.Open(s.WindowConfig(app.Config{Title: "Motty", Width: 1487, Height: 1058, Tree: Tree(), Paint: s.Paint, OnPointer: s.Pointer, OnKey: s.Key, OnShortcut: s.Shortcut, OnScroll: s.Scroll, OnResize: s.Resize, TextInput: func(context app.TextInputContext) *app.TextInput {
+	view, err := headless.Open(s.WindowConfig(app.Config{Title: "Octays", Width: 1487, Height: 1058, Tree: Tree(), Paint: s.Paint, OnPointer: s.Pointer, OnKey: s.Key, OnShortcut: s.Shortcut, OnScroll: s.Scroll, OnResize: s.Resize, TextInput: func(context app.TextInputContext) *app.TextInput {
 		if editor := s.EditorFor(context.ID); editor != nil {
 			return &app.TextInput{Editor: editor, NavigationKeys: context.NavigationKeys}
 		}
@@ -177,7 +177,7 @@ func TestDashboardNativeSelectsAndHostCards(t *testing.T) {
 		if err := view.Rest(); err != nil {
 			t.Fatal(err)
 		}
-		if dir := os.Getenv("MOTTY_DASHBOARD_SCREENSHOTS"); dir != "" {
+		if dir := os.Getenv("OCTAYS_DASHBOARD_SCREENSHOTS"); dir != "" {
 			if err := view.Screenshot(filepath.Join(dir, name+".png")); err != nil {
 				t.Fatal(err)
 			}
@@ -280,7 +280,7 @@ func TestDashboardNativeHostOrderAndBulkAdd(t *testing.T) {
 	s.dashboard.running[p.ID] = false
 	s.dashboard.engine.Set(*p, false)
 	original := append([]string(nil), p.Hosts...)
-	view, err := headless.Open(s.WindowConfig(app.Config{Title: "Motty", Width: 1487, Height: 1058, Tree: Tree(), Paint: s.Paint, OnPointer: s.Pointer, OnKey: s.Key, OnShortcut: s.Shortcut, OnScroll: s.Scroll, OnResize: s.Resize, TextInput: func(context app.TextInputContext) *app.TextInput {
+	view, err := headless.Open(s.WindowConfig(app.Config{Title: "Octays", Width: 1487, Height: 1058, Tree: Tree(), Paint: s.Paint, OnPointer: s.Pointer, OnKey: s.Key, OnShortcut: s.Shortcut, OnScroll: s.Scroll, OnResize: s.Resize, TextInput: func(context app.TextInputContext) *app.TextInput {
 		if editor := s.EditorFor(context.ID); editor != nil {
 			return &app.TextInput{Editor: editor, NavigationKeys: context.NavigationKeys}
 		}
@@ -304,7 +304,7 @@ func TestDashboardNativeHostOrderAndBulkAdd(t *testing.T) {
 		if err := view.Rest(); err != nil {
 			t.Fatal(err)
 		}
-		if dir := os.Getenv("MOTTY_DASHBOARD_SCREENSHOTS"); dir != "" {
+		if dir := os.Getenv("OCTAYS_DASHBOARD_SCREENSHOTS"); dir != "" {
 			if err := view.Screenshot(filepath.Join(dir, name+".png")); err != nil {
 				t.Fatal(err)
 			}
@@ -424,7 +424,7 @@ func TestDashboardNativeGroupedPickerPreservesFilteredSelection(t *testing.T) {
 	}
 	s.openDashboardEditor(false)
 	s.dashboard.editor.selected = []string{"host-0", "many-4"}
-	view, err := headless.Open(s.WindowConfig(app.Config{Title: "Motty", Width: 1487, Height: 1058, Tree: Tree(), Paint: s.Paint, OnPointer: s.Pointer, OnKey: s.Key, OnShortcut: s.Shortcut, OnScroll: s.Scroll, OnResize: s.Resize, TextInput: func(context app.TextInputContext) *app.TextInput {
+	view, err := headless.Open(s.WindowConfig(app.Config{Title: "Octays", Width: 1487, Height: 1058, Tree: Tree(), Paint: s.Paint, OnPointer: s.Pointer, OnKey: s.Key, OnShortcut: s.Shortcut, OnScroll: s.Scroll, OnResize: s.Resize, TextInput: func(context app.TextInputContext) *app.TextInput {
 		if editor := s.EditorFor(context.ID); editor != nil {
 			return &app.TextInput{Editor: editor, NavigationKeys: context.NavigationKeys}
 		}
@@ -448,7 +448,7 @@ func TestDashboardNativeGroupedPickerPreservesFilteredSelection(t *testing.T) {
 		if err := view.Rest(); err != nil {
 			t.Fatal(err)
 		}
-		if dir := os.Getenv("MOTTY_DASHBOARD_SCREENSHOTS"); dir != "" {
+		if dir := os.Getenv("OCTAYS_DASHBOARD_SCREENSHOTS"); dir != "" {
 			if err := view.Screenshot(filepath.Join(dir, name+".png")); err != nil {
 				t.Fatal(err)
 			}
@@ -540,7 +540,7 @@ func TestDashboardNativeViewsAndModal(t *testing.T) {
 	for _, scale := range []float64{1, 1.5, 2} {
 		t.Run(fmt.Sprint(scale), func(t *testing.T) {
 			s := dashboardNativeFixture(t)
-			view, err := headless.Open(s.WindowConfig(app.Config{Title: "Motty", Width: 1487, Height: 1058, Tree: Tree(), Paint: s.Paint, OnPointer: s.Pointer, OnKey: s.Key, OnShortcut: s.Shortcut, OnScroll: s.Scroll, OnResize: s.Resize}), nil, headless.Options{Scale: scale})
+			view, err := headless.Open(s.WindowConfig(app.Config{Title: "Octays", Width: 1487, Height: 1058, Tree: Tree(), Paint: s.Paint, OnPointer: s.Pointer, OnKey: s.Key, OnShortcut: s.Shortcut, OnScroll: s.Scroll, OnResize: s.Resize}), nil, headless.Options{Scale: scale})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -549,7 +549,7 @@ func TestDashboardNativeViewsAndModal(t *testing.T) {
 				if err := view.Rest(); err != nil {
 					t.Fatal(err)
 				}
-				if dir := os.Getenv("MOTTY_DASHBOARD_SCREENSHOTS"); dir != "" {
+				if dir := os.Getenv("OCTAYS_DASHBOARD_SCREENSHOTS"); dir != "" {
 					if err := view.Screenshot(filepath.Join(dir, fmt.Sprintf("%s-%g.png", name, scale))); err != nil {
 						t.Fatal(err)
 					}
@@ -646,7 +646,7 @@ func TestDashboardNativeViewsAndModal(t *testing.T) {
 // while the simple row carried it.
 func TestDashboardOverviewMemoryCapacity(t *testing.T) {
 	s := dashboardNativeFixture(t)
-	view, err := headless.Open(s.WindowConfig(app.Config{Title: "Motty", Width: 1487, Height: 1058, Tree: Tree(), Paint: s.Paint, OnPointer: s.Pointer, OnKey: s.Key, OnShortcut: s.Shortcut, OnScroll: s.Scroll, OnResize: s.Resize}), nil, headless.Options{})
+	view, err := headless.Open(s.WindowConfig(app.Config{Title: "Octays", Width: 1487, Height: 1058, Tree: Tree(), Paint: s.Paint, OnPointer: s.Pointer, OnKey: s.Key, OnShortcut: s.Shortcut, OnScroll: s.Scroll, OnResize: s.Resize}), nil, headless.Options{})
 	if err != nil {
 		t.Fatal(err)
 	}

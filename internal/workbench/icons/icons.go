@@ -9,7 +9,7 @@
 // `viva icons`; no SVG parser links into the app.
 // The sftp-* action glyphs were supplied with the SFTP interface design and
 // normalized to use the application's theme tint.
-// The process glyph was supplied by the Motty project owner for this interface
+// The process glyph was supplied by the Octays project owner for this interface
 // and normalized to use the application's theme tint.
 // The serial glyph was drawn for the host icon set in the Lucide style.
 // The session-log glyph is Lucide's file-clock, pinned from lucide-static v0.469.0

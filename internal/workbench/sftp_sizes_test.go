@@ -16,8 +16,8 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/sftpclient"
-	"motty/internal/sshconn"
+	"octays/internal/sftpclient"
+	"octays/internal/sshconn"
 )
 
 func execFindSizeCommand(command string) (sshconn.ExecResult, error) {

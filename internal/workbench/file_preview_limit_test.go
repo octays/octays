@@ -12,8 +12,8 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/i18n"
-	"motty/internal/sftpclient"
+	"octays/internal/i18n"
+	"octays/internal/sftpclient"
 )
 
 func TestFilePreviewLimitNormalizesToAUsableSize(t *testing.T) {

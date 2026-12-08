@@ -21,7 +21,7 @@ import (
 
 // The end-to-end tests need a Kerberos realm: a KDC, a keytab for host/localhost
 // and a ticket for the user in the default credential cache. They run only when
-// MOTTY_KERBEROS_E2E=1 and KRB5_CONFIG, KRB5_KTNAME and KRB5CCNAME point at that
+// OCTAYS_KERBEROS_E2E=1 and KRB5_CONFIG, KRB5_KTNAME and KRB5CCNAME point at that
 // realm, so an ordinary test run skips them.
 const (
 	kerberosE2EPrincipal = "alice"
@@ -30,8 +30,8 @@ const (
 
 func kerberosE2EEnabled(t *testing.T) {
 	t.Helper()
-	if os.Getenv("MOTTY_KERBEROS_E2E") != "1" {
-		t.Skip("set MOTTY_KERBEROS_E2E=1 with a test KDC to run the Kerberos handshake")
+	if os.Getenv("OCTAYS_KERBEROS_E2E") != "1" {
+		t.Skip("set OCTAYS_KERBEROS_E2E=1 with a test KDC to run the Kerberos handshake")
 	}
 	for _, name := range []string{"KRB5_CONFIG", "KRB5_KTNAME", "KRB5CCNAME"} {
 		if os.Getenv(name) == "" {

@@ -3,7 +3,7 @@
 # fixture's port from there; the VNC host is given no ViaSSH every-machine
 # tunnel, so a picture can only appear if the route carried the connection.
 #
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
 #   go build -o /tmp/vncfixture ./tools/e2e/vncfixture && /tmp/vncfixture 5901 &
 #   (cd tools/e2esshd && go build -o /tmp/e2esshd .) && /tmp/e2esshd 2222 127.0.0.1:5901 &
 #   python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/desktop_route_loopback_e2e.txt

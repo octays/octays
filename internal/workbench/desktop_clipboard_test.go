@@ -8,7 +8,7 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/desktop"
+	"octays/internal/desktop"
 )
 
 // clippingDesktop records what it was given for the remote clipboard.
@@ -621,8 +621,8 @@ func TestMacOSCommandEditingChordsInRDPTranslateToControlChords(t *testing.T) {
 			}
 
 			// Releasing keyboard capture stops sending the chord to the remote
-			// (chords bound in Motty's own shortcut table like Cmd+C / Cmd+F return
-			// to Motty rather than reaching the remote).
+			// (chords bound in Octays's own shortcut table like Cmd+C / Cmd+F return
+			// to Octays rather than reaching the remote).
 			state.toggleCapture(session.desk)
 			before := len(remote.keys)
 			res := state.Shortcut(chord)
@@ -635,7 +635,7 @@ func TestMacOSCommandEditingChordsInRDPTranslateToControlChords(t *testing.T) {
 			state.toggleCapture(session.desk)
 
 			// Ending the desktop stops translating the chord (chords bound in
-			// Motty's own shortcut table like Cmd+C / Cmd+F return to Motty
+			// Octays's own shortcut table like Cmd+C / Cmd+F return to Octays
 			// rather than reaching the remote).
 			session.desk.ended = true
 			res = state.Shortcut(chord)

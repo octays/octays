@@ -12,12 +12,12 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/markdown"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/ai/agent"
-	"motty/internal/ai/gate"
-	"motty/internal/ai/risk"
-	"motty/internal/ai/store"
-	"motty/internal/ai/tools"
-	"motty/internal/i18n"
+	"octays/internal/ai/agent"
+	"octays/internal/ai/gate"
+	"octays/internal/ai/risk"
+	"octays/internal/ai/store"
+	"octays/internal/ai/tools"
+	"octays/internal/i18n"
 )
 
 // Metrics of the panel, in logical pixels.

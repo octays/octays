@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/remotetools"
+	"octays/internal/remotetools"
 )
 
 // containerRowByKey finds the painted row of one container.

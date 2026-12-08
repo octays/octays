@@ -7,7 +7,7 @@ import (
 	"runtime"
 	"strings"
 
-	"motty/internal/term"
+	"octays/internal/term"
 )
 
 // A program may point at a file in its output rather than a web page. A coding

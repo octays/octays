@@ -16,8 +16,8 @@ import (
 
 	"golang.org/x/crypto/argon2"
 
-	"motty/internal/configstore"
-	"motty/internal/vault"
+	"octays/internal/configstore"
+	"octays/internal/vault"
 )
 
 // Document is what a backup holds. Records and secrets carry stamps for
@@ -54,8 +54,13 @@ type Shortcut struct {
 }
 
 const (
-	format  = "motty-backup"
-	version = 2
+	format = "octays-backup"
+	// legacyFormat is the marker backups were sealed with before the program
+	// was renamed to Octays. Files carrying it open as this format's equals;
+	// everything written now is sealed as format. The string is the old name
+	// itself and cannot be renamed with the program.
+	legacyFormat = "motty-backup"
+	version      = 2
 	// MaxSize bounds a backup file, sealed or opened.
 	MaxSize = 64 << 20
 	// MinPasswordLength is the shortest password a backup is made with.
@@ -68,9 +73,9 @@ const (
 // Errors callers act on; test with errors.Is.
 var (
 	// ErrNotBackup means the data is not a backup of this program.
-	ErrNotBackup = errors.New("backup: not a Motty backup")
+	ErrNotBackup = errors.New("backup: not a Octays backup")
 	// ErrTooNew means the backup was made by a newer version.
-	ErrTooNew = errors.New("backup: made by a newer version of Motty")
+	ErrTooNew = errors.New("backup: made by a newer version of Octays")
 	// ErrWrongPassword means the password does not open the backup, or the backup
 	// was altered; the two cannot be told apart.
 	ErrWrongPassword = errors.New("backup: wrong password, or the file was changed")
@@ -164,9 +169,15 @@ func SealEnvelope(format string, version int, plain []byte, password string) ([]
 }
 
 // Open decrypts a backup. A file that is not a backup, or is one of another
-// version, is told apart from a wrong password.
+// version, is told apart from a wrong password. A backup sealed under the
+// program's earlier name opens as well.
 func Open(data []byte, password string) (Document, error) {
 	plain, err := OpenEnvelope(format, version, data, password)
+	if errors.Is(err, ErrNotBackup) {
+		if legacy, legacyErr := OpenEnvelope(legacyFormat, version, data, password); legacyErr == nil {
+			plain, err = legacy, nil
+		}
+	}
 	if err != nil {
 		return Document{}, err
 	}

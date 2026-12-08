@@ -12,8 +12,8 @@ import (
 	"path/filepath"
 	"time"
 
-	"motty/internal/netclient"
-	"motty/internal/update"
+	"octays/internal/netclient"
+	"octays/internal/update"
 )
 
 // ErrChecksum means the bytes that arrived are not the ones the release names.
@@ -48,7 +48,7 @@ func Download(ctx context.Context, client *http.Client, asset update.Asset, dir 
 	if err != nil {
 		return "", err
 	}
-	request.Header.Set("User-Agent", "motty/"+update.Current)
+	request.Header.Set("User-Agent", "octays/"+update.Current)
 	response, err := client.Do(request)
 	if err != nil {
 		return "", err

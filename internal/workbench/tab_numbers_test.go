@@ -6,8 +6,8 @@ import (
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/keymap"
-	"motty/internal/ai/store"
-	layoutcore "motty/internal/workspace"
+	"octays/internal/ai/store"
+	layoutcore "octays/internal/workspace"
 )
 
 // paintedTabNumber is the text a paint put in a tab's number slot, between its

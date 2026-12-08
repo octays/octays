@@ -17,7 +17,7 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/keymap"
 
-	"motty/internal/cloudsync"
+	"octays/internal/cloudsync"
 )
 
 const testBackupPassword = "correct horse battery"
@@ -25,7 +25,7 @@ const testBackupPassword = "correct horse battery"
 func backupTestState(t *testing.T) (*State, Options, string) {
 	t.Helper()
 	_, options := newWorld(t)
-	saved := filepath.Join(t.TempDir(), "out.mottybak")
+	saved := filepath.Join(t.TempDir(), "out.octaysbak")
 	options.SaveFile = func(app.SaveFileOptions) (string, error) { return saved, nil }
 	options.OpenFiles = func(app.OpenFileOptions) ([]string, error) { return []string{saved}, nil }
 	state := newTestState(t, options)
@@ -235,7 +235,7 @@ func TestRestoreIsRefusedWhileSessionsAreOpen(t *testing.T) {
 func TestARestoreKeepsTheLocalWebDAVServer(t *testing.T) {
 	state, _, _ := backupTestState(t)
 	exportBackup(t, state)
-	state.sync = syncState{url: "https://dav.example.com/dav", user: "me", path: "x/y.mottybak", etag: `"v1"`}
+	state.sync = syncState{url: "https://dav.example.com/dav", user: "me", path: "x/y.octaysbak", etag: `"v1"`}
 	state.Click(hitBackupRestore)
 	fillForm(state, testBackupPassword)
 	state.Click(hitFormSubmit)
@@ -332,7 +332,7 @@ func TestWebDAVFormTestSaysWhatIsWrongAndClearsTheStatusLine(t *testing.T) {
 func TestWebDAVFormTestNamesAFolderTheServerWillNotMake(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch {
-		case r.Method == "PROPFIND" && r.URL.Path == "/dav/motty":
+		case r.Method == "PROPFIND" && r.URL.Path == "/dav/octays":
 			w.WriteHeader(http.StatusNotFound)
 		case r.Method == "PROPFIND":
 			w.WriteHeader(http.StatusMultiStatus)
@@ -344,7 +344,7 @@ func TestWebDAVFormTestNamesAFolderTheServerWillNotMake(t *testing.T) {
 	state, _, _ := backupTestState(t)
 	davTestForm(t, state, server, "s3cret")
 	waitFor(t, state, func() bool { return !state.form.testRunning })
-	if !strings.Contains(state.form.dialogError, `"motty"`) || !strings.Contains(state.form.dialogError, "409") {
+	if !strings.Contains(state.form.dialogError, `"octays"`) || !strings.Contains(state.form.dialogError, "409") {
 		t.Fatalf("the test did not name the missing folder: %q", state.form.dialogError)
 	}
 }
@@ -1002,7 +1002,7 @@ func TestTheBackupPageAndTheFormPaintTheirControls(t *testing.T) {
 // row.
 func syncFailure() string {
 	host := strings.Repeat("a-very-long-server-name.", 5) + "example.invalid"
-	return `Get "http://` + host + `/e2e/motty/backup.mottybak": dial tcp: lookup ` + host + `: no such host`
+	return `Get "http://` + host + `/e2e/octays/backup.octaysbak": dial tcp: lookup ` + host + `: no such host`
 }
 
 // TestTheSyncDialogShowsALongFailureWhole guards the reason a sync could not go
@@ -1035,7 +1035,7 @@ func TestTheSyncDialogShowsALongFailureWhole(t *testing.T) {
 // with them rather than ending them with an ellipsis.
 func TestSettingsShowsALongSyncFailureWhole(t *testing.T) {
 	state, _, _ := backupTestState(t)
-	state.sync = syncState{kind: syncWebDAV, url: "https://dav.example.com/dav", user: "e2e", path: "motty/backup.mottybak"}
+	state.sync = syncState{kind: syncWebDAV, url: "https://dav.example.com/dav", user: "e2e", path: "octays/backup.octaysbak"}
 	state.sync.err = syncFailure()
 	_, texts := paintedTexts(state)
 	if !contains(texts, "no such host") {

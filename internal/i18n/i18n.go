@@ -89,6 +89,9 @@ type Messages struct {
 	// Tools holds the terminal tools' texts; see terminal_tools.go.
 	Tools    ToolsMessages
 	Toolbars ToolbarMessages
+	// Storage holds the object-storage page's texts; see storage.go.
+	Kubernetes KubernetesMessages
+	Storage    StorageMessages
 	// TerminalInput holds the terminal command and character-handling notices.
 	TerminalInput TerminalInputMessages
 	// PasteReview holds the multi-line paste confirmation's texts; see
@@ -125,6 +128,7 @@ type Messages struct {
 	NavWorkspaces             string
 	NavKeychain               string
 	NavProxies                string
+	NavStorage                string
 	NavSnippets               string
 	NavPortForwarding         string
 	NavKnownHosts             string
@@ -325,17 +329,9 @@ type Messages struct {
 	SettingsTabsGrouping                   string
 	SettingsTabsGroupingDescription        string
 	SettingsSidebar                        string
-	SettingsInterface                      string
-	SettingsInterfaceConfirmTitle          string
-	SettingsInterfaceConfirmBody           string
-	SettingsInterfaceConfirm               string
 	SettingsRestoreDefaults                string
 	SettingsRestoreDefaultsTitle           string
 	SettingsRestoreDefaultsBody            string
-	SettingsInterfaceFull                  string
-	SettingsInterfaceTerminalOnly          string
-	SettingsInterfaceTerminalOnlyOn        string
-	SettingsInterfaceTerminalOnlyOff       string
 	SettingsSidebarHint                    string
 	SettingsSidebarShownFmt                string
 	SettingsSidebarShowAll                 string
@@ -1517,6 +1513,8 @@ func For(language Language) Messages {
 		messages := ChineseMessages
 		messages.AIPanel, messages.AISettings, messages.Tools = chineseAIPanel, chineseAISettings, chineseTools
 		messages.Toolbars = chineseToolbars
+		messages.Kubernetes = chineseKubernetes
+		messages.Storage = chineseStorage
 		messages.Autofill = chineseAutofill
 		messages.RuleManagement = chineseRuleManagement
 		messages.Credentials = chineseCredentials
@@ -1532,6 +1530,8 @@ func For(language Language) Messages {
 		messages := TraditionalMessages
 		messages.AIPanel, messages.AISettings, messages.Tools = traditionalAIPanel, traditionalAISettings, traditionalTools
 		messages.Toolbars = traditionalToolbars
+		messages.Kubernetes = traditionalKubernetes
+		messages.Storage = traditionalStorage
 		messages.Autofill = traditionalAutofill
 		messages.RuleManagement = traditionalRuleManagement
 		messages.Credentials = traditionalCredentials
@@ -1547,6 +1547,8 @@ func For(language Language) Messages {
 		messages := EnglishMessages
 		messages.AIPanel, messages.AISettings, messages.Tools = englishAIPanel, englishAISettings, englishTools
 		messages.Toolbars = englishToolbars
+		messages.Kubernetes = englishKubernetes
+		messages.Storage = englishStorage
 		messages.Autofill = englishAutofill
 		messages.RuleManagement = englishRuleManagement
 		messages.Credentials = englishCredentials

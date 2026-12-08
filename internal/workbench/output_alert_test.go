@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 func TestBackgroundOutputTransitionsAndCommandPriority(t *testing.T) {
@@ -30,7 +30,7 @@ func TestBackgroundOutputTransitionsAndCommandPriority(t *testing.T) {
 		t.Fatal("silence must become green")
 	}
 	token := session.term.folderToken
-	marker := func(value string) string { return "\x1b]133;" + value + ";motty=" + token + "\a" }
+	marker := func(value string) string { return "\x1b]133;" + value + ";octays=" + token + "\a" }
 	// A shell shows its prompt before the first command it reports.
 	w.shell.say(marker("A") + marker("B"))
 	s.Wake()
@@ -234,7 +234,7 @@ func TestTheStatusOfTheFirstPromptIsNotACommandCompletion(t *testing.T) {
 	s.activeSection = sectionSettings
 	s.backgroundOutputAlerts = true
 	token := session.term.folderToken
-	marker := func(value string) string { return "\x1b]133;" + value + ";motty=" + token + "\a" }
+	marker := func(value string) string { return "\x1b]133;" + value + ";octays=" + token + "\a" }
 	// A fresh shell: the fixture has already shown a prompt, a background
 	// connection starts one.
 	s.configureTerminal(session)

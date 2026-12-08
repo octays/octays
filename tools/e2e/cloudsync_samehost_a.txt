@@ -6,10 +6,10 @@
 # shows as two controls, so one host is a count of 2. Start tools/fakes3 fresh for each run.
 #
 #   go build -o /tmp/fakes3 ./tools/fakes3 && /tmp/fakes3 19001 &
-#   go build -tags vivahead,dev -o /tmp/motty-head ./cmd/motty
-#   export MOTTY_LANG=en
-#   MOTTY_DATA_DIR=/tmp/sh-a python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/cloudsync_samehost_a.txt
-#   MOTTY_DATA_DIR=/tmp/sh-b python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/cloudsync_samehost_b.txt
+#   go build -tags vivahead,dev -o /tmp/octays-head ./cmd/octays
+#   export OCTAYS_LANG=en
+#   OCTAYS_DATA_DIR=/tmp/sh-a python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/cloudsync_samehost_a.txt
+#   OCTAYS_DATA_DIR=/tmp/sh-b python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/cloudsync_samehost_b.txt
 # lang: en
 click "New Host"
 settle 500

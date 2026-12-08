@@ -2,7 +2,7 @@
 # 2222 (cd tools/e2esshd && go build -o /tmp/e2esshd . && /tmp/e2esshd 2222).
 # Chinese labels; coordinates are logical pixels of the 1400x900 window.
 #
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
 #   python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/ghost_e2e.txt
 #
 # Remember commands is turned on in Settings > Terminal (the toggle sits 19 px

@@ -5,7 +5,7 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/app/iconpng"
-	"motty/assets"
+	"octays/assets"
 )
 
 var appIcon = sync.OnceValue(func() app.WindowIcon {

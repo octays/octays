@@ -11,7 +11,7 @@ import (
 
 	"golang.org/x/crypto/ssh"
 
-	"motty/internal/shellkind"
+	"octays/internal/shellkind"
 )
 
 func TestIntegrationProbeCancellationWhileExecAcknowledgmentIsWithheld(t *testing.T) {
@@ -106,7 +106,7 @@ func TestTailscaleSSHStartsAPlainShell(t *testing.T) {
 		server.version = "SSH-2.0-Tailscale"
 		server.command = func(command string, channel ssh.Channel) {
 			defer channel.Close()
-			io.WriteString(channel, "\x1emotty-shell:/bin/zsh\x1f\nmotty-shell:\n")
+			io.WriteString(channel, "\x1eoctays-shell:/bin/zsh\x1f\noctays-shell:\n")
 			_, _ = channel.SendRequest("exit-status", false, ssh.Marshal(struct{ Status uint32 }{0}))
 		}
 	})
@@ -121,15 +121,15 @@ func TestTailscaleSSHStartsAPlainShell(t *testing.T) {
 
 func TestWSLIntegrationScriptRefusesWhatCouldBeInjected(t *testing.T) {
 	for _, test := range []struct{ token, variable string }{
-		{"", "MOTTY_CD"}, {"bad token", "MOTTY_CD"}, {"tok';touch /tmp/no", "MOTTY_CD"}, {strings.Repeat("a", 129), "MOTTY_CD"},
+		{"", "OCTAYS_CD"}, {"bad token", "OCTAYS_CD"}, {"tok';touch /tmp/no", "OCTAYS_CD"}, {strings.Repeat("a", 129), "OCTAYS_CD"},
 		{"token", ""}, {"token", "lower"}, {"token", "A;touch /tmp/no"}, {"token", "A B"}, {"token", "1A"},
 	} {
 		if script := WSLIntegrationScript(test.token, test.variable); script != "" {
 			t.Errorf("token %q and variable %q were accepted", test.token, test.variable)
 		}
 	}
-	script := WSLIntegrationScript("token-1", "MOTTY_CD")
-	if script == "" || strings.Contains(script, "__MOTTY_SUFFIX__") || !strings.Contains(script, ";motty=token-1") {
+	script := WSLIntegrationScript("token-1", "OCTAYS_CD")
+	if script == "" || strings.Contains(script, "__OCTAYS_SUFFIX__") || !strings.Contains(script, ";octays=token-1") {
 		t.Fatalf("script = %q", script)
 	}
 }
@@ -148,20 +148,20 @@ func TestIntegrationCommandStartMarkerMatchesScripts(t *testing.T) {
 			t.Errorf("%s integration does not print %q", shell, printed)
 		}
 	}
-	if script := WSLIntegrationScript(token, "MOTTY_CD"); !strings.Contains(script, printed) {
+	if script := WSLIntegrationScript(token, "OCTAYS_CD"); !strings.Contains(script, printed) {
 		t.Errorf("WSL integration does not print %q", printed)
 	}
 }
 
-// Zsh themes such as Powerlevel10k overwrite PROMPT after __motty_report runs,
+// Zsh themes such as Powerlevel10k overwrite PROMPT after __octays_report runs,
 // stripping the PS1 133;B suffix. Verify that both startup and WSL scripts
 // install the tokenized zle-line-init fallback gated on CONTEXT=start.
 func TestZshIntegrationEmitsPromptReadyFromZleLineInit(t *testing.T) {
 	const token = "zle-token"
-	wantMarker := `\033]133;B;motty=` + token + `\007`
+	wantMarker := `\033]133;B;octays=` + token + `\007`
 	for name, script := range map[string]string{
 		"local-zsh": integrationScript("/bin/zsh", token),
-		"wsl":       WSLIntegrationScript(token, "MOTTY_CD"),
+		"wsl":       WSLIntegrationScript(token, "OCTAYS_CD"),
 	} {
 		if !strings.Contains(script, wantMarker) {
 			t.Errorf("%s script does not emit %q from zle-line-init", name, wantMarker)
@@ -169,11 +169,11 @@ func TestZshIntegrationEmitsPromptReadyFromZleLineInit(t *testing.T) {
 		if !strings.Contains(script, "${CONTEXT-} == start") {
 			t.Errorf("%s script does not guard zle-line-init on CONTEXT=start", name)
 		}
-		if !strings.Contains(script, "add-zle-hook-widget line-init __motty_zle_line_init") {
+		if !strings.Contains(script, "add-zle-hook-widget line-init __octays_zle_line_init") {
 			t.Errorf("%s script does not preserve add-zle-hook-widget", name)
 		}
-		if strings.Contains(script, "__MOTTY_SUFFIX__") {
-			t.Errorf("%s script has unreplaced __MOTTY_SUFFIX__", name)
+		if strings.Contains(script, "__OCTAYS_SUFFIX__") {
+			t.Errorf("%s script has unreplaced __OCTAYS_SUFFIX__", name)
 		}
 	}
 }
@@ -188,11 +188,11 @@ func TestProbeShellAnswersFromTheLoginShell(t *testing.T) {
 		path       string
 		want       shellkind.Kind
 	}{
-		"posix":      {"motty-shell:\n", "\x1emotty-shell:/bin/bash\x1f\n", "/bin/bash", shellkind.POSIX},
-		"powershell": {"motty-shell:System.Management.Automation.PSVersionHashtable\r\n", "", "", shellkind.PowerShell},
-		"cmd":        {"\"motty-shell:$PSVersionTable$FISH_VERSION\"\r\n", "", "", shellkind.Cmd},
-		"nushell":    {"motty-shell:$PSVersionTable$FISH_VERSION\n", "", "", shellkind.Nushell},
-		"fish":       {"motty-shell:3.7.1\n", "", "", shellkind.Fish},
+		"posix":      {"octays-shell:\n", "\x1eoctays-shell:/bin/bash\x1f\n", "/bin/bash", shellkind.POSIX},
+		"powershell": {"octays-shell:System.Management.Automation.PSVersionHashtable\r\n", "", "", shellkind.PowerShell},
+		"cmd":        {"\"octays-shell:$PSVersionTable$FISH_VERSION\"\r\n", "", "", shellkind.Cmd},
+		"nushell":    {"octays-shell:$PSVersionTable$FISH_VERSION\n", "", "", shellkind.Nushell},
+		"fish":       {"octays-shell:3.7.1\n", "", "", shellkind.Fish},
 		"garbage":    {"unexpected", "", "", shellkind.Unknown},
 	}
 	for name, answer := range answers {
@@ -238,8 +238,8 @@ func TestProbeShellClassifiesCmdWhenServerRunsOnlyTheFirstLine(t *testing.T) {
 			switch {
 			case strings.HasPrefix(command, "printf "):
 				io.WriteString(channel, "'printf' is not recognized as an internal or external command\r\n")
-			case strings.HasPrefix(command, `echo "motty-shell:`):
-				io.WriteString(channel, "\"motty-shell:$PSVersionTable$FISH_VERSION\"\r\n")
+			case strings.HasPrefix(command, `echo "octays-shell:`):
+				io.WriteString(channel, "\"octays-shell:$PSVersionTable$FISH_VERSION\"\r\n")
 			default:
 				t.Errorf("unexpected command %q", command)
 			}
@@ -259,12 +259,12 @@ func TestProbeShellClassifiesCmdWhenServerRunsOnlyTheFirstLine(t *testing.T) {
 func TestIntegrationActivationStartsWithTheEchoTag(t *testing.T) {
 	const token = "echo-tag-token"
 	for _, name := range []string{"bash", "zsh"} {
-		line := integrationActivation(name, token, "/tmp/motty-shell.x/init", "/tmp/motty-shell.x")
+		line := integrationActivation(name, token, "/tmp/octays-shell.x/init", "/tmp/octays-shell.x")
 		if want := " " + string(IntegrationEchoTag(token)) + "; "; !strings.HasPrefix(line, want) {
 			t.Fatalf("%s activation = %q, want it to start with %q", name, line, want)
 		}
 	}
-	zshLine := integrationActivation("zsh", token, "/tmp/motty-shell.x/init", "/tmp/motty-shell.x")
+	zshLine := integrationActivation("zsh", token, "/tmp/octays-shell.x/init", "/tmp/octays-shell.x")
 	if !strings.Contains(zshLine, "[[ -n ${ZSH_VERSION-} ]] && printf") {
 		t.Fatalf("zsh activation must guard the ready marker on ZSH_VERSION, got %q", zshLine)
 	}

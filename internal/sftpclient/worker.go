@@ -3919,7 +3919,7 @@ func (worker *Worker) legacyDownload(client Remote, remotePath, localPath string
 		return 0, err
 	}
 	defer func() { err = errors.Join(err, source.Close()) }()
-	temporary, err := os.CreateTemp(filepath.Dir(localPath), "."+filepath.Base(localPath)+".motty-*")
+	temporary, err := os.CreateTemp(filepath.Dir(localPath), "."+filepath.Base(localPath)+".octays-*")
 	if err != nil {
 		return 0, err
 	}

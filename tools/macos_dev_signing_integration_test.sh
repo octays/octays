@@ -5,8 +5,8 @@
 set -eu
 cd "$(dirname "$0")/.."
 
-if [ "${MOTTY_DEV_SIGNING_INTEGRATION:-0}" != 1 ]; then
-	printf 'skipped macOS signing integration test; set MOTTY_DEV_SIGNING_INTEGRATION=1 to run it\n'
+if [ "${OCTAYS_DEV_SIGNING_INTEGRATION:-0}" != 1 ]; then
+	printf 'skipped macOS signing integration test; set OCTAYS_DEV_SIGNING_INTEGRATION=1 to run it\n'
 	exit 0
 fi
 if [ "$(/usr/bin/uname -s)" != Darwin ]; then
@@ -14,16 +14,16 @@ if [ "$(/usr/bin/uname -s)" != Darwin ]; then
 	exit 1
 fi
 
-unset MOTTY_DEV_SIGN_SECURITY MOTTY_DEV_SIGN_OPENSSL MOTTY_DEV_SIGN_UNAME MOTTY_DEV_SIGN_CODESIGN
+unset OCTAYS_DEV_SIGN_SECURITY OCTAYS_DEV_SIGN_OPENSSL OCTAYS_DEV_SIGN_UNAME OCTAYS_DEV_SIGN_CODESIGN
 . tools/macos_dev_signing.sh
 
-clang=${MOTTY_DEV_SIGNING_CLANG:-/usr/bin/clang}
+clang=${OCTAYS_DEV_SIGNING_CLANG:-/usr/bin/clang}
 security=/usr/bin/security
 codesign=/usr/bin/codesign
 root=$(mktemp -d)
 root_real=$(cd -P "$root" && pwd -P)
 keychain=$root/keychain/integration.keychain-db
-service=motty-dev-signing-integration
+service=octays-dev-signing-integration
 account=probe-secret
 
 cleanup() {
@@ -38,7 +38,7 @@ cleanup() {
 			;;
 		esac
 	fi
-	if [ "${MOTTY_TEST_KEEP:-0}" = 1 ]; then
+	if [ "${OCTAYS_TEST_KEEP:-0}" = 1 ]; then
 		printf 'kept integration test directory: %s\n' "$root"
 	else
 		rm -rf "$root"
@@ -159,8 +159,8 @@ assert_contains "$one_requirement" \
 	"certificate identity in requirement"
 
 mkdir -p "$(dirname "$keychain")"
-keychain_password=$("${MOTTY_DEV_SIGN_OPENSSL:-/usr/bin/openssl}" rand -hex 32)
-secret=$("${MOTTY_DEV_SIGN_OPENSSL:-/usr/bin/openssl}" rand -hex 24)
+keychain_password=$("${OCTAYS_DEV_SIGN_OPENSSL:-/usr/bin/openssl}" rand -hex 32)
+secret=$("${OCTAYS_DEV_SIGN_OPENSSL:-/usr/bin/openssl}" rand -hex 24)
 if [ -z "$keychain_password" ] || [ -z "$secret" ]; then
 	fail "cannot generate isolated keychain material"
 fi

@@ -33,7 +33,7 @@ import (
 
 // The service and account the data key is kept under in the system's store.
 const (
-	KeyService = "motty vault"
+	KeyService = "octays vault"
 	KeyAccount = "data key"
 )
 
@@ -99,8 +99,8 @@ const fileVersion = 1
 
 const (
 	keySize        = 32
-	wrapAssociated = "motty vault data key"
-	idContext      = "motty vault record id\x00"
+	wrapAssociated = "octays vault data key"
+	idContext      = "octays vault record id\x00"
 	// maxFileSize is the one bound on the vault: what it takes to read the whole
 	// file into memory, now and at every later Open. Record counts are not bounded
 	// separately, because a record costs what its name and value cost and a count
@@ -746,6 +746,32 @@ type plainRecord struct {
 	Value   string `json:"value"`
 	Stamp   string `json:"stamp,omitempty"`
 	Deleted bool   `json:"deleted,omitempty"`
+}
+
+// SealDatabaseValue encrypts a device-local database value with the vault's
+// data key. The caller stores the ciphertext alongside its record.
+func (vault *Vault) SealDatabaseValue(name, value string) ([]byte, error) {
+	vault.mu.Lock()
+	defer vault.mu.Unlock()
+	if err := vault.prepare(true); err != nil {
+		return nil, err
+	}
+	entry, err := seal(vault.key, plainRecord{Name: "database:" + name, Value: value})
+	return entry.Data, err
+}
+
+// OpenDatabaseValue authenticates the record name as well as its contents.
+func (vault *Vault) OpenDatabaseValue(name string, ciphertext []byte) (string, error) {
+	vault.mu.Lock()
+	defer vault.mu.Unlock()
+	if err := vault.prepare(false); err != nil {
+		return "", err
+	}
+	if vault.key == nil {
+		return "", ErrKeyLost
+	}
+	value, err := open(vault.key, record{ID: recordID(vault.key, "database:"+name), Data: ciphertext})
+	return value.Value, err
 }
 
 func recordID(key []byte, name string) []byte {

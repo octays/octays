@@ -14,7 +14,7 @@ import (
 	"io"
 	"log/slog"
 
-	"motty/internal/rdpcore/util"
+	"octays/internal/rdpcore/util"
 )
 
 // ErrCredentialsFatal is returned when the server rejects credentials with an
@@ -111,7 +111,7 @@ func Authenticate(tlsConn io.ReadWriter, serverCert *x509.Certificate, log *slog
 	return authenticate(tlsConn, serverCert, log, hostname, domain, username, password, advertiseVersion, false)
 }
 
-// AuthenticateRawNTLM is Motty's compatibility path for unwrapped NTLM tokens
+// AuthenticateRawNTLM is Octays's compatibility path for unwrapped NTLM tokens
 // inside CredSSP, for servers such as WinPR 2.x whose Negotiate package passes
 // input directly to NTLM. It retains TLS, NTLMv2 MIC/channel binding and
 // CredSSP public-key verification.
@@ -363,7 +363,7 @@ func authenticate(tlsConn io.ReadWriter, serverCert *x509.Certificate, log *slog
 	resp2, err := readTSRequest(tlsConn)
 	if err != nil {
 		log.LogAttrs(ctx, slog.LevelError, "failed reading server pubKeyAuth", slog.String("error", err.Error()))
-		// Motty divergence: the password has been sent, and trying again under
+		// Octays divergence: the password has been sent, and trying again under
 		// another TLS or CredSSP version would be another failed logon for the
 		// account, enough to lock it out after a single mistyped password. The
 		// close is not proof of a refusal, though (Windows Server 2012 closes on

@@ -1,5 +1,5 @@
 // Code generated from terminal-encoding.svg.
-// Custom vector icon matching Motty's 24x24 Lucide outline style.
+// Custom vector icon matching Octays's 24x24 Lucide outline style.
 
 package icons
 

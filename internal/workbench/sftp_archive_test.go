@@ -12,7 +12,7 @@ import (
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
-	"motty/internal/i18n"
+	"octays/internal/i18n"
 )
 
 func TestRemoteFolderContextMenuCompressesOnTheServerAndRefreshes(t *testing.T) {

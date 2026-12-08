@@ -13,7 +13,7 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/sftpclient"
+	"octays/internal/sftpclient"
 )
 
 func TestSFTPBackgroundMenuCreatesFolderInClickedPane(t *testing.T) {
@@ -168,7 +168,7 @@ func TestSFTPFileTabHeadlessCompactThemesAndNativeInput(t *testing.T) {
 					t.Fatalf("native editor escaped the main window: %+v", editor.Bounds)
 				}
 
-				if directory := os.Getenv("MOTTY_SFTP_TAB_SCREENSHOT_DIR"); directory != "" {
+				if directory := os.Getenv("OCTAYS_SFTP_TAB_SCREENSHOT_DIR"); directory != "" {
 					if err := os.MkdirAll(directory, 0o755); err != nil {
 						t.Fatal(err)
 					}

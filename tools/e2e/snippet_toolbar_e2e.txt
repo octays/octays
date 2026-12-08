@@ -3,7 +3,7 @@
 # Against the loopback SSH fixture on port 2222:
 #
 #   (cd tools/e2esshd && go build -o /tmp/e2esshd . && E2E_ALLOW_EXEC=1 /tmp/e2esshd 2222 &)
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
 #   python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/snippet_toolbar_e2e.txt
 
 click "Search"

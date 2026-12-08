@@ -4,7 +4,7 @@
 # statusselect, not clicked.
 #
 #   (cd tools/e2esshd && go build -o /tmp/e2esshd . && /tmp/e2esshd 2222) &
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
 #   python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/tray_saved_hosts_e2e.txt
 
 # Save a host the fixture answers on. Its port starts at 22, so the field's

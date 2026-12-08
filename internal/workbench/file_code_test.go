@@ -15,8 +15,8 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
 	"github.com/vivaui/viva/text"
-	"motty/internal/filecontent"
-	"motty/internal/i18n"
+	"octays/internal/filecontent"
+	"octays/internal/i18n"
 )
 
 // codeDocument is a document of a source file in the language of its name.
@@ -666,12 +666,12 @@ func TestDocumentWrapToggleChangesTheLayoutNotTheText(t *testing.T) {
 	}
 }
 
-// With MOTTY_DOCUMENT_SCREENSHOT_DIR set, TestDocumentCodeEditorScreenshots
+// With OCTAYS_DOCUMENT_SCREENSHOT_DIR set, TestDocumentCodeEditorScreenshots
 // writes what the editor looks like in its states, to be looked at; without it
 // the test only checks that the windows paint.
 func TestDocumentCodeEditorScreenshots(t *testing.T) {
-	source := "package main\n\nimport \"fmt\"\n\n// greet says hello to every name, 你好.\nfunc greet(names []string) {\n\tfor i, name := range names {\n\t\tif name == \"\" {\n\t\t\tcontinue\n\t\t}\n\t\tfmt.Printf(\"%d: hello, %s\\n\", i+1, name)\n\t}\n}\n\nfunc main() {\n\tgreet([]string{\"Viva\", \"中文\", \"Motty\"})\n}\n"
-	dir := os.Getenv("MOTTY_DOCUMENT_SCREENSHOT_DIR")
+	source := "package main\n\nimport \"fmt\"\n\n// greet says hello to every name, 你好.\nfunc greet(names []string) {\n\tfor i, name := range names {\n\t\tif name == \"\" {\n\t\t\tcontinue\n\t\t}\n\t\tfmt.Printf(\"%d: hello, %s\\n\", i+1, name)\n\t}\n}\n\nfunc main() {\n\tgreet([]string{\"Viva\", \"中文\", \"Octays\"})\n}\n"
+	dir := os.Getenv("OCTAYS_DOCUMENT_SCREENSHOT_DIR")
 	if dir != "" {
 		os.MkdirAll(dir, 0o700)
 	}

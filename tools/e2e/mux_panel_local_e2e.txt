@@ -1,8 +1,8 @@
 # End to end: the terminal multiplexer panel works in a local terminal too.
 #
-#   go build -tags vivahead,dev -o /tmp/motty-head ./cmd/motty
+#   go build -tags vivahead,dev -o /tmp/octays-head ./cmd/octays
 #   export TMUX_TMPDIR=$(mktemp -d); tmux new-session -d -s api; tmux new-session -d -s db
-#   MOTTY_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/mux_panel_local_e2e.txt
+#   OCTAYS_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/mux_panel_local_e2e.txt
 #
 # lang: en
 resize 1280 800

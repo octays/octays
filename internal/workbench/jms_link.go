@@ -18,7 +18,7 @@ import (
 // level; earlier versions nest them in a "token" object. Windows appends a "/"
 // to the link it passes to the handler.
 
-// jmsPayload is the part of a jms:// link Motty reads.
+// jmsPayload is the part of a jms:// link Octays reads.
 type jmsPayload struct {
 	ID       string          `json:"id"`
 	Value    string          `json:"value"`
@@ -40,7 +40,7 @@ type jmsToken struct {
 	Value string `json:"value"`
 }
 
-// jmsProtocolError is a well-formed JumpServer link for a protocol Motty does
+// jmsProtocolError is a well-formed JumpServer link for a protocol Octays does
 // not open from one.
 type jmsProtocolError struct{ protocol string }
 

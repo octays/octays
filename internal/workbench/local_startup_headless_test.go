@@ -18,13 +18,13 @@ func TestLocalTerminalWaitsForRealShellOutput(test *testing.T) {
 	home := test.TempDir()
 	program := filepath.Join(home, "startup-shell")
 	started := filepath.Join(home, "started")
-	script := "#!/bin/sh\nstty -echo\n: > \"$MOTTY_SHELL_STARTED\"\nIFS= read -r answer\nprintf 'local-ready-%s\\r\\n' \"$answer\"\nexec /bin/sh\n"
+	script := "#!/bin/sh\nstty -echo\n: > \"$OCTAYS_SHELL_STARTED\"\nIFS= read -r answer\nprintf 'local-ready-%s\\r\\n' \"$answer\"\nexec /bin/sh\n"
 	if err := os.WriteFile(program, []byte(script), 0o700); err != nil {
 		test.Fatal(err)
 	}
 	test.Setenv("HOME", home)
 	test.Setenv("SHELL", program)
-	test.Setenv("MOTTY_SHELL_STARTED", started)
+	test.Setenv("OCTAYS_SHELL_STARTED", started)
 	var invalidator app.Invalidator
 	options := testOptions(test)
 	options.Invalidate = invalidator.Invalidate

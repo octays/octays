@@ -6,7 +6,7 @@
 #
 #   cd tools/e2esshd && go build -o /tmp/e2esshd . && cd ../..
 #   E2E_DEVICE_CLI=1 /tmp/e2esshd 2318 > /tmp/login-prompt-e2e.log 2>&1 &
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
 #   python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/login_prompt_e2e.txt
 #
 # What to look for: PRIVILEGED_15 under the asa# prompt with nobody typing, and

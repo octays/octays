@@ -8,7 +8,7 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/i18n"
+	"octays/internal/i18n"
 )
 
 func TestSchemeCategoryButtonsFilterDrawer(t *testing.T) {
@@ -47,7 +47,7 @@ func TestSchemeCategoryButtonsFilterDrawer(t *testing.T) {
 			}
 		}
 	}
-	if shots := os.Getenv("MOTTY_THEME_SCREENSHOTS"); shots != "" {
+	if shots := os.Getenv("OCTAYS_THEME_SCREENSHOTS"); shots != "" {
 		if err := view.Screenshot(filepath.Join(shots, "theme-category-filter.png")); err != nil {
 			t.Fatal(err)
 		}

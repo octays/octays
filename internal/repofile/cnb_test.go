@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"motty/internal/cloudsync"
+	"octays/internal/cloudsync"
 )
 
 // The CNB provider is checked against a real git: `git http-backend` serves a

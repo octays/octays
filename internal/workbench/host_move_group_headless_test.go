@@ -14,7 +14,7 @@ import (
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/i18n"
+	"octays/internal/i18n"
 )
 
 func hostMoveGroupShot(t *testing.T, view *headless.Session, name string) {
@@ -22,7 +22,7 @@ func hostMoveGroupShot(t *testing.T, view *headless.Session, name string) {
 	if err := view.Rest(); err != nil {
 		t.Fatal(err)
 	}
-	if dir := os.Getenv("MOTTY_MOVE_MENU_SCREENSHOTS"); dir != "" {
+	if dir := os.Getenv("OCTAYS_MOVE_MENU_SCREENSHOTS"); dir != "" {
 		if err := os.MkdirAll(dir, 0700); err != nil {
 			t.Fatal(err)
 		}

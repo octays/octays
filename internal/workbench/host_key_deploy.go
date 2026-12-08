@@ -9,8 +9,8 @@ import (
 	"time"
 
 	"golang.org/x/crypto/ssh"
-	"motty/internal/keyidentity"
-	"motty/internal/sshconn"
+	"octays/internal/keyidentity"
+	"octays/internal/sshconn"
 )
 
 // The operation is an explicit user action, never exposed to external agents.
@@ -23,7 +23,7 @@ IFS=" " read -r algorithm blob
 umask 077
 dir="$HOME/.ssh"
 file="$dir/authorized_keys"
-lock="$dir/.motty-authorized-keys.lock"
+lock="$dir/.octays-authorized-keys.lock"
 [ ! -L "$dir" ] || exit 24
 mkdir -p "$dir"
 [ ! -L "$lock" ] || exit 24
@@ -50,7 +50,7 @@ if [ -e "$file" ]; then
         { for (i=1;i<NF;i++) if ($i==a && ($(i+1)==b || $(i+1)==b "\r")) found=1 }
         END { exit !found }
     ' "$file"; then
-        printf '%s\n' motty-key-already-present
+        printf '%s\n' octays-key-already-present
         exit 0
     else
         status=$?
@@ -58,7 +58,7 @@ if [ -e "$file" ]; then
         [ "$status" -eq 1 ] && [ -r "$file" ] || exit 25
     fi
 fi
-tmp="$dir/.motty-authorized-keys.$$"
+tmp="$dir/.octays-authorized-keys.$$"
 trap 'rm -f "$tmp"' EXIT
 trap 'exit 129' HUP
 trap 'exit 130' INT
@@ -82,7 +82,7 @@ mv "$tmp" "$file" || exit 25
 if command -v restorecon >/dev/null 2>&1; then
     restorecon -F "$dir" "$file" >/dev/null 2>&1 || :
 fi
-printf '%s\n' motty-key-installed
+printf '%s\n' octays-key-installed
 `
 
 var hostKeyInstallCommand = "sh -c '" + strings.ReplaceAll(hostKeyInstallScript, "'", "'\"'\"'") + "'"
@@ -295,7 +295,7 @@ func (task hostKeyDeployTask) deploy(ctx context.Context, public []byte, keyRef,
 		return out
 	}
 	marker := strings.TrimSpace(string(result))
-	if marker != "motty-key-installed" && marker != "motty-key-already-present" {
+	if marker != "octays-key-installed" && marker != "octays-key-already-present" {
 		out.Error = hostKeyDeployErrorNotConfirmed
 		out.Detail = "The server did not confirm installation in ~/.ssh/authorized_keys."
 		return out
@@ -529,7 +529,7 @@ func (state *State) switchHostAfterKeyVerification(result hostKeyDeployResult, r
 		if current := state.hostIndex(result.HostID); current >= 0 && reflect.DeepEqual(state.hosts[current], after) {
 			state.replaceHost(current, after, before)
 		}
-		return false, hostKeyDeployErrorSave, "Public key installed and verified, but Motty could not save the login settings."
+		return false, hostKeyDeployErrorSave, "Public key installed and verified, but Octays could not save the login settings."
 	}
 	state.hostDataChanged()
 	return true, "", ""

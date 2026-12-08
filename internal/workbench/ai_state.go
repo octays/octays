@@ -13,15 +13,15 @@ import (
 	"time"
 
 	"github.com/vivaui/viva/text"
-	"motty/internal/ai/agent"
-	"motty/internal/ai/attach"
-	"motty/internal/ai/cli"
-	"motty/internal/ai/gate"
-	"motty/internal/ai/llm"
-	"motty/internal/ai/reasoning"
-	"motty/internal/ai/risk"
-	"motty/internal/ai/store"
-	"motty/internal/ai/tools"
+	"octays/internal/ai/agent"
+	"octays/internal/ai/attach"
+	"octays/internal/ai/cli"
+	"octays/internal/ai/gate"
+	"octays/internal/ai/llm"
+	"octays/internal/ai/reasoning"
+	"octays/internal/ai/risk"
+	"octays/internal/ai/store"
+	"octays/internal/ai/tools"
 )
 
 // aiItemKind is what one row of the assistant's conversation is.

@@ -3,8 +3,8 @@
 #
 #   (cd tools/e2esshd && go build -o /tmp/e2esshd .)
 #   E2E_ALLOW_EXEC=1 PATH="$PWD/tools/e2e/legacy-bin:$PATH" /tmp/e2esshd 2222
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
-#   MOTTY_LANG=en MOTTY_DATA_DIR="$(mktemp -d)" python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/remote_tools_legacy_e2e.txt
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
+#   OCTAYS_LANG=en OCTAYS_DATA_DIR="$(mktemp -d)" python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/remote_tools_legacy_e2e.txt
 #
 # The fixture runs the container command once and exits, so this tests opening
 # an independent tab, not a real long-lived container's interactive input.

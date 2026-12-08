@@ -15,6 +15,8 @@ import (
 var bellHits = tree.Feature("bell")
 
 var (
+	hitSettingsTrzsz      = tree.ID(transferHits, "settings-trzsz")
+	hitSettingsZmodem     = tree.ID(transferHits, "settings-zmodem")
 	hitSettingsBellToggle = tree.ID(bellHits, "settings-bell")
 )
 

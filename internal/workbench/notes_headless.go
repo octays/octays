@@ -6,8 +6,8 @@ import (
 	"sync"
 	"time"
 
-	"motty/internal/ai/tools"
-	"motty/internal/configstore"
+	"octays/internal/ai/tools"
+	"octays/internal/configstore"
 )
 
 // headlessNotes is the note library for a server that has no window: it reads

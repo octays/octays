@@ -6,7 +6,7 @@
 #
 #   (cd tools/e2esshd && go build -o /tmp/e2esshd .) && cd ../..
 #   E2E_BASTION_ASSETS=alpha,beta /tmp/e2esshd 2394 >/tmp/e2esshd.log 2>&1 &
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
 #   python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/bastion_new_tab_e2e.txt
 #
 # 跑完后 /tmp/e2esshd.log 恰有两行 `connection user=tester` 和一行

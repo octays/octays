@@ -7,7 +7,7 @@ import (
 	"log/slog"
 	"net"
 
-	"motty/internal/rdpcore/protocol/egfx"
+	"octays/internal/rdpcore/protocol/egfx"
 )
 
 // LevelTrace is a custom slog level for per-tile/pixel diagnostic dumps.
@@ -44,11 +44,11 @@ const (
 
 // Options configures the RDP client connection.
 //
-// Motty divergence from upstream: Dial and VerifyCertificate replace the
+// Octays divergence from upstream: Dial and VerifyCertificate replace the
 // hard-coded net.DialTimeout and tls.Config{InsecureSkipVerify: true}; the
 // drive, printer, serial, parallel, smartcard, USB and camera options are gone
 // with their packages. Audio output (Sound) and microphone input (AudioInput)
-// are the redirections Motty exposes. See ../../docs/remote-desktop.md.
+// are the redirections Octays exposes. See ../../docs/remote-desktop.md.
 type Options struct {
 	// Connection
 	Host string // Target hostname or IP (TLS server name, NLA target)

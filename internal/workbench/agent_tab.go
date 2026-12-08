@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/workbench/icons"
+	"octays/internal/workbench/icons"
 )
 
 // codingAgent is the coding agent in a local terminal's foreground, or none

@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/buildinfo"
+	"octays/internal/buildinfo"
 )
 
 // windowsOnOneStorePaths is the store two windows of one process share, with a

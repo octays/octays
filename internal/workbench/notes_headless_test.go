@@ -95,7 +95,7 @@ func TestNotesNativeEditorPreviewAndComposition(t *testing.T) {
 		}
 	}
 
-	if path := os.Getenv("MOTTY_NOTES_SCREENSHOT"); path != "" {
+	if path := os.Getenv("OCTAYS_NOTES_SCREENSHOT"); path != "" {
 		if err = v.Screenshot(path); err != nil {
 			t.Fatal(err)
 		}

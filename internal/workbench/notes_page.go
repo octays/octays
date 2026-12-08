@@ -9,7 +9,7 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/ui"
 	"github.com/vivaui/viva/ui/buttongroup"
-	"motty/internal/workbench/icons"
+	"octays/internal/workbench/icons"
 )
 
 // noteSurfaceKind says which page a notes view declares itself in: the notes
@@ -227,7 +227,7 @@ func (s *State) declareNoteTreeRow(n *notesUI, i int) {
 	if e.id == "" || e.id == n.view.inlineID {
 		// New items and existing items being renamed share the same field.
 		p.inline.Bind(&n.view.inline)
-		field := ui.TextField(c, &p.inline, s.noteText("Name", "名称"), s.noteText("Name", "名称"), ui.WithID(hitNoteInline)).
+		field := ui.TextField(c, &p.inline, s.noteText("Name", "名称"), s.noteText("Name", "名称"), ui.WithID(hitNoteInline), ui.MaxLength(displayNameMaxRunes)).
 			FillWidth().Height(noteTreeRowHeight-4).MarginSides(0, 4, 2, 0)
 		if n.view.focus == hitNoteInline {
 			c.Canvas().RequestFocus(hitNoteInline)
@@ -752,7 +752,7 @@ func (s *State) declareNoteEditorHeader(c ui.C, n *notesUI, width float32, windo
 	}
 	title := func() {
 		p.title.Bind(&n.title)
-		field := ui.TextField(c, &p.title, s.noteText("Title", "标题"), s.noteText("Untitled", "无标题"), ui.WithID(hitNoteTitle)).
+		field := ui.TextField(c, &p.title, s.noteText("Title", "标题"), s.noteText("Untitled", "无标题"), ui.WithID(hitNoteTitle), ui.MaxLength(displayNameMaxRunes)).
 			Height(28).FontSize(16).Grow(1)
 		if stacked {
 			field.MarginSides(0, 0, 0, 6)

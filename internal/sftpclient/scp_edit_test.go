@@ -13,7 +13,7 @@ import (
 	"sync"
 	"testing"
 
-	"motty/internal/scpclient"
+	"octays/internal/scpclient"
 )
 
 // Run OpenSSH's real source and sink in a temporary directory, in place of
@@ -182,7 +182,7 @@ func TestSCPSavesEditedDocument(t *testing.T) {
 			if err != nil || info.Mode() != wantMode {
 				t.Fatalf("mode = %v, %v", info, err)
 			}
-			matches, err := filepath.Glob(filepath.Join(dir, ".motty*"))
+			matches, err := filepath.Glob(filepath.Join(dir, ".octays*"))
 			if err != nil || len(matches) != 0 {
 				t.Fatalf("staging files left: %v, %v", matches, err)
 			}

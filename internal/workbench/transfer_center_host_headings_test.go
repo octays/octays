@@ -27,7 +27,7 @@ func TestTransferCenterNamesTheServerOfEachRunOfTasks(t *testing.T) {
 	if len(headers) != 2 {
 		t.Fatalf("server headings = %v, want the two servers of the preview", headers)
 	}
-	for _, label := range []string{"docker-ubuntu · motty@127.0.0.1:2222", "docker-uos · motty@127.0.0.1:2222"} {
+	for _, label := range []string{"docker-ubuntu · octays@127.0.0.1:2222", "docker-uos · octays@127.0.0.1:2222"} {
 		if headers[label] == 0 {
 			t.Fatalf("missing a heading for %q: %v", label, headers)
 		}

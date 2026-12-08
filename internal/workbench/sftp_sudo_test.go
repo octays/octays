@@ -10,9 +10,9 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/i18n"
-	"motty/internal/sftpclient"
-	"motty/internal/sshconn"
+	"octays/internal/i18n"
+	"octays/internal/sftpclient"
+	"octays/internal/sshconn"
 )
 
 func TestSFTPModeControlInFileTab(t *testing.T) {
@@ -55,7 +55,7 @@ func TestSFTPModeControlInFileTab(t *testing.T) {
 		}
 	}
 	mode := checkMode(false)
-	if directory := os.Getenv("MOTTY_SUDO_SCREENSHOT_DIR"); directory != "" {
+	if directory := os.Getenv("OCTAYS_SUDO_SCREENSHOT_DIR"); directory != "" {
 		if err := os.MkdirAll(directory, 0o755); err != nil {
 			t.Fatal(err)
 		}
@@ -67,7 +67,7 @@ func TestSFTPModeControlInFileTab(t *testing.T) {
 	if state.modal != modalSudoSFTP || window.view.sudo {
 		t.Fatal("mode control elevated without confirmation or did not open prompt")
 	}
-	if directory := os.Getenv("MOTTY_SUDO_SCREENSHOT_DIR"); directory != "" {
+	if directory := os.Getenv("OCTAYS_SUDO_SCREENSHOT_DIR"); directory != "" {
 		invalidator.Invalidate()
 		if err := preview.Wait(300 * time.Millisecond); err != nil {
 			t.Fatal(err)
@@ -104,7 +104,7 @@ func TestSFTPModeControlInFileTab(t *testing.T) {
 		t.Fatalf("the expanded tree was not reread on the replacement worker: loaded=%v err=%q children=%d", staleNode.loaded, staleNode.err, len(staleNode.children))
 	}
 	checkMode(true)
-	if directory := os.Getenv("MOTTY_SUDO_SCREENSHOT_DIR"); directory != "" {
+	if directory := os.Getenv("OCTAYS_SUDO_SCREENSHOT_DIR"); directory != "" {
 		if err := os.MkdirAll(directory, 0o755); err != nil {
 			t.Fatal(err)
 		}

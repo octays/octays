@@ -7,7 +7,7 @@ import (
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/text"
-	"motty/internal/autofill"
+	"octays/internal/autofill"
 )
 
 // loginPasswordSession connects a host whose login command runs su, with the
@@ -21,7 +21,7 @@ func loginPasswordSession(t *testing.T, secret string) (*State, *fakeShell, *tim
 		}
 	}
 	token := state.sessions[0].term.folderToken
-	shell.say("\x1b]133;A;motty=" + token + "\x07$ \x1b]133;B;motty=" + token + "\x07")
+	shell.say("\x1b]133;A;octays=" + token + "\x07$ \x1b]133;B;octays=" + token + "\x07")
 	state.Wake()
 	if shell.typed() != "su - root\r" {
 		t.Fatalf("login command not typed: %q", shell.typed())
@@ -189,7 +189,7 @@ func TestOnlyAnSuLineOpensTheWindowForTheLoginCommandPassword(t *testing.T) {
 		t.Fatal(err)
 	}
 	token := state.sessions[0].term.folderToken
-	shell.say("\x1b]133;A;motty=" + token + "\x07$ \x1b]133;B;motty=" + token + "\x07")
+	shell.say("\x1b]133;A;octays=" + token + "\x07$ \x1b]133;B;octays=" + token + "\x07")
 	state.Wake()
 	shell.say("mysql -p\r\nPassword: ")
 	state.Wake()
@@ -233,14 +233,14 @@ func TestMultilineLoginCommandContinuesAfterSuSwitchesToUnintegratedShell(t *tes
 	token := state.sessions[0].term.folderToken
 
 	// Initial ordinary user shell reports OSC 133 shell integration.
-	shell.say("\x1b]133;C;motty=" + token + "\x07\x1b]133;A;motty=" + token + "\x07[ops@edge ~]$ \x1b]133;B;motty=" + token + "\x07")
+	shell.say("\x1b]133;C;octays=" + token + "\x07\x1b]133;A;octays=" + token + "\x07[ops@edge ~]$ \x1b]133;B;octays=" + token + "\x07")
 	state.Wake()
 	if got := shell.typed(); got != "su - root\r" {
 		t.Fatalf("step 1 typed %q, want %q", got, "su - root\r")
 	}
 
 	// Ordinary user shell starts su - root and prompts for the root password.
-	shell.say("\x1b]133;C;motty=" + token + "\x07su - root\r\nPassword: ")
+	shell.say("\x1b]133;C;octays=" + token + "\x07su - root\r\nPassword: ")
 	state.Wake()
 	pause(state, now)
 	if got := shell.typed(); got != "su - root\rrootpw\r" {
@@ -281,14 +281,14 @@ func TestMultilineLoginCommandWaitsPastSuEchoAndAuthDelayAndStopsOnAuthFailure(t
 	}
 	token := session.term.folderToken
 
-	shell.say("\x1b]133;C;motty=" + token + "\x07\x1b]133;A;motty=" + token + "\x07[ops@edge ~]$ \x1b]133;B;motty=" + token + "\x07")
+	shell.say("\x1b]133;C;octays=" + token + "\x07\x1b]133;A;octays=" + token + "\x07[ops@edge ~]$ \x1b]133;B;octays=" + token + "\x07")
 	state.Wake()
 	if got := shell.typed(); got != "su - root\r" {
 		t.Fatalf("step 1 typed %q", got)
 	}
 
 	// Slow echo of the su line before newline/Password prompt must not advance step 2.
-	shell.say("\x1b]133;C;motty=" + token + "\x07su - root")
+	shell.say("\x1b]133;C;octays=" + token + "\x07su - root")
 	state.Wake()
 	*now += loginCommandQuiet
 	state.Wake()
@@ -312,7 +312,7 @@ func TestMultilineLoginCommandWaitsPastSuEchoAndAuthDelayAndStopsOnAuthFailure(t
 	}
 
 	// Authentication fails and control returns to the ordinary user shell with exit code 1.
-	shell.say("\r\nsu: Authentication failure\r\n\x1b]133;D;1;motty=" + token + "\x07\x1b]133;A;motty=" + token + "\x07[ops@edge ~]$ \x1b]133;B;motty=" + token + "\x07")
+	shell.say("\r\nsu: Authentication failure\r\n\x1b]133;D;1;octays=" + token + "\x07\x1b]133;A;octays=" + token + "\x07[ops@edge ~]$ \x1b]133;B;octays=" + token + "\x07")
 	state.Wake()
 	*now += loginCommandQuiet
 	state.Wake()

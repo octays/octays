@@ -6,8 +6,8 @@
 #
 #   (cd tools/e2esshd && go build -o /tmp/e2esshd .)
 #   E2ESSHD_CIPHERS=aes256-cbc /tmp/e2esshd 22424 &
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
-#   MOTTY_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/legacy_cipher_e2e.txt
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
+#   OCTAYS_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/legacy_cipher_e2e.txt
 #
 # The field positions are the host form's, as the other form scripts use them.
 # lang: en

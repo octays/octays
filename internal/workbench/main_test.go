@@ -6,7 +6,7 @@ import (
 
 	"github.com/vivaui/viva/leaks"
 
-	"motty/internal/backup"
+	"octays/internal/backup"
 )
 
 // The tests must close every shell and worker they start.

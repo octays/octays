@@ -1,6 +1,6 @@
 package sftpclient
 
-import "motty/internal/charset"
+import "octays/internal/charset"
 
 // SetFilenameEncoding names the encoding the server's file names are in, one
 // of charset.Encodings; "" is UTF-8. A folder transfer uses it where a name

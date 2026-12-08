@@ -8,10 +8,10 @@ import (
 	"time"
 
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/ai/gate"
-	"motty/internal/ai/llm"
-	"motty/internal/ai/probe"
-	"motty/internal/ai/store"
+	"octays/internal/ai/gate"
+	"octays/internal/ai/llm"
+	"octays/internal/ai/probe"
+	"octays/internal/ai/store"
 )
 
 func TestAIModelFilterExcludesNonChatModels(t *testing.T) {

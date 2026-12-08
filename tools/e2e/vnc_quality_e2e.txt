@@ -5,7 +5,7 @@
 # those of the 1400x900 headless window.
 #
 #   go build -o /tmp/vncfixture ./tools/e2e/vncfixture && /tmp/vncfixture 5901 &
-#   go build -tags vivahead -o /tmp/motty-head ./cmd/motty
+#   go build -tags vivahead -o /tmp/octays-head ./cmd/octays
 #   python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/vnc_quality_e2e.txt
 click "新建主机"
 click "VNC"

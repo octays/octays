@@ -3,8 +3,8 @@
 # down to make room. They must be revealed as the room opens, never painted over
 # that group's rows: no host row is covered at any step of the slide.
 #
-#   go build -tags vivahead,dev -o /tmp/motty-head ./cmd/motty
-#   MOTTY_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/host_group_expand_e2e.txt
+#   go build -tags vivahead,dev -o /tmp/octays-head ./cmd/octays
+#   OCTAYS_LANG=en python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/host_group_expand_e2e.txt
 #
 # lang: en
 rightclick 1000 700

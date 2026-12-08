@@ -12,7 +12,7 @@ import (
 
 	"golang.org/x/crypto/ssh"
 
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 func TestPrivateKeyAuthenticationContinuesWithMFA(t *testing.T) {

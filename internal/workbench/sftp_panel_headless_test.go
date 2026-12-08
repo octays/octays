@@ -89,7 +89,7 @@ func TestSFTPPanelTitleOffersTheFileManager(t *testing.T) {
 			t.Fatal(err)
 		}
 		snapshot := preview.Snapshot()
-		if dir := os.Getenv("MOTTY_SFTP_SCREENSHOT_DIR"); dir != "" {
+		if dir := os.Getenv("OCTAYS_SFTP_SCREENSHOT_DIR"); dir != "" {
 			if err := os.MkdirAll(dir, 0o755); err != nil {
 				t.Fatal(err)
 			}

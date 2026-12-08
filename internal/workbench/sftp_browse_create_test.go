@@ -14,7 +14,7 @@ import (
 	"github.com/pkg/sftp"
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/sftpclient"
+	"octays/internal/sftpclient"
 )
 
 func TestSFTPBrowseCreatesMissingLocalCounterpartOnlyAfterConfirmation(t *testing.T) {

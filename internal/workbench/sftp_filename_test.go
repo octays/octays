@@ -7,8 +7,8 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/text"
-	"motty/internal/charset"
-	"motty/internal/sftpclient"
+	"octays/internal/charset"
+	"octays/internal/sftpclient"
 )
 
 func TestSFTPGBKFilenameRetainsTheServerPath(t *testing.T) {
@@ -90,7 +90,7 @@ func TestSFTPGBKFilenameRetainsTheServerPath(t *testing.T) {
 }
 
 // #1853: on a GBK host the panel shows GBK names decoded and leaves UTF-8
-// names alone, and what Motty writes there (a new folder, an upload, a folder
+// names alone, and what Octays writes there (a new folder, an upload, a folder
 // upload's contents) lands under the GBK bytes, so it lists as the name typed
 // and not as a second, garbled entry.
 func TestSFTPGBKHostWritesNamesInItsEncoding(t *testing.T) {

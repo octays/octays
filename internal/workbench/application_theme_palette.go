@@ -4,7 +4,7 @@ import (
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
 	"maps"
-	"motty/internal/i18n"
+	"octays/internal/i18n"
 )
 
 type applicationColorToken struct {

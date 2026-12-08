@@ -1,7 +1,7 @@
 package workbench
 
 import (
-	"motty/internal/i18n"
+	"octays/internal/i18n"
 	"testing"
 )
 

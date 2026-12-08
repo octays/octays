@@ -6,9 +6,9 @@ import (
 
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/ai/store"
-	"motty/internal/aiproviderimport"
-	"motty/internal/workbench/icons"
+	"octays/internal/ai/store"
+	"octays/internal/aiproviderimport"
+	"octays/internal/workbench/icons"
 )
 
 // Painting the provider import dialog. The body only reads the state the click

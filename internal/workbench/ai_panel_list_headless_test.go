@@ -10,8 +10,8 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/ai/risk"
-	"motty/internal/ai/store"
+	"octays/internal/ai/risk"
+	"octays/internal/ai/store"
 )
 
 func TestHeadlessApprovalActionsStayVisibleWithLongDetails(t *testing.T) {
@@ -287,7 +287,7 @@ func testHeadlessApprovalActions(t *testing.T, history bool, width int, extras, 
 	if state.terminalPage() && state.commands.shown && state.ai.panel.rect.X+state.ai.panel.rect.Width > state.commands.bar.X+1 {
 		t.Fatalf("assistant overlaps command sidebar: panel=%+v sidebar=%+v", state.ai.panel.rect, state.commands.bar)
 	}
-	if dir := os.Getenv("MOTTY_AI_APPROVAL_SCREENSHOTS"); dir != "" {
+	if dir := os.Getenv("OCTAYS_AI_APPROVAL_SCREENSHOTS"); dir != "" {
 		if err := view.Screenshot(filepath.Join(dir, fmt.Sprintf("approval-section-%d-bar-%v-history-%v-width-%d-extras-%v-drag-%v.png", state.activeSection, state.commands.shown, history, width, extras, dragComposer))); err != nil {
 			t.Logf("screenshot unavailable: %v", err)
 		}

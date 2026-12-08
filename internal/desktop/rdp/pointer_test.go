@@ -3,8 +3,8 @@ package rdp
 import (
 	"testing"
 
-	"motty/internal/desktop"
-	rdpcore "motty/internal/rdpcore"
+	"octays/internal/desktop"
+	rdpcore "octays/internal/rdpcore"
 )
 
 // TestPointerShapeSwitchesKinds feeds the pointer callback the four statements

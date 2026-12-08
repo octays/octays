@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"strings"
 
-	layoutcore "motty/internal/workspace"
+	layoutcore "octays/internal/workspace"
 )
 
 // cleanSessionTitle cleans a name, chosen by the user or derived from the

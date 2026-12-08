@@ -17,8 +17,8 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/keymap"
 	"github.com/vivaui/viva/text"
-	"motty/internal/i18n"
-	"motty/internal/sftpclient"
+	"octays/internal/i18n"
+	"octays/internal/sftpclient"
 )
 
 func TestSFTPBrowseMapsComponentsAcrossDifferentRoots(t *testing.T) {
@@ -303,7 +303,7 @@ func TestSFTPBrowseBookmarkNativeFieldsAndToggleAtDifferentScales(t *testing.T) 
 			if err := view.Type("验收项目"); err != nil {
 				t.Fatal(err)
 			}
-			if dir := os.Getenv("MOTTY_BROWSE_SCREENSHOTS"); dir != "" && scale == 1 {
+			if dir := os.Getenv("OCTAYS_BROWSE_SCREENSHOTS"); dir != "" && scale == 1 {
 				os.MkdirAll(dir, 0700)
 				for _, light := range []bool{true, false} {
 					if light {
@@ -324,7 +324,7 @@ func TestSFTPBrowseBookmarkNativeFieldsAndToggleAtDifferentScales(t *testing.T) 
 			if !w.bookmark.open || len(state.sftpHostBookmarks(&w.session)) != 1 || state.sftpHostBookmarks(&w.session)[0].name != "验收项目" {
 				t.Fatal("native Enter did not save bookmark")
 			}
-			if dir := os.Getenv("MOTTY_BROWSE_SCREENSHOTS"); dir != "" && scale == 1 {
+			if dir := os.Getenv("OCTAYS_BROWSE_SCREENSHOTS"); dir != "" && scale == 1 {
 				click(hitSFTPBookmarkSave)
 				for _, light := range []bool{true, false} {
 					if light {
@@ -345,7 +345,7 @@ func TestSFTPBrowseBookmarkNativeFieldsAndToggleAtDifferentScales(t *testing.T) 
 			if !w.view.bookmarksOpen {
 				t.Fatal("bookmarks menu did not open")
 			}
-			if dir := os.Getenv("MOTTY_BROWSE_SCREENSHOTS"); dir != "" && scale == 1 {
+			if dir := os.Getenv("OCTAYS_BROWSE_SCREENSHOTS"); dir != "" && scale == 1 {
 				w.window.Invalidate()
 				view.Rest()
 				view.Screenshot(filepath.Join(dir, "bookmarks-menu.png"))
@@ -360,7 +360,7 @@ func TestSFTPBrowseBookmarkNativeFieldsAndToggleAtDifferentScales(t *testing.T) 
 			if w.bookmark.open {
 				t.Fatal("Escape did not dismiss bookmark editor")
 			}
-			if dir := os.Getenv("MOTTY_BROWSE_SCREENSHOTS"); dir != "" && scale == 1 {
+			if dir := os.Getenv("OCTAYS_BROWSE_SCREENSHOTS"); dir != "" && scale == 1 {
 				state.sftpBookmarks = append(state.sftpBookmarks, sftpBookmark{shared: true, name: "通用日志", local: w.view.lfolder.path, path: "/var/log"})
 				w.editBookmark(&state.sftpBookmarks[0])
 				w.window.Invalidate()

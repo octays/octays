@@ -14,7 +14,7 @@ import (
 
 	"golang.org/x/crypto/ssh"
 
-	"motty/internal/sshconn"
+	"octays/internal/sshconn"
 )
 
 func TestFindSSHAgentPrefersGitFromPathBeforeWindowsService(t *testing.T) {
@@ -35,7 +35,7 @@ func TestFindSSHAgentPrefersGitFromPathBeforeWindowsService(t *testing.T) {
 	// Point standard ProgramFiles env vars at an empty folder so discovery
 	// must rely on git on PATH rather than falling back to System32\OpenSSH.
 	empty := t.TempDir()
-	t.Setenv("MOTTY_SSH_AGENT", "")
+	t.Setenv("OCTAYS_SSH_AGENT", "")
 	t.Setenv("ProgramFiles", empty)
 	t.Setenv("ProgramFiles(x86)", empty)
 	t.Setenv("LOCALAPPDATA", empty)
@@ -53,8 +53,8 @@ func TestFindSSHAgentPrefersGitFromPathBeforeWindowsService(t *testing.T) {
 }
 
 func TestWindowsSecurityKeyAgentStartsLoadsAndReleases(t *testing.T) {
-	t.Setenv("MOTTY_SSH_AGENT", "")
-	t.Setenv("MOTTY_SSH_ADD", "")
+	t.Setenv("OCTAYS_SSH_AGENT", "")
+	t.Setenv("OCTAYS_SSH_ADD", "")
 	agentExe, err := findSSHAgent()
 	if err != nil {
 		t.Skipf("no ssh-agent: %v", err)

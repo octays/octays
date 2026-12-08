@@ -1,30 +1,10 @@
-# Builds the release packages when a version tag is pushed, verifies the whole
-# matrix, and publishes it. The notes come from docs/releases/<version>.md, which
-# is written and reviewed in the commit the tag points at; the tag body carries
-# those same notes, and the draft release is created from them by whoever pushes
-# the tag — this workflow waits for that draft before it builds anything. The
-# macOS packages are built on a Mac and signed, notarized and stapled when the
-# secrets below are set; the Linux ones are cross-built on Ubuntu. The Windows
-# ones are built on a Windows runner, so a certificate whose key lives in a cloud
-# signing service can sign the programs and installers there. Without a secret
-# the matching step simply does not sign.
-#
-# The tag is the approval: *Checksums* refuses the release unless it is exactly
-# the eighteen assets, its SHA256SUMS matches the files, every signature verifies
-# against the key compiled into the app, and the notes name the Viva frame that
-# was built. *Publish* then copies the packages to the mirror, publishes that
-# verified draft, and flips the update feed last, so nothing public ever points
-# at bytes the mirror does not hold; it refuses to run without the mirror's
-# secrets, because a release nobody can download is not a release.
-#
-# The framework is vivaui/viva main as it stands when the release starts: one job
-# resolves the commit, every build job checks out that same commit, and the commit
-# is written into the release notes. Setup and secrets: docs/release.md.
+# Push v<version> to build and publish packages from that commit.
 name: Release
 
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: write # the draft release, and the uploads to it
@@ -33,108 +13,39 @@ concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
 
-jobs:
-  viva:
-    name: Pin viva
-    runs-on: ubuntu-latest
-    outputs:
-      commit: ${{ steps.resolve.outputs.commit }}
-    steps:
-      # Resolved once, before either build starts, so a push to viva main while
-      # the release runs cannot give the Mac and the Linux jobs different frames.
-      - name: Resolve vivaui/viva main
-        id: resolve
-        env:
-          GH_TOKEN: ${{ secrets.REED_REPO_TOKEN || github.token }}
-        run: |
-          commit=$(gh api repos/vivaui/viva/commits/main --jq .sha)
-          echo "vivaui/viva main is $commit"
-          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+env:
+  GH_REPO: ${{ github.repository }}
 
+jobs:
   release-ready:
     name: Release draft ready
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
 
-      # The version and the notes live in the release commit; the tag body must
-      # carry those same notes. A tag whose commit or body disagrees stops here,
-      # before any package is built.
-      - name: Check the tag and its notes
+      - name: Prepare the tagged release
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           version=$(sed -n 's/^version *= *"\([^"]*\)".*/\1/p' viva.toml | head -1)
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::the tag is $GITHUB_REF_NAME but viva.toml says version $version"
+          app_version=$(awk '/^const Version = / {gsub(/"/, "", $4); print $4}' internal/buildinfo/buildinfo.go)
+          if [[ "$GITHUB_REF" != "refs/tags/v$version" || "$version" != "$app_version" || -z "$version" ]]; then
+            echo "::error::Choose the tag v$version and match the version in internal/buildinfo/buildinfo.go"
             exit 1
+          fi
+          if draft=$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft); then
+            [[ "$draft" == true ]] || { echo "::error::Release already published"; exit 1; }
+            exit 0
           fi
           notes="docs/releases/$version.md"
-          if [ ! -f "$notes" ]; then
-            echo "::error::$notes is missing: the release notes belong in the release commit"
-            exit 1
-          fi
-          git for-each-ref --format='%(contents)' "refs/tags/$GITHUB_REF_NAME" > "$RUNNER_TEMP/tag-body.md"
-          python3 - "$notes" "$RUNNER_TEMP/tag-body.md" <<'EOF'
-          import sys
-
-          def normalized(path):
-              lines = open(path, encoding="utf-8").read().splitlines()
-              while lines and not lines[-1].strip():
-                  lines.pop()
-              return "\n".join(lines) + "\n"
-
-          if normalized(sys.argv[1]) != normalized(sys.argv[2]):
-              raise SystemExit("the tag body is not the committed release notes")
-          print("tag body carries the committed notes")
-          EOF
-
-      # The draft is created from those notes when the tag is pushed, before the
-      # packages exist. This job waits for it and holds its body to the notes;
-      # the checksums job later appends the Viva line, which is ignored here.
-      - name: Wait for the draft release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          for attempt in $(seq 1 90); do
-            state=$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft 2>/dev/null || true)
-            case "$state" in
-            true) echo "draft $GITHUB_REF_NAME is ready"; exit 0 ;;
-            false) echo "::error::$GITHUB_REF_NAME is already published; a published release is never rewritten"; exit 1 ;;
-            esac
-            [ "$attempt" != 1 ] || echo "waiting for the draft release..."
-            sleep 10
-          done
-          echo "::error::no draft release for $GITHUB_REF_NAME after 15 minutes; create it from docs/releases/<version>.md with gh release create --draft --verify-tag, then rerun this workflow"
-          exit 1
-
-      - name: Check the draft matches the committed notes
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          version=$(sed -n 's/^version *= *"\([^"]*\)".*/\1/p' viva.toml | head -1)
-          title=$(gh release view "$GITHUB_REF_NAME" --json name --jq .name)
-          if [ "$title" != "Motty $GITHUB_REF_NAME" ]; then
-            echo "::error::the draft title is not \"Motty $GITHUB_REF_NAME\""
-            exit 1
-          fi
-          gh release view "$GITHUB_REF_NAME" --json body --jq .body > "$RUNNER_TEMP/body.md"
-          python3 - "docs/releases/$version.md" "$RUNNER_TEMP/body.md" <<'EOF'
-          import sys
-
-          def normalized(path):
-              lines = [line for line in open(path, encoding="utf-8").read().splitlines()
-                       if not line.startswith("Built against vivaui/viva ")]
-              while lines and not lines[-1].strip():
-                  lines.pop()
-              return "\n".join(lines) + "\n"
-
-          if normalized(sys.argv[1]) != normalized(sys.argv[2]):
-              raise SystemExit("the draft body is not the committed release notes")
-          print("draft body matches the committed notes")
-          EOF
+          flags=(--generate-notes)
+          if [[ -s "$notes" ]]; then flags=(--notes-file "$notes"); fi
+          if [[ "$version" == *-* ]]; then flags+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Octays $GITHUB_REF_NAME" "${flags[@]}"
 
   build:
     name: ${{ matrix.name }}
-    needs: [release-ready, viva]
+    needs: [release-ready]
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -143,21 +54,13 @@ jobs:
           - { name: macOS, os: macos-15, platforms: mac }
           - { name: Linux, os: ubuntu-24.04, platforms: linux }
     steps:
-      # Motty builds against the Viva checkout beside it (replace viva => ../viva).
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
         with:
-          path: motty
-      - uses: actions/checkout@v7
+          path: octays
+      - uses: actions/setup-go@v5
         with:
-          repository: vivaui/viva
-          ref: ${{ needs.viva.outputs.commit }}
-          path: viva
-          # A private Viva needs a token that can read it; a public one does not.
-          token: ${{ secrets.REED_REPO_TOKEN || github.token }}
-      - uses: actions/setup-go@v7
-        with:
-          go-version-file: motty/go.mod
-          cache-dependency-path: motty/go.sum
+          go-version-file: octays/go.mod
+          cache-dependency-path: octays/go.sum
 
       # A signed but un-notarized image would be blocked by Gatekeeper all the same,
       # so a certificate without notary credentials stops the build here.
@@ -206,37 +109,37 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
           APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
-          # The minisign key the updater checks; the packages are signed with it
-          # before they are uploaded.
-          MOTTY_UPDATE_SIGNING_KEY: ${{ secrets.MOTTY_UPDATE_SIGNING_KEY }}
-        working-directory: motty
-        run: tools/release.sh --platforms "${{ matrix.platforms }}" --viva-ref "${{ needs.viva.outputs.commit }}" --ref "$GITHUB_SHA" --upload "$GITHUB_REF_NAME"
+        working-directory: octays
+        run: tools/release.sh --platforms "${{ matrix.platforms }}" --ref "$GITHUB_SHA" --allow-unsigned --upload "$GITHUB_REF_NAME"
 
   # The Windows programs and installers are built and signed on a Windows runner;
   # see windows-package.yml, which windows-package-check.yml also runs.
   build-windows:
     name: Windows
-    needs: [release-ready, viva]
+    needs: [release-ready]
     uses: ./.github/workflows/windows-package.yml
     with:
-      viva: ${{ needs.viva.outputs.commit }}
       upload: true
     secrets: inherit
 
   checksums:
     name: Checksums
-    needs: [build, build-windows, viva]
+    needs: [build, build-windows]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
 
-      # A release names the framework commit it was built against, so a package
-      # can be traced back to the frame that produced it. Re-running replaces the
-      # line instead of adding another one; a published release is left alone.
-      - name: Note the framework commit
+      # A release names the frame it was built against. The frame is the fork
+      # vendored in the tagged commit itself, so the line is the same on every
+      # run; re-running replaces it instead of adding another one, and a
+      # published release is left alone.
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Note the framework
         env:
           GH_TOKEN: ${{ github.token }}
-          VIVA: ${{ needs.viva.outputs.commit }}
         run: |
           state=$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)
           if [ "$state" != true ]; then
@@ -244,24 +147,32 @@ jobs:
             exit 1
           fi
           gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json body --jq .body \
-            | sed '/^Built against vivaui\/viva /d' > "$RUNNER_TEMP/notes.md"
-          printf '\nBuilt against vivaui/viva `%s`.\n' "$VIVA" >> "$RUNNER_TEMP/notes.md"
+            | sed '/^Built against the vivaui\/viva fork vendored in this repository\.$/d' > "$RUNNER_TEMP/notes.md"
+          printf '\nBuilt against the vivaui/viva fork vendored in this repository.\n' >> "$RUNNER_TEMP/notes.md"
           gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --notes-file "$RUNNER_TEMP/notes.md"
 
       - name: Sign, checksum and verify what the release holds
         env:
           GH_TOKEN: ${{ github.token }}
-          # Signing happens here rather than in the build jobs: this is the only
-          # step that has every platform's packages at once, so the manifest
-          # cannot be left partial by whichever build job uploaded last. It is
-          # also the gate in front of publishing: the run stops unless the
-          # release is the whole matrix, signed with the release key.
-          MOTTY_UPDATE_SIGNING_KEY: ${{ secrets.MOTTY_UPDATE_SIGNING_KEY }}
-        run: tools/release.sh --sums "$GITHUB_REF_NAME" --expect-viva "${{ needs.viva.outputs.commit }}"
+          OCTAYS_UPDATE_SIGNING_KEY: ${{ secrets.OCTAYS_UPDATE_SIGNING_KEY }}
+          MIRROR_TOKEN_SET: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+          MIRROR_ACCOUNT_SET: ${{ secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        run: |
+          flags=()
+          if [[ "$MIRROR_TOKEN_SET" != "$MIRROR_ACCOUNT_SET" ]]; then
+            echo "::error::Configure both Cloudflare mirror secrets"
+            exit 1
+          fi
+          if [[ "$MIRROR_TOKEN_SET" == false && -z "$OCTAYS_UPDATE_SIGNING_KEY" ]]; then
+            flags+=(--allow-unsigned)
+          fi
+          tools/release.sh --sums "$GITHUB_REF_NAME" "${flags[@]}"
 
   publish:
     name: Publish
-    needs: [checksums, viva]
+    needs: [checksums]
+    outputs:
+      mirrored: ${{ steps.integrations.outputs.mirror }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -269,15 +180,27 @@ jobs:
       # again for a tag without rebuilding anything; dispatching it needs this.
       actions: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@v4
+      - name: Check optional integrations
+        id: integrations
+        env:
+          MIRROR: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && !contains(github.ref_name, '-') }}
+          PACKAGES: ${{ secrets.TAP_GITHUB_TOKEN != '' }}
+        run: |
+          echo "mirror=$MIRROR" >> "$GITHUB_OUTPUT"
+          echo "packages=$PACKAGES" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v4
+        if: steps.integrations.outputs.mirror == 'true'
         with:
           node-version: 22
-      - uses: actions/setup-go@v7
+      - uses: actions/setup-go@v5
+        if: steps.integrations.outputs.mirror == 'true'
         with:
-          go-version: stable
+          go-version-file: go.mod
 
       - name: Fetch the verified packages
+        if: steps.integrations.outputs.mirror == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -285,41 +208,32 @@ jobs:
           mkdir -p "$dir"
           gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --dir "$dir"
 
-      # The bytes reach the mirror before anything is public, so the release
-      # page, the website's download links and the update feed never point at
-      # files that are not there yet. Still a draft: only --copy runs here.
-      # Without the mirror's secrets the release stops here, because the mirror
-      # is what an installed copy updates from.
       - name: Copy the packages to the mirror
+        if: steps.integrations.outputs.mirror == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "::error::publishing needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID: the mirror is the update feed"
-            exit 1
-          fi
-          tools/mirror-release.sh "$GITHUB_REF_NAME" --copy --dir "$RUNNER_TEMP/release"
+        run: tools/mirror-release.sh "$GITHUB_REF_NAME" --copy --dir "$RUNNER_TEMP/release"
 
       - name: Publish the verified release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+        run: gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false
 
       # The update feed flips last, and only after the copy above confirmed the
       # packages are on the mirror: this is the moment installed copies start
       # updating. A failure here leaves the release public but the feed on the
       # previous version; run Mirror release with the tag to finish it.
       - name: Announce the release
+        if: steps.integrations.outputs.mirror == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           # The Viva feed is published beside the existing one; without the key
           # only the existing feed is written, which is what old versions read.
-          MOTTY_VIVA_UPDATE_KEY: ${{ secrets.MOTTY_VIVA_UPDATE_KEY }}
-          VIVA_REF: ${{ needs.viva.outputs.commit }}
+          OCTAYS_VIVA_UPDATE_KEY: ${{ secrets.OCTAYS_VIVA_UPDATE_KEY }}
         run: tools/mirror-release.sh "$GITHUB_REF_NAME" --announce --dir "$RUNNER_TEMP/release"
 
       # The tap and the Scoop bucket are what `brew` and `scoop` hand out, so
@@ -327,6 +241,7 @@ jobs:
       # run is separate so a broken manifest can be fixed by running Packages
       # for the tag; nothing here depends on it having finished.
       - name: Update the package managers
+        if: steps.integrations.outputs.mirror == 'true' && steps.integrations.outputs.packages == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -343,13 +258,13 @@ jobs:
     name: Copy the release to CNB
     # The destination is fixed to the upstream repository, so a fork must never
     # publish there, even with the secret mirrored.
-    if: github.repository == 't8y2/motty'
+    if: github.repository == 't8y2/octays' && needs.publish.outputs.mirrored == 'true'
     needs: publish
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
 
@@ -380,13 +295,13 @@ jobs:
           # The signed feed and its signature are what an installation set to
           # CNB checks; they are not release assets, so take the copy the
           # announce step just wrote. Refuse a feed that names another version.
-          curl -fsSL https://dl.motty.page/viva/latest.json -o "$dir/assets/latest.json"
+          curl -fsSL https://dl.octays.page/viva/latest.json -o "$dir/assets/latest.json"
           version=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["latest"]["version"])' "$dir/assets/latest.json")
           if [ "v$version" != "$GITHUB_REF_NAME" ]; then
             echo "::error::the announced feed is for $version, not $GITHUB_REF_NAME"
             exit 1
           fi
-          curl -fsSL https://dl.motty.page/viva/latest.json.sig -o "$dir/assets/latest.json.sig"
+          curl -fsSL https://dl.octays.page/viva/latest.json.sig -o "$dir/assets/latest.json.sig"
           # --feed also copies the delta patches the feed lists, which are
           # published to the official mirror only, so a CNB install updates
           # incrementally too.

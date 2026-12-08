@@ -77,7 +77,7 @@ func TestTerminalFindSettingsSharedControlsAndPersistence(t *testing.T) {
 	}
 	screenshot := func(name string) {
 		t.Helper()
-		if dir := os.Getenv("MOTTY_FIND_SCREENSHOTS"); dir != "" {
+		if dir := os.Getenv("OCTAYS_FIND_SCREENSHOTS"); dir != "" {
 			must(view.Screenshot(filepath.Join(dir, name+".png")))
 		}
 	}

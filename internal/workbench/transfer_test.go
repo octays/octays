@@ -13,8 +13,8 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
-	"motty/internal/serial"
-	"motty/internal/zmodem"
+	"octays/internal/serial"
+	"octays/internal/zmodem"
 )
 
 // zrqinit is what sz prints first: "rz\r" and a ZRQINIT hex header.
@@ -44,6 +44,7 @@ func transferState(t *testing.T) (*State, *Session, *fakeShell) {
 	t.Helper()
 	_, options := newWorld(t)
 	state := newTestState(t, options)
+	state.detectTrzsz, state.detectZmodem = true, true
 	state.options.Invalidate = func() {}
 	streams := &streamWorld{}
 	streams.install(state)
@@ -796,4 +797,71 @@ func TestStartTransferFoldsRepeatedHeadersBufferedDuringPicker(t *testing.T) {
 		t.Fatalf("expected 1 ZFILE write after folding buffered ZRINITs, got %d writes", len(writes))
 	}
 	state.abandonTransfer(session)
+}
+
+func TestTerminalTransferSwitches(t *testing.T) {
+	for _, test := range []struct {
+		name, trigger             string
+		detectTrzsz, detectZmodem bool
+	}{
+		{"trzsz", strings.Replace(trzszAnnouncement, "%c", "S", 1), false, true},
+		{"zmodem", zrqinit, true, false},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			s, session, _ := transferState(t)
+			s.detectTrzsz, s.detectZmodem = test.detectTrzsz, test.detectZmodem
+			trigger := []byte(test.trigger)
+			if out := s.scanTransfer(session, trigger); !bytes.Equal(out, trigger) || session.transfer.phase != transferNone {
+				t.Fatal("disabled trigger consumed")
+			}
+			s.detectTrzsz, s.detectZmodem = !s.detectTrzsz, !s.detectZmodem
+			s.scanTransfer(session, trigger)
+			if session.transfer.phase != transferOffered {
+				t.Fatal("enabled trigger missed")
+			}
+			before := len(session.transfer.held)
+			s.detectTrzsz, s.detectZmodem = false, false
+			if s.scanTransfer(session, []byte("more")) != nil || len(session.transfer.held) != before+4 {
+				t.Fatal("toggle interrupted accepted protocol stream")
+			}
+		})
+	}
+}
+
+func TestTerminalTransferPreferencesSurviveRestart(t *testing.T) {
+	opts := testOptions(t)
+	s := newTestState(t, opts)
+	if s.detectTrzsz || s.detectZmodem {
+		t.Fatal("transfer detection should start disabled")
+	}
+	s.clickTerminalTools(hitSettingsTrzsz)
+	s.clickTerminalTools(hitSettingsZmodem)
+	s.clickTerminalTools(hitSettingsTrzsz)
+	s.Close()
+	s = newTestState(t, opts)
+	if s.detectTrzsz || !s.detectZmodem {
+		t.Fatal("independent protocol choices did not survive restart")
+	}
+}
+
+func BenchmarkTerminalTransferDetection(b *testing.B) {
+	data := bytes.Repeat([]byte("ordinary output "), 256)
+	for _, tc := range []struct {
+		name                      string
+		detectTrzsz, detectZmodem bool
+	}{
+		{"off", false, false}, {"trzsz", true, false}, {"zmodem", false, true}, {"both", true, true},
+	} {
+		b.Run(tc.name, func(b *testing.B) {
+			s := &State{detectTrzsz: tc.detectTrzsz, detectZmodem: tc.detectZmodem}
+			session := &Session{term: &terminal{}}
+			s.scanTransfer(session, data)
+			b.SetBytes(int64(len(data)))
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				s.scanTransfer(session, data)
+			}
+		})
+	}
 }

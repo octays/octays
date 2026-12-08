@@ -4,7 +4,7 @@ import (
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/ui"
-	"motty/internal/portforward"
+	"octays/internal/portforward"
 )
 
 // forwardSectionUI is what the forwards page's declaration leaves for its paint.
@@ -264,7 +264,7 @@ func (state *State) declareForwardDialogBody(c ui.C) {
 	rowHeight := dialogRowHeight(c.Theme())
 	column := ui.Column(c).Fill().PadSides(2, 4, 0, 4)
 	column.Children(func() {
-		state.declareForwardDialogField(c, hitForwardDialogLabel, forwardFieldLabel, messages.ForwardFieldName, "").FillWidth()
+		state.declareForwardDialogField(c, hitForwardDialogLabel, forwardFieldLabel, messages.ForwardFieldName, "", ui.MaxLength(displayNameMaxRunes)).FillWidth()
 		ui.FormField(c, &editor.hostRow, messages.ForwardFieldHost).Height(rowHeight).Children(func() {
 			choices := state.forwardHostChoices()
 			ui.Combobox(c, &editor.hostChoice, choices, state.hostPickerName, messages.ForwardFieldHost).
@@ -364,7 +364,7 @@ func (state *State) declareForwardMode(c ui.C) {
 
 // declareForwardDialogField declares one of the editor's text fields: a labelled row around a page text
 // bound to the field's editor. The caller sizes the row.
-func (state *State) declareForwardDialogField(c ui.C, id gfx.ID, field forwardField, title, placeholder string) ui.Box {
+func (state *State) declareForwardDialogField(c ui.C, id gfx.ID, field forwardField, title, placeholder string, opts ...ui.Option) ui.Box {
 	editor := &state.forwardEditor
 	if !editor.bound {
 		for index := range editor.texts {
@@ -373,6 +373,6 @@ func (state *State) declareForwardDialogField(c ui.C, id gfx.ID, field forwardFi
 		editor.bound = true
 	}
 	return ui.FormField(c, &editor.rows[field], title).Height(dialogRowHeight(c.Theme())).Children(func() {
-		ui.TextField(c, &editor.texts[field], title, placeholder, ui.WithID(id))
+		ui.TextField(c, &editor.texts[field], title, placeholder, append(opts, ui.WithID(id))...)
 	})
 }

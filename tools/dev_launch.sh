@@ -12,7 +12,7 @@ DEV_LAUNCH_ACTIVE=0
 
 dev_launch() {
 	local binary=$1 logfile=$2 timeout=${3:-15}
-	local fifo=${TMPDIR:-/tmp}/motty-dev-output.$$.$RANDOM
+	local fifo=${TMPDIR:-/tmp}/octays-dev-output.$$.$RANDOM
 	local line deadline remaining
 	local exit_trap
 	DEV_LAUNCH_PID=
@@ -63,7 +63,7 @@ dev_launch() {
 			printf '%s\n' "$line"
 			printf '%s\n' "$line" >>"$logfile"
 			case "$line" in
-			*"motty: started"*)
+			*"octays: started"*)
 				DEV_LAUNCH_RESULT=started
 				# The drain runs for the application's lifetime. Do not let it inherit
 				# and later run the caller's EXIT cleanup if it is stopped immediately.
@@ -100,7 +100,7 @@ dev_launch() {
 		rm -f "$fifo"
 	fi
 	DEV_LAUNCH_ACTIVE=0
-	if grep -q "motty: secondary launch handed off" "$logfile"; then
+	if grep -q "octays: secondary launch handed off" "$logfile"; then
 		DEV_LAUNCH_RESULT=handoff
 		DEV_LAUNCH_STATUS=0
 		return 0

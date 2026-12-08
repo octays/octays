@@ -1,9 +1,9 @@
 # End to end: OSC 52 clipboard writes from a real loopback SSH pty. Needs a
 # headless Viva build and the e2esshd fixture on port 2248:
 #
-#   go build -tags vivahead,dev -o /tmp/motty-head-clip ./cmd/motty
+#   go build -tags vivahead,dev -o /tmp/octays-head-clip ./cmd/octays
 #   (cd tools/e2esshd && go build -o /tmp/e2esshd-clip .) && /tmp/e2esshd-clip 2248 &
-#   MOTTY_LANG=en MOTTY_HEAD=/tmp/motty-head-clip \
+#   OCTAYS_LANG=en OCTAYS_HEAD=/tmp/octays-head-clip \
 #     python3 tools/headless_drive.py "$(mktemp -d)" tools/e2e/clipboard_osc52_e2e.txt
 #
 # What to look for:

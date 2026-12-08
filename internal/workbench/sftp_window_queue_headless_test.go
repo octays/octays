@@ -11,8 +11,8 @@ import (
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/headless"
-	"motty/internal/i18n"
-	"motty/internal/sftpclient"
+	"octays/internal/i18n"
+	"octays/internal/sftpclient"
 )
 
 func TestSFTPWindowQueuePreview(t *testing.T) {
@@ -51,7 +51,7 @@ func TestSFTPWindowQueuePreview(t *testing.T) {
 			dualHit(t, view, tree.MountID(sftpWindowQueueActions, hitTransfersReplace.At(4)))
 			save := func(suffix string) {
 				t.Helper()
-				if dir := os.Getenv("MOTTY_SFTP_QUEUE_SCREENSHOTS"); dir != "" {
+				if dir := os.Getenv("OCTAYS_SFTP_QUEUE_SCREENSHOTS"); dir != "" {
 					if err := os.MkdirAll(dir, 0o755); err != nil {
 						t.Fatal(err)
 					}

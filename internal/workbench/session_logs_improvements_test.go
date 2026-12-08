@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/sessionlog"
+	"octays/internal/sessionlog"
 )
 
 func TestSessionLogsAuthenticationStagesAreTyped(t *testing.T) {

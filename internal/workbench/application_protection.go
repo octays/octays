@@ -16,7 +16,7 @@ import (
 	"github.com/vivaui/viva/gfx"
 )
 
-var errAppLocked = errors.New("Motty is locked")
+var errAppLocked = errors.New("Octays is locked")
 
 type appLockAction uint8
 
@@ -30,7 +30,7 @@ const (
 	appLockSystemUnlock
 )
 
-const appLockSystemService = "Motty application lock"
+const appLockSystemService = "Octays application lock"
 const appLockSystemMarker = "enabled"
 
 type appLockSystem struct {
@@ -338,7 +338,7 @@ func (system appLockSystem) perform(ctx context.Context, record lockVerifier, pa
 		}
 		if record.SystemID != "" {
 			if err = system.remove(service, record.SystemID); err != nil && !errors.Is(err, app.ErrSecretNotFound) {
-				log.Printf("motty: remove retired app-lock setting: %v", err)
+				log.Printf("octays: remove retired app-lock setting: %v", err)
 			}
 		}
 		return updated, nil

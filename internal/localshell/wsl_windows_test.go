@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"motty/internal/sshconn"
-	"motty/internal/term"
+	"octays/internal/sshconn"
+	"octays/internal/term"
 )
 
 // A real distribution, where this Windows has one: the shell starts through
