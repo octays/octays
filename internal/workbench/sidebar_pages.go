@@ -15,7 +15,6 @@ type navPage uint8
 const (
 	navPageHosts navPage = iota
 	navPageWorkspaces
-	navPageMonitor
 	navPageSessionLogs
 	navPageKeychain
 	navPageProxies
@@ -55,8 +54,6 @@ func (page navPage) key() string {
 		return "hosts"
 	case navPageWorkspaces:
 		return "workspaces"
-	case navPageMonitor:
-		return "dashboard"
 	case navPageSessionLogs:
 		return "session-logs"
 	case navPageKeychain:
@@ -132,10 +129,9 @@ type sidebarPage struct {
 var sidebarPages = [...]sidebarPage{
 	{navPageHosts, hitHosts, iconHosts, sectionHosts},
 	{navPageWorkspaces, hitWorkspaces, iconColumns2, sectionWorkspaces},
-	{navPageMonitor, hitDashboard, iconGauge, sectionDashboard},
 	{navPageSessionLogs, hitSessionLogs, iconFileClock, sectionSessionLogs},
 	{navPageKeychain, hitKeychain, iconKey, sectionKeys},
-	{navPageProxies, hitProxies, iconGlobe, sectionProxies},
+	{navPageProxies, hitProxies, iconLocalProxy, sectionProxies},
 	{navPageForwards, hitPortForwarding, iconForward, sectionForwards},
 	{navPageKnownHosts, hitKnownHosts, iconKnown, sectionKnownHosts},
 	{navPageSnippets, hitSnippets, iconSnippets, sectionSnippets},
@@ -242,8 +238,6 @@ func (state *State) navPageLabel(page navPage) string {
 		return m.NavHosts
 	case navPageWorkspaces:
 		return m.NavWorkspaces
-	case navPageMonitor:
-		return m.Dashboard.Title
 	case navPageSessionLogs:
 		return m.SessionLogs.Title
 	case navPageKeychain:

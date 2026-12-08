@@ -199,28 +199,28 @@ func TestSessionLogsNativeLayout(t *testing.T) {
 					if !ok || nav.Role != gfx.RoleMenuItem || !nav.Selected {
 						t.Fatalf("the sidebar row = %+v, ok=%v", nav, ok)
 					}
-					// The row matches the Monitor row it follows, and its label
+					// The row matches the Workspaces row it follows, and its label
 					// starts where that row's label does.
-					monitor, ok := view.Hit(state.messages.Dashboard.Title)
+					workspaces, ok := view.Hit(state.messages.NavWorkspaces)
 					if !ok {
-						t.Fatal("the sidebar has no monitor row")
+						t.Fatal("the sidebar has no workspaces row")
 					}
-					if nav.Bounds.Width != monitor.Bounds.Width || nav.Bounds.Height != monitor.Bounds.Height {
-						t.Fatalf("the session-log row %+v does not match the monitor row %+v", nav.Bounds, monitor.Bounds)
+					if nav.Bounds.Width != workspaces.Bounds.Width || nav.Bounds.Height != workspaces.Bounds.Height {
+						t.Fatalf("the session-log row %+v does not match the workspaces row %+v", nav.Bounds, workspaces.Bounds)
 					}
-					if gap := nav.Bounds.Y - monitor.Bounds.Y; gap != 40 {
-						t.Fatalf("the session-log row is %g below Monitor, want the sidebar's 40", gap)
+					if gap := nav.Bounds.Y - workspaces.Bounds.Y; gap != 40 {
+						t.Fatalf("the session-log row is %g below Workspaces, want the sidebar's 40", gap)
 					}
 					navText, ok := textAt(snapshot.Texts, m.Title, nav.Bounds)
 					if !ok {
 						t.Fatalf("the sidebar row's label is not painted: %+v", snapshot.Texts)
 					}
-					monitorText, ok := textAt(snapshot.Texts, state.messages.Dashboard.Title, monitor.Bounds)
+					workspacesText, ok := textAt(snapshot.Texts, state.messages.NavWorkspaces, workspaces.Bounds)
 					if !ok {
-						t.Fatal("the monitor row's label is not painted")
+						t.Fatal("the workspaces row's label is not painted")
 					}
-					if navText.Bounds.X != monitorText.Bounds.X {
-						t.Fatalf("the labels start at %g and %g, so the icons are not aligned", navText.Bounds.X, monitorText.Bounds.X)
+					if navText.Bounds.X != workspacesText.Bounds.X {
+						t.Fatalf("the labels start at %g and %g, so the icons are not aligned", navText.Bounds.X, workspacesText.Bounds.X)
 					}
 
 					// Everything the user needs to read is painted, and every

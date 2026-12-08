@@ -427,10 +427,11 @@ const TitlebarHeight = float32(36)
 const standaloneTitlebarHeight = float32(28)
 
 const (
-	windowBarHeight = TitlebarHeight
-	infoBarHeight   = float32(34)
-	navigationWidth = float32(204)
-	popupLayer      = uint16(300) // a popup inside a page: above the page's text, below dialogs
+	windowBarHeight        = TitlebarHeight
+	infoBarHeight          = float32(34)
+	navigationWidth        = float32(204)
+	compactNavigationWidth = float32(64)
+	popupLayer             = uint16(300) // a popup inside a page: above the page's text, below dialogs
 	// A layer paints all its shapes and then all its text, so two overlays on
 	// one layer are not stacked: the earlier one's text lands on the later
 	// one's surface. Drawers paint before the modal pass, so they take a layer
@@ -588,6 +589,7 @@ type State struct {
 	// them, so turning it off brings the window back as it was.
 	terminalOnly     bool
 	appNavigation    appNavigationState
+	navCollapsed     bool
 	rdpFloatingHosts bool
 	// elevated is set for the window of an elevated copy of the program, and
 	// elevatedShell is the shell its first terminal still has to start (elevated.go).
@@ -2504,6 +2506,9 @@ func (state *State) click(id gfx.ID, feedback bool) {
 	case state.devClick(id):
 		// The development-only component gallery handled it; a release build has
 		// no such page, so this is never its click.
+	case id == hitNavCollapse:
+		state.navCollapsed = !state.navCollapsed
+		state.save()
 	case id == hitAppNavigation:
 		state.toggleAppNavigation()
 	case id == hitSettings || id == hitWindowSettings:

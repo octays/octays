@@ -209,9 +209,9 @@ func TestCommandPaletteListsEverySidebarPage(t *testing.T) {
 	}
 	palette.search = text.Editor{}
 	state.refreshCommandPalette()
-	state.Click(hitCommandPaletteItems.At(commandPaletteRow(t, state, hitDashboard)))
-	if state.modal != modalNone || state.activeSection != sectionDashboard {
-		t.Fatalf("the monitor command left modal=%d section=%d", state.modal, state.activeSection)
+	state.Click(hitCommandPaletteItems.At(commandPaletteRow(t, state, hitWorkspaces)))
+	if state.modal != modalNone || state.activeSection != sectionWorkspaces {
+		t.Fatalf("the workspaces command left modal=%d section=%d", state.modal, state.activeSection)
 	}
 }
 

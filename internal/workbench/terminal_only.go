@@ -173,6 +173,9 @@ func (state *State) navigationRailShown() bool {
 
 // navigationRailWidth is the width the sidebar takes from such a page.
 func (state *State) navigationRailWidth() float32 {
+	if state.compactNavigation() {
+		return compactNavigationWidth
+	}
 	if state.navigationRailShown() {
 		return navigationWidth
 	}

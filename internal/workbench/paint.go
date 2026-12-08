@@ -1703,10 +1703,21 @@ type hostToggleBoxes struct {
 // both shows less of the list and never none of the sessions.
 func (state *State) declareNavigation(c ui.C) {
 	m := state.messages
-	ui.Column(c).Width(navigationWidth).Shrink(0).Children(func() {
+	compact := state.compactNavigation()
+	ui.Column(c).Width(state.navigationRailWidth()).Shrink(0).Children(func() {
 		// The logo with the name beside it, painted into this slot after layout.
 		if !state.appNavigationPagesHidden() {
-			state.chrome.lockup = ui.Slot(c).Size(lockupWidth, lockupHeight).MarginSides(15, 0, 20, 0).Self(ui.Center)
+			ui.Row(c).FillWidth().Height(lockupHeight).MarginSides(15, 0, 20, 0).Gap(6).Items(ui.Center).Justify(ui.Center).Children(func() {
+				icon, label := iconChevronRight, m.ExpandSidebar
+				if !compact {
+					state.chrome.lockup = ui.Slot(c).Size(lockupWidth, lockupHeight)
+					icon, label = iconChevronLeft, m.CollapseSidebar
+				}
+				if !state.terminalOnly {
+					state.declareIconButtonWithOptions(c, hitNavCollapse, icon, label, false, iconButtonQuiet, 16,
+						gfx.HitOptions{Expandable: true, Expanded: !compact}).Size(28, 28)
+				}
+			})
 		}
 		if state.verticalTabsInRail() {
 			state.declareVerticalTabsNav(c)
@@ -1795,10 +1806,20 @@ func (state *State) navigationItem(c ui.C, id gfx.ID, icon uint8, label string, 
 	} else if c.Canvas().Hovered() == id {
 		fill = pal.surfaceSoft
 	}
-	ui.Row(c).Height(navigationItemHeight).MarginSides(0, 9, below, 9).PadSides(0, 9, 0, 15).Gap(12).Items(ui.Center).Radius(radius.control).Background(fill).
-		HitWith(id, label, gfx.HitOptions{Role: gfx.RoleMenuItem, Selected: active}).Children(func() {
+	row := ui.Row(c).Height(navigationItemHeight).MarginSides(0, 9, below, 9).Items(ui.Center).Radius(radius.control).Background(fill)
+	opts := gfx.HitOptions{Role: gfx.RoleMenuItem, Selected: active}
+	compact := state.compactNavigation()
+	if compact {
+		row.Justify(ui.Center)
+		opts.Hint = label
+	} else {
+		row.PadSides(0, 9, 0, 15).Gap(12)
+	}
+	row.HitWith(id, label, opts).Children(func() {
 		ui.Icon(c, lucideIcons[icon]).Color(pal.text)
-		ui.Text(c, label).FontSize(metrics.FontSizeM).Weight(gfx.WeightMedium).Color(pal.text)
+		if !compact {
+			ui.Text(c, label).FontSize(metrics.FontSizeM).Weight(gfx.WeightMedium).Color(pal.text)
+		}
 	})
 }
 

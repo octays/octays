@@ -132,6 +132,8 @@ type Messages struct {
 	NavSnippets               string
 	NavPortForwarding         string
 	NavKnownHosts             string
+	ExpandSidebar             string
+	CollapseSidebar           string
 	NavSettings               string
 	NavDebug                  string
 	NavSearch                 string

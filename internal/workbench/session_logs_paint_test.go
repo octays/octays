@@ -377,15 +377,15 @@ func TestSessionLogsNavigationAndRestore(t *testing.T) {
 	if row.Label != first.messages.SessionLogs.Title || row.Role != gfx.RoleMenuItem {
 		t.Fatalf("the sidebar row reads %q with role %v", row.Label, row.Role)
 	}
-	monitor, ok := sessionLogHit(&canvas, hitDashboard)
+	workspaces, ok := sessionLogHit(&canvas, hitWorkspaces)
 	if !ok {
-		t.Fatal("the sidebar has no monitor row")
+		t.Fatal("the sidebar has no workspaces row")
 	}
-	if row.Bounds.Width != monitor.Bounds.Width || row.Bounds.Height != monitor.Bounds.Height {
-		t.Fatalf("the session-log row %+v does not match the monitor row %+v", row.Bounds, monitor.Bounds)
+	if row.Bounds.Width != workspaces.Bounds.Width || row.Bounds.Height != workspaces.Bounds.Height {
+		t.Fatalf("the session-log row %+v does not match the workspaces row %+v", row.Bounds, workspaces.Bounds)
 	}
-	if row.Bounds.Y <= monitor.Bounds.Y {
-		t.Fatalf("the session-log row is not below Monitor: %+v vs %+v", row.Bounds, monitor.Bounds)
+	if row.Bounds.Y <= workspaces.Bounds.Y {
+		t.Fatalf("the session-log row is not below Workspaces: %+v vs %+v", row.Bounds, workspaces.Bounds)
 	}
 
 	first.Click(hitSessionLogs)

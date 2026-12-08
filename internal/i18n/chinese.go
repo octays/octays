@@ -226,6 +226,8 @@ var ChineseMessages = Messages{
 	NavSnippets:               "快捷命令",
 	NavPortForwarding:         "端口转发",
 	NavKnownHosts:             "已知主机",
+	ExpandSidebar:             "展开侧边栏",
+	CollapseSidebar:           "折叠侧边栏",
 	NavSettings:               "设置",
 	NavDebug:                  "调试",
 	NavSearch:                 "搜索",

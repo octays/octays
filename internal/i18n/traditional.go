@@ -226,6 +226,8 @@ var TraditionalMessages = Messages{
 	NavSnippets:               "快速指令",
 	NavPortForwarding:         "連接埠轉發",
 	NavKnownHosts:             "已知主機",
+	ExpandSidebar:             "展開側邊欄",
+	CollapseSidebar:           "摺疊側邊欄",
 	NavSettings:               "設定",
 	NavDebug:                  "除錯",
 	NavSearch:                 "搜尋",

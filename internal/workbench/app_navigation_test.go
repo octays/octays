@@ -108,3 +108,38 @@ func TestHiddenAppNavigationKeepsVerticalSessionTabs(t *testing.T) {
 		t.Fatal("application pages are unreachable when the session tabs are vertical")
 	}
 }
+
+func TestSidebarCollapsesToNamedIconsAndReturnsItsWidthToThePage(t *testing.T) {
+	state := newTestState(t, freshOptions(t))
+	driver := paneDriver(t, state, panelWide)
+	before := state.chrome.workspaceSlot.Rect()
+	click := func(id gfx.ID) {
+		t.Helper()
+		r := hitOf(t, driver, id).Bounds
+		if err := driver.Click(r.X+r.Width/2, r.Y+r.Height/2); err != nil {
+			t.Fatal(err)
+		}
+	}
+	click(hitNavCollapse)
+	after := state.chrome.workspaceSlot.Rect()
+	if after.Width-before.Width != navigationWidth-compactNavigationWidth || after.Right() != before.Right() {
+		t.Fatalf("workspace before %+v, after %+v", before, after)
+	}
+	click(hitStorage)
+	selected := hitOf(t, driver, hitStorage)
+	if !selected.Selected || selected.Hint != state.messages.Storage.Title || !state.snapshot().NavCollapsed {
+		t.Fatalf("collapsed storage row %+v, saved collapse %v", selected, state.snapshot().NavCollapsed)
+	}
+	for _, label := range driver.Snapshot().Texts {
+		if label.Value == selected.Label && label.Bounds.X < selected.Bounds.Right() {
+			t.Fatal("storage label still visible in collapsed sidebar")
+		}
+	}
+	if toggle := hitOf(t, driver, hitNavCollapse); toggle.Expanded || toggle.Label != state.messages.ExpandSidebar {
+		t.Fatalf("collapsed toggle %+v", toggle)
+	}
+	click(hitNavCollapse)
+	if state.navigationRailWidth() != navigationWidth || state.chrome.workspaceSlot.Rect().Width != before.Width {
+		t.Fatal("expanding did not restore the workspace width")
+	}
+}

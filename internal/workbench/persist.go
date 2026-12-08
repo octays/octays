@@ -59,6 +59,7 @@ type savedState struct {
 	TabDoubleClick             string                  `json:"tab_double_click,omitempty"`
 	TabNumbers                 bool                    `json:"tab_numbers,omitempty"`
 	HiddenNav                  []string                `json:"hidden_nav,omitempty"`
+	NavCollapsed               bool                    `json:"nav_collapsed,omitempty"`
 	NavOrder                   []string                `json:"nav_order,omitempty"`
 	HideAppNavigation          bool                    `json:"hide_app_navigation,omitempty"`
 	RDPFloatingHosts           bool                    `json:"rdp_floating_hosts,omitempty"`
@@ -654,6 +655,7 @@ func (state *State) snapshot() savedState {
 		TabNumbers:                 state.tabNumbers,
 		HiddenNav:                  state.hiddenNav.savedKeys(),
 		NavOrder:                   state.navOrderKeys(),
+		NavCollapsed:               state.navCollapsed,
 		KubeProfiles:               state.kubernetes.profiles(),
 		KubeViews:                  state.kubernetes.views(),
 		HideAppNavigation:          state.appNavigation.hide,
@@ -1270,6 +1272,7 @@ func (state *State) restoreLocal(saved savedState) {
 	state.setTabNumbers(saved.TabNumbers)
 	state.hiddenNav = hiddenNavPages(saved.HiddenNav)
 	state.setNavOrder(saved.NavOrder)
+	state.navCollapsed = saved.NavCollapsed
 	state.kubernetes.restoreProfiles(saved.KubeProfiles)
 	if state.appNavigation.hide != saved.HideAppNavigation {
 		state.appNavigation = appNavigationState{hide: saved.HideAppNavigation}

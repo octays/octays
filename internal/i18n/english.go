@@ -226,6 +226,8 @@ var EnglishMessages = Messages{
 	NavSnippets:               "Snippets",
 	NavPortForwarding:         "Port Forwarding",
 	NavKnownHosts:             "Known Hosts",
+	ExpandSidebar:             "Expand sidebar",
+	CollapseSidebar:           "Collapse sidebar",
 	NavSettings:               "Settings",
 	NavDebug:                  "Debug",
 	NavSearch:                 "Search",

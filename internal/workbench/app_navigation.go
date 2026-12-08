@@ -7,6 +7,7 @@ import (
 
 var (
 	hitSettingsHideAppNavigation = tree.ID(settingsHits, "hide-app-navigation")
+	hitNavCollapse               = tree.ID(shellHits, "collapse-navigation")
 	hitAppNavigation             = tree.ID(shellHits, "show-app-navigation")
 )
 
@@ -14,6 +15,10 @@ type appNavigationState struct {
 	hide     bool
 	revealed bool
 	menu     bool
+}
+
+func (state *State) compactNavigation() bool {
+	return state.navCollapsed && !state.terminalOnly && !state.appNavigationPagesHidden()
 }
 
 func (state *State) appNavigationButtonShown() bool {

@@ -434,8 +434,8 @@ func (state *State) declareKubernetes(c ui.C) {
 							row.Children(func() {
 								ui.Icon(c, lucideIcons[iconGlobe]).Size(15, 15).Color(state.pal.accent).Shrink(0)
 								ui.Column(c).Grow(1).Basis(0).Gap(2).Children(func() {
-									ui.Text(c, title).Weight(gfx.WeightSemibold).Ellipsis()
-									ui.Text(c, cluster.profile.shortSource()).FontSize(11).Ellipsis().Color(state.pal.muted)
+									ui.Text(c, title).Weight(gfx.WeightSemibold).Ellipsis().EllipsisTooltip(true)
+									ui.Text(c, cluster.profile.shortSource()).FontSize(11).Ellipsis().EllipsisTooltip(true).Color(state.pal.muted)
 								})
 							})
 						})
@@ -501,7 +501,7 @@ func (state *State) declareKubeCluster(c ui.C, k *kubeWorkspace) {
 				ui.Button(c, state.messages.Cancel).Ghost().Hit(hitKubeAliasCancel, state.messages.Cancel).Small()
 				ui.Button(c, m.SaveAlias).Hit(hitKubeRename, m.SaveAlias).Small()
 			} else {
-				ui.Text(c, k.profile.title()).Weight(gfx.WeightSemibold).FontSize(16).Grow(1)
+				ui.Text(c, k.profile.title()).Weight(gfx.WeightSemibold).FontSize(16).Grow(1).Basis(0).MinWidth(0).Ellipsis().EllipsisTooltip(true)
 			}
 			anchor := ui.Button(c, m.ClusterActions).Icon(lucideIcons[iconEllipsis]).Ghost().IconOnly().Size(32, 30).Hit(hitKubeMore, m.ClusterActions).Tooltip(m.ClusterActions)
 			if state.kubernetes.menu.anchored {

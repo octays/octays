@@ -71,7 +71,7 @@ func (state *State) declareStorageWorkspace(c ui.C) {
 			ui.Text(c, m.EmptySub).FontSize(metrics.FontSizeS).Color(pal.muted).MarginSides(4, 6, 0, 0)
 			return
 		}
-		ui.Row(c).Fill().Gap(14).Children(func() {
+		ui.Row(c).Fill().Gap(14).EllipsisTooltip(true).Children(func() {
 			state.declareStorageAccounts(c)
 			if storage.bucket == "" {
 				state.declareStorageBuckets(c)
@@ -159,7 +159,7 @@ func (state *State) declareStorageBuckets(c ui.C) {
 					row.FillWidth().MinHeight(storageRowHeight).Children(func() {
 						ui.Row(c).FillWidth().Items(ui.Center).Children(func() {
 							ui.Icon(c, lucideIcons[iconHardDrive]).Color(pal.muted).MarginSides(0, 7, 0, 0)
-							ui.Text(c, name).FontSize(13).Color(pal.text).Grow(1).Ellipsis()
+							ui.Text(c, name).FontSize(13).Color(pal.text).Grow(1).Basis(0).MinWidth(0).Ellipsis()
 							ui.Text(c, bucket.Created.Format("2006-01-02")).FontSize(metrics.FontSizeS).
 								Color(pal.muted).Width(storageDateWidth).TextEnd()
 						})
@@ -181,7 +181,7 @@ func (state *State) declareStorageObjects(c ui.C) {
 		ui.Row(c).Gap(8).Items(ui.Center).MarginSides(0, 2, 0, 0).Children(func() {
 			ui.Button(c, m.Up).Variant(components.ButtonOutline).Hit(hitStorageUp, m.Up)
 			ui.Icon(c, lucideIcons[iconHardDrive]).Color(pal.muted)
-			ui.Text(c, storage.where()).FontSize(13).Weight(gfx.WeightMedium).Color(pal.text).Grow(1).Ellipsis()
+			ui.Text(c, storage.where()).FontSize(13).Weight(gfx.WeightMedium).Color(pal.text).Grow(1).Basis(0).MinWidth(0).Ellipsis()
 			ui.Button(c, m.Upload).Variant(components.ButtonSecondary).Hit(hitStorageUpload, m.Upload)
 			ui.Button(c, m.Download).Variant(components.ButtonOutline).Hit(hitStorageDownload, m.Download)
 			state.declareStorageIconAction(c, hitStorageRemove, m.RemoveObject, iconTrash)
@@ -213,7 +213,7 @@ func (state *State) declareStorageObjects(c ui.C) {
 					row.FillWidth().MinHeight(storageRowHeight).Children(func() {
 						ui.Row(c).FillWidth().Items(ui.Center).Children(func() {
 							ui.Icon(c, lucideIcons[iconFolderOpen]).Color(pal.muted).MarginSides(0, 7, 0, 0)
-							ui.Text(c, name).FontSize(13).Color(pal.text).Grow(1).Ellipsis()
+							ui.Text(c, name).FontSize(13).Color(pal.text).Grow(1).Basis(0).MinWidth(0).Ellipsis()
 							ui.Text(c, "—").FontSize(metrics.FontSizeS).Color(pal.faint).Width(storageSizeWidth).TextEnd()
 							ui.Text(c, "").FontSize(metrics.FontSizeS).Width(storageDateWidth)
 						})
@@ -232,7 +232,7 @@ func (state *State) declareStorageObjects(c ui.C) {
 					row.FillWidth().MinHeight(storageRowHeight).Children(func() {
 						ui.Row(c).FillWidth().Items(ui.Center).Children(func() {
 							ui.Icon(c, lucideIcons[iconFile]).Color(pal.muted).MarginSides(0, 7, 0, 0)
-							ui.Text(c, path.Base(object.Key)).FontSize(13).Color(pal.text).Grow(1).Ellipsis()
+							ui.Text(c, path.Base(object.Key)).FontSize(13).Color(pal.text).Grow(1).Basis(0).MinWidth(0).Ellipsis()
 							ui.Text(c, formatBytes(object.Size)).FontSize(metrics.FontSizeS).
 								Color(pal.muted).Width(storageSizeWidth).TextEnd()
 							ui.Text(c, object.LastModified.Local().Format("2006-01-02 15:04")).FontSize(metrics.FontSizeS).
@@ -446,7 +446,7 @@ func (state *State) declareStorageDetailsDialog(c ui.C) {
 				line := line
 				ui.Row(c).FillWidth().Items(ui.Start).Children(func() {
 					ui.Text(c, line.label).FontSize(metrics.FontSizeS).Color(pal.muted).Width(110)
-					ui.Text(c, line.value).FontSize(metrics.FontSizeS).Color(pal.text).Grow(1).Ellipsis()
+					ui.Text(c, line.value).FontSize(metrics.FontSizeS).Color(pal.text).Grow(1).Basis(0).MinWidth(0).Ellipsis().EllipsisTooltip(true)
 				})
 			}
 		})

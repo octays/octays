@@ -276,7 +276,7 @@ func (s *State) declareKubeAddDialog(c ui.C) {
 					for i, row := range f.names {
 						p := row.profile
 						ui.Column(c).FillWidth().Gap(3).Children(func() {
-							ui.Text(c, p.Context).Weight(gfx.WeightSemibold)
+							ui.Text(c, p.Context).Weight(gfx.WeightSemibold).Ellipsis().EllipsisTooltip(true)
 							ui.Text(c, p.sourceLabel()).Color(s.pal.muted).FontSize(11).Ellipsis().EllipsisTooltip(true)
 							ui.TextField(c, &row.alias.Field, m.Alias+" · "+p.Context, p.Context, ui.WithID(hitKubeContextAlias.At(i)), ui.MaxLength(displayNameMaxRunes)).FillWidth()
 						})

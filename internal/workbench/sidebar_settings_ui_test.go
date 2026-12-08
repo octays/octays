@@ -234,7 +234,7 @@ func TestSidebarOrderCleansASavedOrder(t *testing.T) {
 	for _, item := range state.navPages() {
 		got = append(got, item.page)
 	}
-	want := []navPage{navPageNotes, navPageHosts, navPageSnippets, navPageWorkspaces, navPageMonitor, navPageSessionLogs, navPageKeychain, navPageProxies, navPageForwards, navPageKnownHosts, navPageStorage, navPageKubernetes}
+	want := []navPage{navPageNotes, navPageHosts, navPageSnippets, navPageWorkspaces, navPageSessionLogs, navPageKeychain, navPageProxies, navPageForwards, navPageKnownHosts, navPageStorage, navPageKubernetes}
 	if !slices.Equal(got, want) {
 		t.Fatalf("cleaned order %v, want %v", got, want)
 	}

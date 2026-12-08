@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/vivaui/viva/gfx"
+	"octays/internal/s3"
 )
 
 // A small in-process S3-compatible service for the page's tests. Signing is
@@ -357,5 +358,53 @@ func TestObjectRowsOpenTheirContextMenuAndDetails(t *testing.T) {
 	state.clickStoragePage(hitStorageDetails)
 	if state.storage.details == nil || !state.storage.details.folder || state.storage.details.key != "old/" {
 		t.Fatalf("the folder's details: %+v", state.storage.details)
+	}
+}
+
+func TestCatalogRowsRevealTruncatedNamesOnHover(t *testing.T) {
+	for _, row := range []struct {
+		name string
+		id   gfx.ID
+	}{
+		{"cluster", hitKubeCluster.At(0)},
+		{"account", hitStorageAccount.At(0)},
+		{"bucket", hitStorageBucket.At(0)},
+		{"folder", hitStoragePrefix.At(0)},
+		{"object", hitStorageObject.At(0)},
+	} {
+		t.Run(row.name, func(t *testing.T) {
+			state := newTestState(t, freshOptions(t))
+			name := row.name + "-" + strings.Repeat("long-name-", 15)
+			if row.name == "cluster" {
+				state.setActiveSection(sectionKubernetes)
+				state.kubernetes.clusters = []*kubeWorkspace{{profile: savedKubeProfile{Context: name}}}
+			} else {
+				state.setActiveSection(sectionStorage)
+				state.storage.accounts = []storageAccount{{ID: 1, Name: name}}
+				state.storage.buckets = []s3.Bucket{{Name: name}}
+				if row.name == "folder" || row.name == "object" {
+					state.storage.bucket = "bucket"
+					state.storage.objects = s3.ObjectPage{Prefixes: []string{name + "/"}, Objects: []s3.Object{{Key: name}}}
+				}
+			}
+			driver := paneDriver(t, state, gfx.Size{Width: 1150, Height: 800})
+			rowBounds := hitOf(t, driver, row.id).Bounds
+			for _, label := range driver.Snapshot().Texts {
+				if !strings.HasPrefix(label.Value, row.name+"-") || !pointInRect(label.Bounds.X+1, label.Bounds.Y+1, rowBounds) {
+					continue
+				}
+				if err := driver.Move(label.Bounds.X+2, label.Bounds.Y+label.Bounds.Height/2); err != nil {
+					t.Fatal(err)
+				}
+				if got := state.windowPage().HoveredText().Text; got != name {
+					t.Fatalf("hovering %q in %+v produced %q, want %q", label.Value, rowBounds, got, name)
+				}
+				if driver.Snapshot().Hovered != row.id {
+					t.Fatal("tooltip intercepted row input")
+				}
+				return
+			}
+			t.Fatalf("missing %s name in row %+v", row.name, rowBounds)
+		})
 	}
 }

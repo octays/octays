@@ -438,16 +438,13 @@ func (state *State) declareVerticalTabsNav(c ui.C) {
 	view := &state.verticalTabs
 	// The rail keeps the width of the navigation column: its page rows bring the
 	// rail's own side insets, and the list insets what is its own.
-	width := navigationWidth
 	bounds := view.slotRect
-	if bounds.Width <= 0 {
-		bounds = gfx.Rect{Width: width}
-	}
+	bounds.Width = state.navigationRailWidth()
 	view.bounds, view.pageTerminal, view.pageSideRail = bounds, false, false
 	view.ensureDraws(state)
 	view.slot = ui.Column(c).Grow(1).Basis(0).MarginSides(0, 0, 8, 0).Clip().Background(state.pal.shell)
 	view.slot.Children(func() {
-		state.declareVerticalTabsContent(c, bounds.Width, bounds.Height, gfx.Point{X: bounds.X, Y: bounds.Y}, state.navigationLead(), false)
+		state.declareVerticalTabsContent(c, bounds.Width, bounds.Height, gfx.Point{X: bounds.X, Y: bounds.Y}, state.navigationLead(), state.compactNavigation())
 	})
 }
 
