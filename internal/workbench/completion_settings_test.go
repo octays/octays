@@ -195,17 +195,26 @@ func TestEarlierCompletionPreferencesKeepTheirMeaning(t *testing.T) {
 	}
 }
 
-func TestCompletionCatalogStaysUnloadedWhileCompletionIsOff(t *testing.T) {
+func TestAutomaticCompletionLoadsCatalogOnlyForATerminal(t *testing.T) {
 	state := newTestState(t, testOptions(t))
-	state.setCompletionMode(completionOff)
-	state.completion = completionUI{}
 	state.Wake()
 	if state.completion.catalogLoading || state.completion.catalog != nil {
-		t.Fatal("the catalog was decoded although completion is off")
+		t.Fatal("the host list loaded the catalog before opening a terminal")
+	}
+	state.setCompletionMode(completionOff)
+	state.setCompletionMode(completionList)
+	if state.completion.catalogLoading || state.completion.catalog != nil {
+		t.Fatal("changing the preference loaded the catalog without a terminal")
+	}
+	state.setCompletionMode(completionOff)
+	openHost(state)
+	state.Wake()
+	if state.completion.catalogLoading || state.completion.catalog != nil {
+		t.Fatal("the terminal loaded the catalog with completion turned off")
 	}
 	state.setCompletionMode(completionList)
-	if !state.completion.catalogLoading {
-		t.Fatal("turning completion on did not load the catalog")
+	if !state.completion.catalogLoading && state.completion.catalog == nil {
+		t.Fatal("enabling completion for a terminal did not load the catalog")
 	}
 	state.closeCompletionWorkers()
 }

@@ -214,6 +214,7 @@ func main() {
 		if trayIcon {
 			status.show(application)
 		}
+		workbench.ReleaseStartupMemory()
 		return nil
 	})
 	log.Print("octays: application loop returned")
@@ -648,7 +649,6 @@ func openWorkbenchWindow(application *app.Application, status *tray, hub *workbe
 	config := app.Config{
 		Title:          state.WindowTitle(mainWindowTitle()),
 		Class:          desktopWindowClass(),
-		Icon:           desktopWindowIcon(state.WindowIcon()),
 		Tree:           workbench.Tree(),
 		Width:          width,
 		Height:         height,
@@ -707,6 +707,10 @@ func openWorkbenchWindow(application *app.Application, status *tray, hub *workbe
 		},
 	}
 	config.WindowBorderColor = state.WindowBorderColor
+	// macOS applies the Dock icon below, after the native window exists.
+	if runtime.GOOS != "darwin" {
+		config.Icon = desktopWindowIcon(state.WindowIcon())
+	}
 	// The workbench page routes the shell's own elements and the application
 	// handlers keep the events it leaves; the workbench's Paint stays its own.
 	mainWindow, err = application.OpenWindow(state.WindowConfig(config), &canvas)

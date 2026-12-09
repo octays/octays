@@ -393,7 +393,7 @@ provide that version, select **native proxy** in its WebDAV policy instead.
 
 Requirements:
 
-- Go 1.27 or newer.
+- Go 1.27.5 or newer.
 - The Viva framework checked out beside this repository as `../viva`. Viva is a
   separate project with its own licence and is not vendored.
 - macOS with Metal and Xcode command-line tools, Windows 10/11, or Linux with

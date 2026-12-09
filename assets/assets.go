@@ -3,11 +3,12 @@ package assets
 
 import _ "embed"
 
-// Icon is the application's icon, the file viva.toml names as [app] icon: a
-// full-bleed square that Viva shapes for each platform, in the packaged icon and
-// in the running window alike.
+//go:generate go run gen_window_icon.go
+
+// Icon is the 512 px window-sized copy made with iconpng.DecodeFit from icon.png.
+// Embedding it at display size avoids decoding and scaling a 1024 px image at startup.
 //
-//go:embed icon.png
+//go:embed icon-window.png
 var Icon []byte
 
 // IconTile is the application icon wearing the rounded tile the system draws

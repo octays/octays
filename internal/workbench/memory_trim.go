@@ -27,6 +27,10 @@ type memoryTrimmer struct {
 // memoryTrim is shared by every window: they share one heap.
 var memoryTrim = &memoryTrimmer{delay: memoryTrimDelay, trim: debug.FreeOSMemory}
 
+// ReleaseStartupMemory returns temporary profile, image and first-frame buffers
+// to the OS once the initial windows have opened and their paints have settled.
+func ReleaseStartupMemory() { memoryTrim.request() }
+
 // request asks for a trim after the delay. A request while one is already
 // waiting is covered by it.
 func (m *memoryTrimmer) request() {

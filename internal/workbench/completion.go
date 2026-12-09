@@ -80,10 +80,7 @@ func (state *State) setCompletionMode(mode completionMode) bool {
 		state.forgetCompletionHistory()
 		return true
 	}
-	state.loadCompletionCatalog()
-	if session, ok := state.sessionByIDPointer(state.activeSessionID); ok {
-		state.requestCompletionHistory(session)
-	}
+	state.requestTerminalCompletion()
 	return true
 }
 
@@ -323,22 +320,22 @@ func (state *State) loadCompletionCatalog() {
 // adoptCompletion runs only on the UI thread. The catalog is the snapshot
 // built into this Octays version; it is decoded once and never replaced.
 func (state *State) adoptCompletion() {
-	// With completion off and no manual list nothing needs the catalog, so it
-	// is not decoded. A decoded catalog keeps only its root commands until one
-	// is used.
-	if state.history.suggestOff && !state.completion.manual {
-		state.adoptCompletionHistory()
+	state.adoptCompletionCatalog()
+	state.adoptCompletionHistory()
+	if !state.history.suggestOff || state.completion.manual {
+		state.requestTerminalCompletion()
+	}
+}
+
+// A window on the host catalog can wake many times before its first shell.
+// Start decoding when a terminal can use suggestions.
+func (state *State) requestTerminalCompletion() {
+	session, ok := state.sessionByIDPointer(state.activeSessionID)
+	if !ok || session.term == nil || session.host.NoHistory {
 		return
 	}
 	state.loadCompletionCatalog()
-	state.adoptCompletionCatalog()
-	state.adoptCompletionHistory()
-	// The merged history of every host feeds the inline suggestion's fallback
-	// and the list's tail, so it is requested here beside the host's own: a
-	// frame only reads what has landed (#219, #862).
-	if session, ok := state.sessionByIDPointer(state.activeSessionID); ok {
-		state.requestCompletionHistory(session)
-	}
+	state.requestCompletionHistory(session)
 }
 
 func (state *State) adoptCompletionCatalog() {
@@ -652,10 +649,8 @@ func (state *State) openCompletions() {
 	// Off stops the automatic list and the ghost, not the shortcut: the data it
 	// needs is loaded here, the first time it is asked for.
 	state.completion.manual = state.history.suggestOff
-	if state.completion.manual {
-		state.loadCompletionCatalog()
-		state.requestCompletionHistory(session)
-	}
+	state.loadCompletionCatalog()
+	state.requestCompletionHistory(session)
 	state.openCompletionList(session)
 	if !state.completion.list.active {
 		state.completion.manual = false

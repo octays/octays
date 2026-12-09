@@ -2,6 +2,8 @@ package workbench
 
 import (
 	"bytes"
+	"image"
+	"image/draw"
 	"image/png"
 	"sync"
 
@@ -23,11 +25,17 @@ func embeddedBitmap(data []byte, id uint64) func() gfx.Bitmap {
 		if err != nil {
 			panic("workbench: the embedded logo is not a PNG: " + err.Error())
 		}
-		pix, width, height, err := scaleToBGRA(picture, 1<<14)
-		if err != nil {
-			panic("workbench: the embedded logo is unusable: " + err.Error())
+		// The canvas scales these assets at draw time. Convert whole rows to
+		// premultiplied color without allocating a color per pixel.
+		rgba, ok := picture.(*image.RGBA)
+		if !ok {
+			rgba = image.NewRGBA(picture.Bounds())
+			draw.Draw(rgba, rgba.Bounds(), picture, picture.Bounds().Min, draw.Src)
 		}
-		return gfx.Bitmap{Pix: pix, Width: width, Height: height, Stride: width * 4, ID: id}
+		for i := 0; i < len(rgba.Pix); i += 4 {
+			rgba.Pix[i], rgba.Pix[i+2] = rgba.Pix[i+2], rgba.Pix[i]
+		}
+		return gfx.Bitmap{Pix: rgba.Pix, Width: rgba.Rect.Dx(), Height: rgba.Rect.Dy(), Stride: rgba.Stride, ID: id}
 	})
 }
 
