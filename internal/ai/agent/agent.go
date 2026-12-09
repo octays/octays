@@ -115,12 +115,13 @@ func Steerable(provider llm.Provider) bool {
 }
 
 const (
-	defaultMaxSteps    = 12
-	defaultStepTimeout = 90 * time.Second
-	defaultMaxResult   = 32 << 10
-	defaultMaxHistory  = 256 << 10
-	stuckLimit         = 3
-	summariseNote      = "\n\nThe step limit for this task has been reached and no more tools are available. Summarise what was done, what was found, and what remains, in plain text."
+	maxAnswerContinuations = 2
+	defaultMaxSteps        = 12
+	defaultStepTimeout     = 90 * time.Second
+	defaultMaxResult       = 32 << 10
+	defaultMaxHistory      = 256 << 10
+	stuckLimit             = 3
+	summariseNote          = "\n\nThe step limit for this task has been reached and no more tools are available. Summarise what was done, what was found, and what remains, in plain text."
 	// askNote overrides the system prompt's description of running commands:
 	// a model told it can run them, with no tool definitions in the request, emits
 	// its native call markup as plain text (DeepSeek's DSML).
@@ -288,6 +289,8 @@ func Run(ctx context.Context, cfg Config, history []llm.Message, userText string
 		lastKey         string
 		streak          int
 		toolSteps       int
+		continuations   int
+		limitReason     string
 	)
 	// What Run returns goes into the conversation's history for later
 	// questions, where a screenshot is long out of date: it keeps the words.
@@ -319,7 +322,16 @@ func Run(ctx context.Context, cfg Config, history []llm.Message, userText string
 		default:
 			req.Tools = specs
 		}
-		text, calls, thinking, u, stop, err := stream(ctx, cfg.Provider, req, turn, emit)
+		if continuations > 0 {
+			req.Tools = nil
+			// The prompt is only for this request. Keep a single assistant
+			// answer in history and never offer tools just to finish its text.
+			req.Messages = append(msgs[:len(msgs):len(msgs)], llm.Message{
+				Role: llm.RoleUser,
+				Text: "Continue the interrupted answer from its exact stopping point. Provide only the remaining text, without repeating the previous part or calling tools.",
+			})
+		}
+		text, calls, thinking, u, stop, err := stream(ctx, cfg.Provider, req, turn, continuations == 0, emit)
 		usage = usage.Add(u)
 		usageIncomplete = usageIncomplete || u == (llm.Usage{})
 		if ctx.Err() != nil {
@@ -328,6 +340,11 @@ func Run(ctx context.Context, cfg Config, history []llm.Message, userText string
 		if err != nil {
 			emit(Event{Kind: EventError, Text: err.Error(), Step: turn, Usage: usage, UsageIncomplete: usageIncomplete})
 			return newMsgs(), err
+		}
+		// A tool call from a cut-off response may have incomplete arguments.
+		hadCalls := len(calls) > 0
+		if llm.StopsAtLimit(stop) || continuations > 0 {
+			calls = nil
 		}
 		if cfg.Mode != ModeAgent {
 			// Escalation ends the run before any operations in this batch execute.
@@ -357,32 +374,35 @@ func Run(ctx context.Context, cfg Config, history []llm.Message, userText string
 			calls = allowed
 		}
 		if final || len(calls) == 0 {
-			// An interjection that arrived while the model was answering has
-			// not been read yet: the answer so far stays in the history and the
-			// run goes on with the interjections, rather than ending unheard.
-			if steers := takeSteers(cfg); len(steers) > 0 {
-				if strings.TrimSpace(text) != "" {
+			hasText := strings.TrimSpace(text) != ""
+			if hasText {
+				if continuations > 0 {
+					answer := &msgs[len(msgs)-1]
+					answer.Text += text
+				} else {
 					msgs = append(msgs, llm.Message{Role: llm.RoleAssistant, Text: text, Thinking: thinking})
 				}
+				safe = len(msgs)
+			}
+			if steers := takeSteers(cfg); len(steers) > 0 {
 				msgs = appendSteers(msgs, steers, emit, turn, usage, usageIncomplete)
 				safe = len(msgs)
+				continuations = 0
 				continue
 			}
-			// A turn with no prose and no calls is never a real answer: say so
-			// instead of ending on an empty bubble. The exception is an answer
-			// the provider cut off at its output limit before any prose
-			// arrived: report that as the truncation it is.
-			if strings.TrimSpace(text) == "" {
-				if llm.StopsAtLimit(stop) {
-					emit(Event{Kind: EventDone, Step: turn, Usage: usage, StopReason: stop, UsageIncomplete: usageIncomplete})
-					return newMsgs(), nil
-				}
+			if llm.StopsAtLimit(stop) && hasText && !hadCalls && continuations < maxAnswerContinuations {
+				limitReason = stop
+				continuations++
+				continue
+			}
+			if continuations > 0 && (!hasText || hadCalls) {
+				stop = limitReason
+			}
+			if !hasText && !llm.StopsAtLimit(stop) {
 				err := errors.New("agent: the model returned an empty answer")
 				emit(Event{Kind: EventError, Text: err.Error(), Step: turn, Usage: usage, UsageIncomplete: usageIncomplete})
 				return newMsgs(), err
 			}
-			msgs = append(msgs, llm.Message{Role: llm.RoleAssistant, Text: text, Thinking: thinking})
-			safe = len(msgs)
 			emit(Event{Kind: EventDone, Step: turn, Usage: usage, StopReason: stop, UsageIncomplete: usageIncomplete})
 			return newMsgs(), nil
 		}
@@ -488,7 +508,7 @@ func fail(emit func(Event), _ []llm.Message, step int, u llm.Usage, err error) (
 }
 
 // stream runs one model turn. On context cancellation it returns promptly.
-func stream(ctx context.Context, p llm.Provider, req llm.Request, turn int, emit func(Event)) (string, []llm.ToolCall, []llm.ThinkingBlock, llm.Usage, string, error) {
+func stream(ctx context.Context, p llm.Provider, req llm.Request, turn int, showReasoning bool, emit func(Event)) (string, []llm.ToolCall, []llm.ThinkingBlock, llm.Usage, string, error) {
 	var (
 		sb       strings.Builder
 		calls    []llm.ToolCall
@@ -512,7 +532,11 @@ func stream(ctx context.Context, p llm.Provider, req llm.Request, turn int, emit
 				sb.WriteString(ev.Text)
 				emit(Event{Kind: EventText, Text: ev.Text, Step: turn})
 			case llm.EventReasoning:
-				emit(Event{Kind: EventReasoning, Text: ev.Text, Step: turn})
+				// An internal continuation appends to the open answer. A new
+				// reasoning item here would split that answer into two bubbles.
+				if showReasoning {
+					emit(Event{Kind: EventReasoning, Text: ev.Text, Step: turn})
+				}
 			case llm.EventThinking:
 				if ev.Thinking != nil {
 					thinking = append(thinking, *ev.Thinking)

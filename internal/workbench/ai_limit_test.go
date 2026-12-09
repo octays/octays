@@ -58,3 +58,28 @@ func TestCutOffAnswerSaysSo(t *testing.T) {
 	}
 	t.Fatalf("the cut-off answer was presented as complete: %+v", state.ai.items)
 }
+
+func TestContinuedAnswerAppearsAsOneReply(t *testing.T) {
+	model := &scriptedModel{turn: func(index int, _ llm.Request) []llm.Event {
+		if index == 0 {
+			return []llm.Event{{Kind: llm.EventText, Text: "前半"}, {Kind: llm.EventDone, StopReason: "length"}}
+		}
+		return []llm.Event{{Kind: llm.EventReasoning, Text: "thinking"}, {Kind: llm.EventText, Text: "后半"}}
+	}}
+	state, _ := assistantSession(t, model)
+	ask(state, "tell me everything", agent.ModeAsk)
+	pumpUntil(t, state, "the run to end", func() bool { return state.ai.run == nil })
+
+	var replies []string
+	for _, item := range state.ai.items {
+		if item.kind == aiAssistant {
+			replies = append(replies, item.text)
+		}
+		if item.kind == aiNotice && strings.Contains(item.text, state.messages.AIPanel.AnswerTruncated) {
+			t.Fatal("completed answer has a truncation notice")
+		}
+	}
+	if len(replies) != 1 || replies[0] != "前半后半" {
+		t.Fatalf("replies = %q", replies)
+	}
+}

@@ -705,21 +705,43 @@ func TestAskModeDroppedCallIsAnError(t *testing.T) {
 	}
 }
 
-// The panel tells a cut-off answer apart from a finished one by this reason.
-func TestDoneCarriesTheStopReason(t *testing.T) {
-	p := &fakeProvider{turns: []turn{{events: []llm.Event{text("half an answer"), {Kind: llm.EventDone, StopReason: "length"}}}}}
-	var done Event
-	_, err := Run(context.Background(), Config{Provider: p, Model: "m", Mode: ModeAgent,
-		Gate: gate.Gate{Policy: risk.Policy{Enabled: false}}}, nil, "hi", func(ev Event) {
-		if ev.Kind == EventDone {
-			done = ev
-		}
-	})
-	if err != nil {
-		t.Fatal(err)
+func TestTruncatedAnswerContinuesWithinBudget(t *testing.T) {
+	for _, reason := range []string{"length", "max_tokens", "max_output_tokens"} {
+		t.Run(reason, func(t *testing.T) {
+			limit := llm.Event{Kind: llm.EventDone, StopReason: reason, Usage: llm.Usage{OutputTokens: 2}}
+			p := &fakeProvider{}
+			for range 1 + maxAnswerContinuations {
+				p.turns = append(p.turns, turn{events: []llm.Event{text("abc"), limit}})
+			}
+			evs, emit := collect()
+			got, err := Run(context.Background(), newCfg(p, &fakeBackend{}, true), nil, "hi", emit)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(p.reqs) != 1+maxAnswerContinuations || len(got) != 2 || got[1].Text != strings.Repeat("abc", len(p.reqs)) {
+				t.Fatalf("requests = %d, history = %+v", len(p.reqs), got)
+			}
+			for i, req := range p.reqs[1:] {
+				if len(req.Tools) != 0 || len(req.Messages) != 3 || req.Messages[1].Text != strings.Repeat("abc", i+1) || req.Messages[2].Role != llm.RoleUser {
+					t.Fatalf("continuation request = %+v", req)
+				}
+			}
+			last := (*evs)[len(*evs)-1]
+			if last.Kind != EventDone || last.StopReason != reason || last.Usage.OutputTokens != 2*len(p.reqs) {
+				t.Fatalf("completion = %+v", last)
+			}
+		})
 	}
-	if done.StopReason != "length" {
-		t.Fatalf("stop reason = %q", done.StopReason)
+}
+
+func TestCutOffToolCallDoesNotRun(t *testing.T) {
+	p := &fakeProvider{turns: []turn{{events: []llm.Event{text("Checking"), call("1", tools.NameTerminalExec, `{"command":"pwd"}`), {Kind: llm.EventDone, StopReason: "length"}}}}}
+	backend := &fakeBackend{}
+	evs, emit := collect()
+	got, err := Run(context.Background(), newCfg(p, backend, true), nil, "hi", emit)
+	last := (*evs)[len(*evs)-1]
+	if err != nil || last.StopReason != "length" || len(backend.execs) != 0 || len(got) != 2 || len(got[1].ToolCalls) != 0 {
+		t.Fatalf("history = %+v, err = %v, events = %+v", got, err, *evs)
 	}
 }
 
