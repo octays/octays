@@ -5,6 +5,8 @@ import (
 	"errors"
 	"strings"
 	"testing"
+
+	"octays/internal/update"
 )
 
 // The system's refusal covers a download with no ticket and a machine that
@@ -19,13 +21,18 @@ func TestAGatekeeperRefusalIsReportedAsItsOwnFailure(t *testing.T) {
 			return "", nil
 		case name == "/usr/bin/codesign":
 			return "Authority=Developer ID Application: Example (TEAM1234)\nTeamIdentifier=TEAM1234\n", nil
+		case name == "/usr/bin/plutil":
+			if args[1] == "CFBundleIdentifier" {
+				return update.AppID, nil
+			}
+			return "1.0.0", nil
 		case name == "/usr/sbin/spctl":
 			return "Octays.app: rejected\nsource=Unnotarized Developer ID", errors.New("exit status 3")
 		}
 		return "", nil
 	}
 
-	err := verifyMac(context.Background(), "/tmp/Octays.app", Identity{Team: "TEAM1234"})
+	err := VerifyMacBundle(context.Background(), "/tmp/Octays.app", "1.0.0", Identity{Team: "TEAM1234"})
 	if !errors.Is(err, ErrNotAccepted) {
 		t.Fatalf("error = %v, want a refusal", err)
 	}

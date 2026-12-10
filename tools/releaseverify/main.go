@@ -5,6 +5,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -21,7 +22,9 @@ import (
 	"strings"
 	"time"
 
+	"octays/internal/selfupdate"
 	"octays/internal/update"
+	"octays/internal/updatesign"
 )
 
 const (
@@ -47,7 +50,6 @@ type deps struct {
 	get      func(url string) ([]byte, error)
 	download func(tag, dir string) error
 	unzip    func(file, dir string) (string, error)
-	codesign func(app string) (string, error)
 	tempDir  func() (string, error)
 	read     func(path string) ([]byte, error)
 }
@@ -148,9 +150,8 @@ func newDeps(repo string) deps {
 			}
 			return "", errors.New("the archive holds no .app bundle")
 		},
-		codesign: func(app string) (string, error) { return command("codesign", "-dv", "--verbose=2", app) },
-		tempDir:  func() (string, error) { return os.MkdirTemp("", "octays-release-verify-") },
-		read:     os.ReadFile,
+		tempDir: func() (string, error) { return os.MkdirTemp("", "octays-release-verify-") },
+		read:    os.ReadFile,
 	}
 }
 
@@ -230,7 +231,7 @@ func verify(o options, d deps, out io.Writer) error {
 
 	if o.sample {
 		fmt.Fprintf(out, "== sample package from the mirror\n")
-		sampleProblems := checkSample(o, version, mirror, checksums, d)
+		sampleProblems := checkSample(o, version, mirror, checksums, feed.Files, d)
 		failed(sampleProblems)
 		passed(sampleProblems, "a package downloaded from the mirror matches SHA256SUMS and the app signature")
 	}
@@ -486,7 +487,7 @@ func checkMirror(mirror, tag string, checksums, signatures []byte, get func(stri
 	return problems
 }
 
-func checkSample(o options, version, mirror string, checksums map[string]string, d deps) []string {
+func checkSample(o options, version, mirror string, checksums map[string]string, files []feedFile, d deps) []string {
 	stable := update.StableName(runtime.GOOS, runtime.GOARCH)
 	if stable == "" {
 		return nil
@@ -504,12 +505,23 @@ func checkSample(o options, version, mirror string, checksums map[string]string,
 	if want := checksums[asset]; hex.EncodeToString(sum[:]) != want {
 		return []string{fmt.Sprintf("%s from the mirror does not match SHA256SUMS", asset)}
 	}
-	var problems []string
-	problems = append(problems, checkTeam(o, body, d)...)
-	return problems
+	var signature string
+	for _, file := range files {
+		if file.Name == stable {
+			signature = file.Signature
+			break
+		}
+	}
+	if err := updatesign.Verify(updatesign.ReleaseKey(), bytes.NewReader(body), signature, version, asset); err != nil {
+		return []string{fmt.Sprintf("verify sampled package: %v", err)}
+	}
+	if runtime.GOOS == "darwin" {
+		return checkTeam(o, version, body, d)
+	}
+	return nil
 }
 
-func checkTeam(o options, archive []byte, d deps) []string {
+func checkTeam(o options, version string, archive []byte, d deps) []string {
 	dir, err := d.tempDir()
 	if err != nil {
 		return []string{fmt.Sprintf("check the app signature: %v", err)}
@@ -523,56 +535,21 @@ func checkTeam(o options, archive []byte, d deps) []string {
 	if err != nil {
 		return []string{fmt.Sprintf("unpack the app: %v", err)}
 	}
-	output, err := d.codesign(app)
-	if err != nil {
-		return []string{fmt.Sprintf("read the app's signature: %v", err)}
+	want := selfupdate.Identity{Team: o.team}
+	if want.Team == "" {
+		if _, err := os.Stat(o.installed); err == nil {
+			want, err = selfupdate.MacIdentity(context.Background(), o.installed)
+			if err != nil {
+				return []string{fmt.Sprintf("read the installed app's signature: %v", err)}
+			}
+		} else if !os.IsNotExist(err) {
+			return []string{err.Error()}
+		}
 	}
-	team, err := teamFromCodesign(output)
-	if err != nil {
+	if err := selfupdate.VerifyMacBundle(context.Background(), app, version, want); err != nil {
 		return []string{err.Error()}
 	}
-	want := o.team
-	if want == "" {
-		if _, statErr := os.Stat(o.installed); statErr != nil {
-			return nil
-		}
-		installedOutput, err := d.codesign(o.installed)
-		if err != nil {
-			return []string{fmt.Sprintf("read the installed app's signature: %v", err)}
-		}
-		if want, err = teamFromCodesign(installedOutput); err != nil {
-			return []string{fmt.Sprintf("installed app: %v", err)}
-		}
-	}
-	if team != want {
-		return []string{fmt.Sprintf("the release is signed by team %s, not %s", team, want)}
-	}
 	return nil
-}
-
-func teamFromCodesign(output string) (string, error) {
-	var team, authority string
-	for _, line := range strings.Split(output, "\n") {
-		key, value, ok := strings.Cut(strings.TrimSpace(line), "=")
-		if !ok {
-			continue
-		}
-		switch key {
-		case "TeamIdentifier":
-			team = value
-		case "Authority":
-			if authority == "" {
-				authority = value
-			}
-		}
-	}
-	if team == "" || team == "not set" {
-		return "", errors.New("the app has no Developer ID team")
-	}
-	if !strings.HasPrefix(authority, "Developer ID Application") {
-		return "", fmt.Errorf("the app is signed by %q, not a Developer ID", authority)
-	}
-	return team, nil
 }
 
 // normalizeNotes drops the line the checksums job appends and trailing blank

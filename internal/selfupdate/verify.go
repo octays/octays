@@ -7,7 +7,10 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
+
+	"octays/internal/update"
 )
 
 // ErrUnsigned means the running program is not signed in a way a download can be
@@ -41,10 +44,9 @@ func execCommand(ctx context.Context, env []string, name string, args ...string)
 	return output.String(), err
 }
 
-// parseCodesign reads `codesign -dvv` output. Only a Developer ID signature
-// counts: the system judges nothing else fit to run when downloaded.
+// An empty macOS identity is valid only for an explicitly ad-hoc signature.
 func parseCodesign(output string) (Identity, error) {
-	var team, authority string
+	var team, authority, signature string
 	for _, line := range strings.Split(output, "\n") {
 		key, value, ok := strings.Cut(strings.TrimSpace(line), "=")
 		if !ok {
@@ -53,42 +55,64 @@ func parseCodesign(output string) (Identity, error) {
 		switch key {
 		case "TeamIdentifier":
 			team = value
+		case "Signature":
+			signature = value
 		case "Authority":
 			if authority == "" {
 				authority = value
 			}
 		}
 	}
-	if team == "" || team == "not set" || !strings.HasPrefix(authority, "Developer ID Application") {
+	if signature == "adhoc" && team == "not set" && authority == "" {
+		return Identity{}, nil
+	}
+	if team == "" || team == "not set" || !strings.HasPrefix(authority, "Developer ID Application: ") {
 		return Identity{}, ErrUnsigned
 	}
 	return Identity{Team: team}, nil
 }
 
-// macIdentity is who signed the application at path.
-func macIdentity(ctx context.Context, app string) (Identity, error) {
+// MacIdentity returns the Developer ID team, or an empty identity for an ad-hoc seal.
+func MacIdentity(ctx context.Context, app string) (Identity, error) {
 	output, err := run(ctx, nil, "/usr/bin/codesign", "-dvv", app)
 	if err != nil {
-		return Identity{}, fmt.Errorf("%w (%s)", ErrUnsigned, firstLine(output))
+		return Identity{}, fmt.Errorf("selfupdate: reading the application signature: %w (%s)", err, firstLine(output))
 	}
 	return parseCodesign(output)
 }
 
-// verifyMac holds the downloaded application to the signature of the running
-// one: intact, signed by the same team, and acceptable to Gatekeeper.
-func verifyMac(ctx context.Context, app string, want Identity) error {
+func verifyMacSeal(ctx context.Context, app string) error {
 	if output, err := run(ctx, nil, "/usr/bin/codesign", "--verify", "--deep", "--strict", app); err != nil {
-		return fmt.Errorf("selfupdate: the new version's signature is not valid: %s", firstLine(output))
+		return fmt.Errorf("selfupdate: checking the application signature: %w (%s)", err, firstLine(output))
 	}
-	got, err := macIdentity(ctx, app)
+	return nil
+}
+
+// VerifyMacBundle checks the sealed bundle after the full archive has been authenticated.
+func VerifyMacBundle(ctx context.Context, app, version string, want Identity) error {
+	if err := verifyMacSeal(ctx, app); err != nil {
+		return err
+	}
+	plist := filepath.Join(app, "Contents", "Info.plist")
+	for _, field := range []struct{ key, value string }{
+		{"CFBundleIdentifier", update.AppID}, {"CFBundleShortVersionString", version},
+	} {
+		output, err := run(ctx, nil, "/usr/bin/plutil", "-extract", field.key, "raw", "-o", "-", plist)
+		if err != nil || strings.TrimSpace(output) != field.value {
+			return fmt.Errorf("selfupdate: expected %s %q in the update", field.key, field.value)
+		}
+	}
+	got, err := MacIdentity(ctx, app)
 	if err != nil {
-		return fmt.Errorf("selfupdate: the new version is not signed by a developer certificate")
+		return err
 	}
-	if got.Team != want.Team {
-		return fmt.Errorf("selfupdate: the new version is signed by team %s, not %s", got.Team, want.Team)
+	if want.Team != "" && got.Team != want.Team {
+		return fmt.Errorf("selfupdate: the new version is signed by team %q, expected %q", got.Team, want.Team)
 	}
-	if output, err := run(ctx, nil, "/usr/sbin/spctl", "--assess", "--type", "execute", app); err != nil {
-		return fmt.Errorf("%w: %s", ErrNotAccepted, firstLine(output))
+	if got.Team != "" {
+		if output, err := run(ctx, nil, "/usr/sbin/spctl", "--assess", "--type", "execute", app); err != nil {
+			return fmt.Errorf("%w: %s", ErrNotAccepted, firstLine(output))
+		}
 	}
 	return nil
 }

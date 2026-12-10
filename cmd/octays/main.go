@@ -199,6 +199,11 @@ func main() {
 		if err != nil {
 			return err
 		}
+		if runtime.GOOS == "darwin" && !elevatedRun {
+			if err := selfupdate.ConfirmMacStartup(); err != nil {
+				log.Printf("octays: acknowledging update startup: %v", err)
+			}
+		}
 		for id := 2; id <= restored; id++ {
 			if openErr := openWindowAt(id); openErr != nil {
 				log.Printf("octays: restore window %d: %v", id, openErr)

@@ -78,7 +78,7 @@ head:
 # Use make dmg ARCH=amd64 for Intel. Signed releases use tools/release.sh.
 ARCH ?= $(shell go env GOHOSTARCH)
 dmg:
-	go run github.com/vivaui/viva/cmd/viva package --target darwin --arch "$(ARCH)" --format app,dmg --no-sign
+	go run github.com/vivaui/viva/cmd/viva package --target darwin --arch "$(ARCH)" --format app,dmg --sign-identity -
 
 # Viva's only GTK shell is GTK 3, selected by the upstream tag vivagtk; there
 # is no GTK 1 or 2 backend and the tag carries no version suffix. That shell is

@@ -336,9 +336,17 @@ What the app downloads is chosen by name, so these must stay as they are:
 - the release carries `SIGNATURES`, one `name<TAB>base64` line per package, and
   the mirror only folds a signature in for a file it names.
 
-The operating system check stays as a second layer: the program in the macOS zip
-must be signed with the same Developer ID team as the copy it replaces, and a
-Windows installer that is signed must have the same subject as a signed running
+Without Apple signing credentials, the macOS release job seals the complete app
+bundle with an ad-hoc signature before packaging it. Install the first release
+with this updater manually. It accepts a newer full ZIP authenticated with the
+embedded Octays package-signing key, then checks the bundle seal, identifier
+and version. Developer ID installations also require the same signing team.
+Developer ID candidates must pass Gatekeeper assessment. macOS opens the new
+app through Launch Services and may require user approval. The helper keeps
+the previous bundle until the new instance opens its first window and restores
+it if launch fails. macOS uses full ZIPs for both signing modes.
+
+A Windows installer that is signed must have the same subject as a signed running
 copy. An unsigned Windows installer is accepted on the strength of the update
 signature alone, which is what lets Windows update without a code-signing
 certificate.
@@ -393,7 +401,7 @@ Every release carries the packages below for every platform and architecture:
 
 The macOS `.zip` holds the same signed bundle; it is what the
 in-app updater downloads, so a release without it would leave macOS unable to
-update in place. `viva package` notarizes the bundle and staples its ticket
+update in place. With notarization credentials, `viva package` notarizes the bundle and staples its ticket
 before the zip is written, so the app that comes out of the zip is accepted
 without asking Apple, which is what the updater's Gatekeeper check needs on a
 machine that is offline or cannot reach the notarization service; the `.dmg` is

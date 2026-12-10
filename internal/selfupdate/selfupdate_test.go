@@ -364,8 +364,10 @@ func TestSignaturesAreReadFromTheSystemsOwnReports(t *testing.T) {
 	if identity, err := parseCodesign(signed); err != nil || identity.Team != "ABCDE12345" {
 		t.Errorf("signed: %+v %v", identity, err)
 	}
+	if identity, err := parseCodesign("Signature=adhoc\nTeamIdentifier=not set\n"); err != nil || identity.Team != "" {
+		t.Fatalf("ad-hoc identity: %+v %v", identity, err)
+	}
 	for name, report := range map[string]string{
-		"ad hoc":      "Signature=adhoc\nTeamIdentifier=not set\n",
 		"development": "Authority=Apple Development: x (Y)\nTeamIdentifier=ABCDE12345\n",
 		"empty":       "",
 	} {
@@ -416,7 +418,7 @@ func TestTheNewBundleReplacesTheOldOneAndAFailureLeavesTheOldOne(t *testing.T) {
 	root := fakeApp(t, apps, "Octays.app", "old")
 	next := fakeApp(t, staging, "Octays.app", "new")
 	job := Job{Kind: KindMacApp, Staged: next, Root: root, Dir: staging}
-	if err := job.applyMac(); err != nil {
+	if err := job.applyMac(func(string) error { return nil }); err != nil {
 		t.Fatal(err)
 	}
 	if data, _ := os.ReadFile(filepath.Join(root, "Contents", "MacOS", "octays")); string(data) != "new" {
@@ -428,7 +430,7 @@ func TestTheNewBundleReplacesTheOldOneAndAFailureLeavesTheOldOne(t *testing.T) {
 
 	// A bundle that is missing cannot be placed; the app that is there stays.
 	failing := Job{Kind: KindMacApp, Staged: filepath.Join(staging, "Gone.app"), Root: root, Dir: staging}
-	if err := failing.applyMac(); err == nil {
+	if err := failing.applyMac(func(string) error { return nil }); err == nil {
 		t.Fatal("a missing bundle was installed")
 	}
 	if data, _ := os.ReadFile(filepath.Join(root, "Contents", "MacOS", "octays")); string(data) != "new" {
@@ -510,5 +512,28 @@ func TestTheMacHelperIsACopyOfTheWholeBundle(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(filepath.Dir(helper), "..", "Info.plist")); err != nil {
 		t.Fatalf("the helper was taken out of its bundle: %v", err)
+	}
+}
+
+func TestMacUpdateRestoresPreviousBundleWhenNewInstanceFailsToStart(t *testing.T) {
+	root := fakeApp(t, t.TempDir(), "Octays.app", "old")
+	next := fakeApp(t, t.TempDir(), "Octays.app", "new")
+	job := Job{Root: root, Staged: next}
+	startFailure := errors.New("new version quit before its window opened")
+	err := job.applyMac(func(dir string) error {
+		for path, want := range map[string]string{root: "new", filepath.Join(dir, "previous.app"): "old"} {
+			data, err := os.ReadFile(filepath.Join(path, "Contents", "MacOS", "octays"))
+			if err != nil || string(data) != want {
+				t.Fatalf("during startup %s: %q, %v", path, data, err)
+			}
+		}
+		return startFailure
+	})
+	if !errors.Is(err, startFailure) {
+		t.Fatalf("failed launch: %v", err)
+	}
+	data, err := os.ReadFile(filepath.Join(root, "Contents", "MacOS", "octays"))
+	if err != nil || string(data) != "old" {
+		t.Fatalf("after rollback: %q, %v", data, err)
 	}
 }

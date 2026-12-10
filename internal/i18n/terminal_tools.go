@@ -829,6 +829,8 @@ type ToolsMessages struct {
 	UpdateFailedTitle               string
 	UpdateFailedBodyFmt             string
 	UpdateBlockedBySystem           string
+	UpdateAlreadyRunning            string
+	UpdateUnverifiedPackage         string
 	UpdateOpenPage                  string
 	UpdateNoReleaseText             string
 	ActionSSHFmt                    string

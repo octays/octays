@@ -365,6 +365,11 @@ package() { build_package "$@" 2>&1 | sed 's/^/   /'; }
 
 if want mac; then
 	echo "== macOS"
+	# Seal the finished bundle before Viva creates either archive. A configured
+	# Developer ID continues to use the regular signing and notarization path.
+	if [ -z "${APPLE_CERTIFICATE:-}" ] && [ -z "${APPLE_SIGNING_IDENTITY:-}" ]; then
+		export APPLE_SIGNING_IDENTITY=-
+	fi
 	for arch in arm64 amd64; do
 		package darwin "$arch" -o "$work/mac-$arch/Octays.app" --format zip,dmg
 		cp "$work/mac-$arch/"octays-*.zip "$work/mac-$arch/"octays-*.dmg "$out/"

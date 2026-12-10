@@ -3,8 +3,6 @@ package main
 import (
 	"crypto/sha256"
 	"encoding/hex"
-	"os"
-	"runtime"
 	"strings"
 	"testing"
 )
@@ -183,20 +181,6 @@ func TestNormalizeNotes(t *testing.T) {
 	}
 }
 
-func TestTeamFromCodesign(t *testing.T) {
-	output := "Executable=/x\nIdentifier=dev.octays.app\nAuthority=Developer ID Application: Name (TVDM965TDL)\nAuthority=Developer ID Certification Authority\nTeamIdentifier=TVDM965TDL\n"
-	team, err := teamFromCodesign(output)
-	if err != nil || team != "TVDM965TDL" {
-		t.Fatalf("team = %q, err = %v", team, err)
-	}
-	if _, err := teamFromCodesign("Signature=adhoc\nTeamIdentifier=not set\n"); err == nil {
-		t.Fatal("an unsigned app should be refused")
-	}
-	if _, err := teamFromCodesign("Authority=Apple Development: x (Y)\nTeamIdentifier=Y\n"); err == nil {
-		t.Fatal("a non-Developer-ID signature should be refused")
-	}
-}
-
 func TestAssetForStable(t *testing.T) {
 	for stable, want := range map[string]string{
 		"octays-darwin-arm64.zip":        "octays-0.1.6-darwin-arm64.zip",
@@ -206,22 +190,5 @@ func TestAssetForStable(t *testing.T) {
 		if got := assetForStable(testVersion, stable); got != want {
 			t.Fatalf("assetForStable(%q) = %q, want %q", stable, got, want)
 		}
-	}
-}
-
-func TestCodesignDependencyKeepsTheReport(t *testing.T) {
-	if runtime.GOOS != "darwin" {
-		t.Skip("codesign only exists on macOS")
-	}
-	const installed = "/Applications/Octays.app"
-	if _, err := os.Stat(installed); err != nil {
-		t.Skip("no installed app to read a signature from")
-	}
-	output, err := newDeps(defaultRepo).codesign(installed)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := teamFromCodesign(output); err != nil {
-		t.Fatalf("the codesign dependency lost the report: %v", err)
 	}
 }

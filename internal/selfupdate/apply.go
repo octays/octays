@@ -11,29 +11,38 @@ import (
 	"syscall"
 )
 
-// applyMac swaps the new bundle in beside the old one so the swap is two
-// renames on one volume, and puts the old one back if the second fails.
-func (job Job) applyMac() error {
-	parent := filepath.Dir(job.Root)
-	next := filepath.Join(parent, "."+filepath.Base(job.Root)+".new")
-	old := filepath.Join(parent, "."+filepath.Base(job.Root)+".old")
-	os.RemoveAll(next)
-	os.RemoveAll(old)
+// applyMac keeps the previous bundle on its own volume until the new instance
+// has opened its first window. Preserve the transaction if restoration fails.
+func (job Job) applyMac(start func(transaction string) error) error {
+	dir, err := os.MkdirTemp(filepath.Dir(job.Root), macTransactionPrefix)
+	if err != nil {
+		return err
+	}
+	next, old := filepath.Join(dir, "new.app"), filepath.Join(dir, "previous.app")
 	if err := moveTree(job.Staged, next); err != nil {
-		os.RemoveAll(next)
+		os.RemoveAll(dir)
 		return fmt.Errorf("placing the new version: %w", err)
 	}
 	if err := os.Rename(job.Root, old); err != nil {
-		os.RemoveAll(next)
+		os.RemoveAll(dir)
 		return fmt.Errorf("setting the old version aside: %w", err)
 	}
-	if err := os.Rename(next, job.Root); err != nil {
-		rollback := os.Rename(old, job.Root)
-		os.RemoveAll(next)
-		return errors.Join(fmt.Errorf("installing the new version: %w", err), rollback)
+	err = os.Rename(next, job.Root)
+	if err == nil {
+		err = start(dir)
+		if err == nil {
+			os.RemoveAll(dir)
+			return nil
+		}
+		if moveErr := os.Rename(job.Root, next); moveErr != nil {
+			return errors.Join(err, fmt.Errorf("moving the failed application aside (backup at %s): %w", old, moveErr))
+		}
 	}
-	os.RemoveAll(old)
-	return nil
+	if restoreErr := os.Rename(old, job.Root); restoreErr != nil {
+		return errors.Join(err, fmt.Errorf("restoring the previous version from %s: %w", old, restoreErr))
+	}
+	os.RemoveAll(dir)
+	return err
 }
 
 // moveTree renames src to dst, or copies it when they are on different volumes.

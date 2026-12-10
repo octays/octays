@@ -35,6 +35,9 @@ const (
 // has no package for it.
 var ErrUnsupported = errors.New("selfupdate: this installation cannot be updated in place")
 
+// ErrUpdateInProgress means another update already owns this installation.
+var ErrUpdateInProgress = errors.New("selfupdate: another update is already in progress")
+
 // releaseKey is what a package signature is checked against. A test replaces it
 // with a key it can sign with.
 var releaseKey = updatesign.ReleaseKey
@@ -53,6 +56,11 @@ type Staged struct {
 	// Asset and App are what Install needs when Payload is set.
 	Asset update.Asset
 	App   string
+
+	// Keep other windows and profiles out of the same macOS installation
+	// until the helper inherits the lock, or this attempt is cancelled.
+	macLock    *os.File
+	stopUnlock func() bool
 }
 
 // Updater replaces the program it runs in.
@@ -110,18 +118,42 @@ func (updater *Updater) Prepare(ctx context.Context, client *http.Client, releas
 	if updater.reason != ReasonNone || !release.Asset.Has() {
 		return Staged{}, ErrUnsupported
 	}
+	if updater.install.Kind != KindMacApp {
+		return updater.prepare(ctx, client, release, progress, phase)
+	}
+	lock, err := lockMacBundle(updater.install.Root)
+	if err != nil {
+		return Staged{}, err
+	}
+	staged, err := updater.prepare(ctx, client, release, progress, phase)
+	if err != nil {
+		lock.Close()
+		return Staged{}, err
+	}
+	staged.macLock = lock
+	staged.stopUnlock = context.AfterFunc(ctx, func() { lock.Close() })
+	return staged, nil
+}
+
+func (updater *Updater) prepare(ctx context.Context, client *http.Client, release update.Release, progress func(Progress), phase func(Phase)) (Staged, error) {
 	if client == nil {
 		client = updater.Client
 	}
 	install := updater.install
-	// Who signed the running program decides who may sign its replacement, and
-	// a program with no such signature cannot be updated safely: ask before
-	// downloading anything.
 	var want Identity
 	var err error
 	switch install.Kind {
 	case KindMacApp:
-		want, err = macIdentity(ctx, install.Root)
+		if !update.Newer(update.Current, release.Version) {
+			return Staged{}, ErrUnsupported
+		}
+		want, err = MacIdentity(ctx, install.Root)
+		if err == nil && want.Team == "" {
+			// A sealed ad-hoc release opts into full ZIPs authenticated by the
+			// embedded minisign key, including when served by a mirror.
+			err = verifyMacSeal(ctx, install.Root)
+			release.Asset.FeedVerified = false
+		}
 	case KindWindowsSetup, KindWindowsPortable:
 		// A Windows installer may be unsigned: the release signature is what
 		// decides whether it can be installed. If this copy is signed, the new
@@ -146,7 +178,7 @@ func (updater *Updater) Prepare(ctx context.Context, client *http.Client, releas
 	// A delta is tried first when the signed feed lists one for the running
 	// version. A patch that does not fit, or cannot be applied, is not a failed
 	// update: the full archive is downloaded instead.
-	if release.Asset.FeedVerified {
+	if release.Asset.FeedVerified && install.Kind != KindMacApp {
 		if patch, ok := release.Asset.PatchFrom(update.Current); ok {
 			if staged, err := updater.preparePatch(ctx, client, release, patch, progress, phase); err == nil {
 				return staged, nil
@@ -185,7 +217,7 @@ func (updater *Updater) Prepare(ctx context.Context, client *http.Client, releas
 		if info, err := os.Stat(app); err != nil || !info.IsDir() {
 			return Staged{}, fmt.Errorf("selfupdate: the package does not hold %s", filepath.Base(install.Root))
 		}
-		if err := verifyMac(ctx, app, want); err != nil {
+		if err := VerifyMacBundle(ctx, app, release.Version, want); err != nil {
 			return Staged{}, err
 		}
 		staged.Path = app
@@ -320,6 +352,12 @@ func (updater *Updater) Launch(staged Staged, quit func()) error {
 		}
 		return nil
 	}
+	if staged.macLock != nil {
+		if !staged.stopUnlock() {
+			return context.Canceled
+		}
+		defer staged.macLock.Close()
+	}
 	exe := staged.Install.Exe
 	helper, err := stageHelper(staged.Install, filepath.Join(updater.Dir, "helper"))
 	if err != nil {
@@ -331,6 +369,9 @@ func (updater *Updater) Launch(staged Staged, quit func()) error {
 		Root: staged.Install.Root, Exe: exe, Dir: updater.Dir,
 	}
 	cmd := exec.Command(helper, job.Arguments()...)
+	if staged.macLock != nil {
+		cmd.ExtraFiles = []*os.File{staged.macLock}
+	}
 	detach(cmd)
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {

@@ -98,7 +98,7 @@ func (job Job) Run() error {
 	var err error
 	switch job.Kind {
 	case KindMacApp:
-		err = job.applyMac()
+		err = job.applyMac(job.startMacUpdate)
 	case KindWindowsSetup:
 		err = job.applyWindows()
 	case KindWindowsPortable:
@@ -113,8 +113,10 @@ func (job Job) Run() error {
 	if err != nil {
 		return job.fail(err, true)
 	}
-	if err := job.start(); err != nil {
-		return job.fail(fmt.Errorf("starting the new version: %w", err), false)
+	if job.Kind != KindMacApp {
+		if err := job.start(); err != nil {
+			return job.fail(fmt.Errorf("starting the new version: %w", err), false)
+		}
 	}
 	// What is left of the download is no use now. The helper's own copy stays
 	// when it cannot be removed while running (Windows); the next update clears it.

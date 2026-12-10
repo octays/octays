@@ -317,7 +317,14 @@ func CheckPackageFrom(ctx context.Context, client *http.Client, goos, goarch str
 	defer cancel()
 	mirror, err := checkVivaPackageAt(attempt, client, CNBFeed, []string{VivaPublicKey}, goos, goarch, pkg)
 	if err == nil && mirror.Version == release.Version && mirror.Asset.Size == release.Asset.Size && mirror.Asset.SHA256 == release.Asset.SHA256 {
-		release.Asset = cnbRelease(mirror, goos, goarch, pkg).Asset
+		mirrored := cnbRelease(mirror, goos, goarch, pkg).Asset
+		if goos == "darwin" && release.Asset.Signature != "" {
+			// The full ZIP is identical. Keep the versioned name covered by
+			// the GitHub package signature when downloading it from CNB.
+			release.Asset.URL = mirrored.URL
+		} else {
+			release.Asset = mirrored
+		}
 	}
 	return release, nil
 }

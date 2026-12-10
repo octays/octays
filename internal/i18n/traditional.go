@@ -2855,6 +2855,8 @@ var traditionalTools = ToolsMessages{
 	UpdateRestarting:                "正在安裝並重啟…",
 	UpdateFailedTitle:               "更新沒有完成",
 	UpdateFailedBodyFmt:             "%s\n\nOctays 仍是原來的版本。可以到釋出頁下載新版本。",
+	UpdateAlreadyRunning:            "已有更新正在進行。",
+	UpdateUnverifiedPackage:         "Octays 無法驗證此更新套件的發行簽章。",
 	UpdateBlockedBySystem:           "系統拒絕執行新版本：它沒有附帶公證票據，而且現在查不到 Apple 的票據。請檢查網路或代理設定後重試，或到釋出頁下載 DMG 安裝。",
 	UpdateOpenPage:                  "開啟發布頁",
 	UpdateNoReleaseText:             "還沒有找到已釋出的版本。",

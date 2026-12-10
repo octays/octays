@@ -2855,6 +2855,8 @@ var chineseTools = ToolsMessages{
 	UpdateRestarting:                "正在安装并重启…",
 	UpdateFailedTitle:               "更新没有完成",
 	UpdateFailedBodyFmt:             "%s\n\nOctays 仍是原来的版本。可以到发布页下载新版本。",
+	UpdateAlreadyRunning:            "已有更新正在进行。",
+	UpdateUnverifiedPackage:         "Octays 无法验证此更新包的发布签名。",
 	UpdateBlockedBySystem:           "系统拒绝运行新版本：它没有附带公证票据，而且现在查不到 Apple 的票据。请检查网络或代理设置后重试，或到发布页下载 DMG 安装。",
 	UpdateOpenPage:                  "打开发布页",
 	UpdateNoReleaseText:             "还没有找到已发布的版本。",

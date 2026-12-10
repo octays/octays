@@ -13,6 +13,7 @@ import (
 	"octays/internal/netclient"
 	"octays/internal/selfupdate"
 	"octays/internal/update"
+	"octays/internal/updatesign"
 )
 
 // Updater replaces the running program with a release. selfupdate.Updater is
@@ -216,8 +217,15 @@ func (state *State) finishInstall(serial int, err error) {
 	if err != nil {
 		install.phase, install.err = installFailed, err
 		install.failure = strings.TrimPrefix(err.Error(), "selfupdate: ")
-		if errors.Is(err, selfupdate.ErrNotAccepted) {
+		switch {
+		case errors.Is(err, selfupdate.ErrNotAccepted):
 			install.failure = state.messages.Tools.UpdateBlockedBySystem
+		case errors.Is(err, selfupdate.ErrUpdateInProgress):
+			install.failure = state.messages.Tools.UpdateAlreadyRunning
+		case errors.Is(err, updatesign.ErrUnsigned):
+			install.failure = state.messages.Tools.UpdateWhyUnsigned
+		case errors.Is(err, updatesign.ErrSignature):
+			install.failure = state.messages.Tools.UpdateUnverifiedPackage
 		}
 		return
 	}

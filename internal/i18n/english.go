@@ -2855,6 +2855,8 @@ var englishTools = ToolsMessages{
 	UpdateRestarting:                "Installing and restarting…",
 	UpdateFailedTitle:               "The update did not finish",
 	UpdateFailedBodyFmt:             "%s\n\nOctays is still the version you had. You can download the new one from the release page.",
+	UpdateAlreadyRunning:            "Another update is already in progress.",
+	UpdateUnverifiedPackage:         "Octays could not verify the signature on this update package.",
 	UpdateBlockedBySystem:           "The system refused to run the new version: it carries no notarization ticket, and Apple's ticket service cannot be reached right now. Check your network or proxy, or download the DMG from the release page.",
 	UpdateOpenPage:                  "Open release page",
 	UpdateNoReleaseText:             "No published release was found yet.",

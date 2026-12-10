@@ -76,7 +76,7 @@ jobs:
           APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
         run: |
           if [ -z "$APPLE_CERTIFICATE" ]; then
-            echo "::warning::APPLE_CERTIFICATE is not set: the macOS packages will not be signed or notarized"
+            echo "::warning::APPLE_CERTIFICATE is not set: the macOS app will be signed ad hoc and will not be notarized"
             exit 0
           fi
           if { [ -n "$APPLE_ID" ] && [ -n "$APPLE_PASSWORD" ] && [ -n "$APPLE_TEAM_ID" ]; } ||
