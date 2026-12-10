@@ -160,6 +160,7 @@ func TestFileExecStreams(t *testing.T) {
 				t.Error("binary upload changed")
 			}
 		case downloadScript:
+			sendFrame(t, ws, 2, []byte(fmt.Sprintf("octays-size %d\n", len(payload))))
 			if q.Get("stdout") != "true" || q.Get("stdin") != "false" {
 				t.Error("download streams")
 			}
@@ -188,10 +189,10 @@ func TestFileExecStreams(t *testing.T) {
 	if err := client.Upload(ctx, sidecar, src, remote); err != nil {
 		t.Fatal(err)
 	}
-	if err := client.Download(ctx, sidecar, remote, dst); err != nil {
+	if err := client.Download(ctx, sidecar, remote, dst, nil); err != nil {
 		t.Fatal(err)
 	}
-	if err := client.Download(ctx, sidecar, "/partial", dst); err == nil {
+	if err := client.Download(ctx, sidecar, "/partial", dst, nil); err == nil {
 		t.Fatal("short download accepted")
 	}
 	if got, err := os.ReadFile(dst); err != nil || !bytes.Equal(got, payload) {
@@ -223,11 +224,14 @@ func TestTransferScripts(t *testing.T) {
 	if _, _, err := run(uploadScript, data[:2], "4"); err == nil {
 		t.Fatal("partial upload committed")
 	}
-	if got, msg, err := run(downloadScript, nil); err != nil || msg != "octays-ok 4" || !bytes.Equal(got, data) {
+	if got, msg, err := run(downloadScript, nil); err != nil || msg != "octays-size 4\noctays-ok 4" || !bytes.Equal(got, data) {
 		t.Fatalf("download: %x %q %v", got, msg, err)
 	}
 	if _, msg, err := run(uploadScript, nil, "0"); err != nil || msg != "octays-ok 0" {
 		t.Fatalf("empty file: %q %v", msg, err)
+	}
+	if got, msg, err := run(downloadScript, nil); err != nil || msg != "octays-size 0\noctays-ok 0" || len(got) != 0 {
+		t.Fatalf("empty download: %x %q %v", got, msg, err)
 	}
 	if entries, err := os.ReadDir(dir); err != nil || len(entries) != 1 {
 		t.Fatalf("staging: %v %v", entries, err)

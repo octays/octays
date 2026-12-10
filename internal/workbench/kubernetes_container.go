@@ -3,6 +3,7 @@ package workbench
 import (
 	"context"
 	"errors"
+	"fmt"
 	"path"
 
 	"github.com/vivaui/viva/app"
@@ -26,6 +27,7 @@ func (k *kubeWorkspace) target() (kube.Target, bool) {
 
 func (k *kubeWorkspace) clearTransfer() {
 	k.transferJob.stop()
+	k.downloadProgress = nil
 	k.transferred = false
 }
 func (k *kubeWorkspace) clearContainer() {
@@ -105,13 +107,17 @@ func (s *State) transferKubeFile(k *kubeWorkspace, upload bool) {
 	k.clearTransfer()
 	store := s.secrets.vault
 	profile := k.profile
+	if !upload {
+		k.downloadProgress = kube.NewDownloadProgress(s.options.Invalidate)
+	}
+	progress := k.downloadProgress
 	startKubeJob(&k.transferJob, s.options.Invalidate, func(ctx context.Context) (struct{}, error) {
 		client, err := profile.connect(store)
 		if err == nil {
 			if upload {
 				err = client.Upload(ctx, t, local, remote)
 			} else {
-				err = client.Download(ctx, t, remote, local)
+				err = client.Download(ctx, t, remote, local, progress)
 			}
 		}
 		return struct{}{}, err
@@ -134,7 +140,18 @@ func (s *State) declareKubeFileActions(c ui.C, k *kubeWorkspace) {
 			ui.Button(c, m.CancelTransfer).Small().Hit(hitKubeCancelTransfer, m.CancelTransfer)
 		}
 	})
-	s.kubeJobStatus(c, &k.transferJob)
+	if busy && k.downloadProgress != nil {
+		done, size := k.downloadProgress.Snapshot()
+		fraction := min(progressFraction(done, size), 1)
+		bar := ui.Progress(c, fraction).Height(8).FillWidth().Label(m.Download)
+		if size < 0 {
+			bar.Indeterminate()
+		} else {
+			ui.Text(c, fmt.Sprintf(m.DownloadProgressFmt, formatBytes(done), formatBytes(size), int(fraction*100))).Color(s.pal.muted)
+		}
+	} else {
+		s.kubeJobStatus(c, &k.transferJob)
+	}
 	if k.transferred {
 		ui.Text(c, m.Transferred).Color(s.pal.muted)
 	}

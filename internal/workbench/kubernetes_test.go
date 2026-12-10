@@ -441,9 +441,12 @@ func TestKubernetesExecOnlyAcrossClusters(t *testing.T) {
 					if cluster != "west" || q.Get("stdout") != "true" {
 						t.Error("wrong download destination")
 					}
+					ws.WriteMessage(websocket.BinaryMessage, append([]byte{2}, []byte("octays-si")...))
+					ws.WriteMessage(websocket.BinaryMessage, append([]byte{2}, []byte("ze 3\n")...))
+					ws.WriteMessage(websocket.BinaryMessage, []byte{1, 0})
 					close(started)
 					<-release
-					ws.WriteMessage(websocket.BinaryMessage, []byte{1, 0, 1, 255})
+					ws.WriteMessage(websocket.BinaryMessage, []byte{1, 1, 255})
 					ws.WriteMessage(websocket.BinaryMessage, append([]byte{2}, []byte("octays-ok 3\n")...))
 				}
 				ws.WriteMessage(websocket.BinaryMessage, append([]byte{3}, []byte(`{"status":"Success"}`)...))
@@ -484,6 +487,17 @@ func TestKubernetesExecOnlyAcrossClusters(t *testing.T) {
 	case <-started:
 	case <-time.After(4 * time.Second):
 		t.Fatal("download never started")
+	}
+	waitFor(t, s, func() bool {
+		done, size := west.downloadProgress.Snapshot()
+		return done == 1 && size == 3
+	})
+	var canvas gfx.Canvas
+	s.Paint(&canvas, gfx.Size{Width: 1400, Height: 900})
+	if !slices.ContainsFunc(canvas.Hits(), func(h gfx.Hit) bool {
+		return h.Role == gfx.RoleProgressBar && h.Label == s.messages.Kubernetes.Download && h.Range.Set && h.Range.Now > 33 && h.Range.Now < 34
+	}) {
+		t.Fatal("partial download did not render its progress")
 	}
 	eastIndex := slices.IndexFunc(c.clusters, func(k *kubeWorkspace) bool { return k != west })
 	s.Click(hitKubeCluster.At(eastIndex))

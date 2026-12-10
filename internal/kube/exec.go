@@ -81,21 +81,44 @@ cat > "$tmp"
 mv -f "$tmp" "$dst"
 printf 'octays-ok %s\n' "$2" >&2`
 
-const downloadScript = `[ -f "$1" ] || { echo "expected a regular file" >&2; exit 1; }; size=$(wc -c < "$1") && cat "$1" && printf 'octays-ok %d\n' "$size" >&2`
+const downloadScript = `set -eu
+[ -f "$1" ] || { echo "expected a regular file" >&2; exit 1; }
+size=$(wc -c < "$1")
+printf 'octays-size %d\n' "$size" >&2
+cat "$1"
+printf 'octays-ok %d\n' "$size" >&2`
 
 type boundedDiagnostic struct {
-	mu  sync.Mutex
-	buf bytes.Buffer
+	mu     sync.Mutex
+	buf    bytes.Buffer
+	onSize func(int64)
 }
 
 func (d *boundedDiagnostic) Write(b []byte) (int, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	d.buf.Write(b[:min(len(b), 4096-d.buf.Len())])
+	if d.onSize == nil {
+		return len(b), nil
+	}
+	if end := bytes.IndexByte(d.buf.Bytes(), '\n'); end >= 0 {
+		if size, ok := transferSize(string(d.buf.Bytes()[:end]), "octays-size "); ok {
+			d.buf.Next(end + 1)
+			d.onSize(size)
+		}
+		d.onSize = nil
+	}
 	return len(b), nil
 }
-func (c *Client) fileStream(ctx context.Context, t Target, args []string, stdin io.Reader, stdout io.Writer) (int64, error) {
-	var diagnostic boundedDiagnostic
+
+func transferSize(line, prefix string) (int64, bool) {
+	value, ok := strings.CutPrefix(line, prefix)
+	size, err := strconv.ParseInt(value, 10, 64)
+	return size, ok && err == nil && size >= 0
+}
+
+func (c *Client) fileStream(ctx context.Context, t Target, args []string, stdin io.Reader, stdout io.Writer, onSize func(int64)) (int64, error) {
+	diagnostic := boundedDiagnostic{onSize: onSize}
 	err := c.exec(ctx, t, args, remotecommand.StreamOptions{Stdin: stdin, Stdout: stdout, Stderr: &diagnostic})
 	diagnostic.mu.Lock()
 	defer diagnostic.mu.Unlock()
@@ -106,8 +129,8 @@ func (c *Client) fileStream(ctx context.Context, t Target, args []string, stdin 
 		}
 		return 0, err
 	}
-	size, err := strconv.ParseInt(strings.TrimPrefix(msg, "octays-ok "), 10, 64)
-	if !strings.HasPrefix(msg, "octays-ok ") || err != nil || size < 0 {
+	size, ok := transferSize(msg, "octays-ok ")
+	if !ok {
 		return 0, errors.New("missing transfer completion from container")
 	}
 	return size, nil
@@ -143,14 +166,14 @@ func (c *Client) Upload(ctx context.Context, t Target, local, remote string) err
 	if !stat.Mode().IsRegular() {
 		return errors.New("select a regular file to upload")
 	}
-	sent, err := c.fileStream(ctx, t, []string{"/bin/sh", "-c", uploadScript, "sh", remote, strconv.FormatInt(stat.Size(), 10)}, file, nil)
+	sent, err := c.fileStream(ctx, t, []string{"/bin/sh", "-c", uploadScript, "sh", remote, strconv.FormatInt(stat.Size(), 10)}, file, nil, nil)
 	if err == nil && sent != stat.Size() {
 		return errors.New("incomplete upload")
 	}
 	return err
 }
 
-func (c *Client) Download(ctx context.Context, t Target, remote, local string) error {
+func (c *Client) Download(ctx context.Context, t Target, remote, local string, progress *DownloadProgress) error {
 	if err := validateFilePath(remote); err != nil {
 		return err
 	}
@@ -161,8 +184,8 @@ func (c *Client) Download(ctx context.Context, t Target, remote, local string) e
 	defer os.Remove(file.Name())
 	// client-go's remotecommand can log an output writer error without
 	// returning it. Record it before committing the staged file.
-	out := &fileSink{file: file}
-	size, err := c.fileStream(ctx, t, []string{"/bin/sh", "-c", downloadScript, "sh", remote}, nil, out)
+	out := &fileSink{file: file, progress: progress}
+	size, err := c.fileStream(ctx, t, []string{"/bin/sh", "-c", downloadScript, "sh", remote}, nil, out, progress.setSize)
 	out.mu.Lock()
 	defer out.mu.Unlock()
 	if err := errors.Join(err, out.err, file.Close(), ctx.Err()); err != nil {
@@ -175,10 +198,11 @@ func (c *Client) Download(ctx context.Context, t Target, remote, local string) e
 }
 
 type fileSink struct {
-	file *os.File
-	mu   sync.Mutex
-	n    int64
-	err  error
+	file     *os.File
+	progress *DownloadProgress
+	mu       sync.Mutex
+	n        int64
+	err      error
 }
 
 func (s *fileSink) Write(b []byte) (int, error) {
@@ -186,6 +210,10 @@ func (s *fileSink) Write(b []byte) (int, error) {
 	defer s.mu.Unlock()
 	n, err := s.file.Write(b)
 	s.n += int64(n)
+	if s.progress != nil && n > 0 {
+		s.progress.done.Store(s.n)
+		s.progress.notify()
+	}
 	if err != nil {
 		s.err = err
 	}

@@ -5,7 +5,7 @@
 [app]
 name = "Octays"
 id = "dev.octays.app"
-version = "0.5.2"
+version = "0.5.3"
 executable = "octays"
 package = "./cmd/octays"
 icon = "assets/icon.png"

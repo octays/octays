@@ -134,6 +134,7 @@ type kubeWorkspace struct {
 	nsPicker                   kubeNamespacePicker
 	allNamespaces              bool
 	transferJob                kubeJob
+	downloadProgress           *kube.DownloadProgress
 	filePath                   kubeInput
 	transferred                bool
 	page                       kube.Page

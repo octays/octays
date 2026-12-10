@@ -12,7 +12,7 @@ type KubernetesMessages struct {
 	NewCluster, FirstCluster, EmptyHint, Import, ConfigSource, DefaultSource, Browse, FilesCount, CustomCA               string
 	ClusterName, Server, CAFile, ChooseCA, ChooseToken, PasteToken, AddCluster                                           string
 	NeedName, NeedHTTPS, NeedNamespace, NeedToken, NeedCAPath                                                            string
-	Terminal, FilePath, Upload, Download, CancelTransfer, Transferred                                                    string
+	Terminal, FilePath, Upload, Download, CancelTransfer, Transferred, DownloadProgressFmt                               string
 	Clusters, Remove, Alias, Rename, SaveAlias                                                                           string
 	Resource, Name, Get, Forbidden                                                                                       string
 	Default, Open, Trust, Context, Namespace, Load, Next, Empty, Loading                                                 string
@@ -46,7 +46,8 @@ var englishKubernetes = KubernetesMessages{
 	NewCluster:       "Add cluster", FirstCluster: "Connect your first cluster", EmptyHint: "Use a local kubeconfig or an API server token.", Import: "Import clusters", ConfigSource: "Configuration file", DefaultSource: "Default kubeconfig", Browse: "Choose files…", FilesCount: "%d files selected", CustomCA: "Custom CA certificate",
 	ClusterName: "Cluster name", Server: "API server", CAFile: "CA certificate path (optional)", ChooseCA: "Choose CA file", ChooseToken: "Choose token file", PasteToken: "Enter token", AddCluster: "Save cluster", NeedName: "Enter a cluster name.", NeedHTTPS: "Enter an HTTPS API server URL without credentials, query or fragment.", NeedNamespace: "Enter a valid namespace.", NeedToken: "Enter the token value or select a local token file.", NeedCAPath: "Choose a CA certificate or enter its absolute path.",
 	Terminal: "Terminal", FilePath: "Absolute container file path", Upload: "Upload", Download: "Download", CancelTransfer: "Cancel", Transferred: "Transfer complete.",
-	Alias: "Display name", Rename: "Rename", SaveAlias: "Save name", Clusters: "Clusters", Remove: "Remove from workspace", Resource: "Resource", Name: "Resource name", Get: "Get by name", Forbidden: "Access denied for this request.",
+	DownloadProgressFmt: "Downloaded %s / %s (%d%%)",
+	Alias:               "Display name", Rename: "Rename", SaveAlias: "Save name", Clusters: "Clusters", Remove: "Remove from workspace", Resource: "Resource", Name: "Resource name", Get: "Get by name", Forbidden: "Access denied for this request.",
 	Default: "Use default kubeconfig", Open: "Add kubeconfig files", Trust: "Choose a trusted kubeconfig. Its authentication settings can run local programs.",
 	Context: "Context", Namespace: "Namespace", Load: "Load list", Next: "Next page", Empty: "No matching resources in this namespace.", Loading: "Loading…",
 	Pod: "Pod", Status: "Status", Ready: "Ready", Restarts: "Restarts", Container: "Container", Previous: "Previous logs",
@@ -79,7 +80,8 @@ var chineseKubernetes = KubernetesMessages{
 	NewCluster:       "添加集群", FirstCluster: "连接第一个集群", EmptyHint: "使用本地 kubeconfig 或 API Server 的访问令牌连接。", Import: "导入集群", ConfigSource: "配置文件", DefaultSource: "默认 kubeconfig", Browse: "选择文件…", FilesCount: "已选 %d 个文件", CustomCA: "自定义 CA 证书",
 	ClusterName: "集群名称", Server: "API Server 地址", CAFile: "CA 证书路径（可选）", ChooseCA: "选择 CA 文件", ChooseToken: "选择 Token 文件", PasteToken: "输入 Token", AddCluster: "保存集群", NeedName: "请输入集群名称。", NeedHTTPS: "请输入 HTTPS API Server 地址，地址中不能包含凭据、查询参数或片段。", NeedNamespace: "请输入有效的命名空间。", NeedToken: "请输入 Token 值或选择本地 Token 文件。", NeedCAPath: "请选择 CA 证书或输入其绝对路径。",
 	Terminal: "终端", FilePath: "容器内文件的绝对路径（含文件名）", Upload: "上传", Download: "下载", CancelTransfer: "取消", Transferred: "文件传输完成。",
-	Alias: "集群显示名称", Rename: "重命名", SaveAlias: "保存名称", Clusters: "集群", Remove: "从工作区移除", Resource: "资源类型", Name: "资源名称", Get: "按名称读取", Forbidden: "当前身份无权执行此请求。",
+	DownloadProgressFmt: "已下载 %s / %s（%d%%）",
+	Alias:               "集群显示名称", Rename: "重命名", SaveAlias: "保存名称", Clusters: "集群", Remove: "从工作区移除", Resource: "资源类型", Name: "资源名称", Get: "按名称读取", Forbidden: "当前身份无权执行此请求。",
 	Default: "使用默认配置", Open: "添加 kubeconfig 文件", Trust: "请选择可信的 kubeconfig，其认证配置可以运行本地程序。",
 	Context: "集群上下文", Namespace: "命名空间", Load: "加载列表", Next: "下一页", Empty: "此命名空间内没有该类型的资源。", Loading: "加载中…",
 	Pod: "Pod", Status: "状态", Ready: "就绪", Restarts: "重启次数", Container: "容器", Previous: "上一次日志",
@@ -112,7 +114,8 @@ var traditionalKubernetes = KubernetesMessages{
 	NewCluster:       "加入叢集", FirstCluster: "連接第一個叢集", EmptyHint: "使用本機 kubeconfig 或 API Server 的存取權杖連線。", Import: "匯入叢集", ConfigSource: "設定檔", DefaultSource: "預設 kubeconfig", Browse: "選擇檔案…", FilesCount: "已選 %d 個檔案", CustomCA: "自訂 CA 憑證",
 	ClusterName: "叢集名稱", Server: "API Server 位址", CAFile: "CA 憑證路徑（選填）", ChooseCA: "選擇 CA 檔案", ChooseToken: "選擇 Token 檔案", PasteToken: "輸入 Token", AddCluster: "儲存叢集", NeedName: "請輸入叢集名稱。", NeedHTTPS: "請輸入 HTTPS API Server 位址，位址中不能包含憑證、查詢參數或片段。", NeedNamespace: "請輸入有效的命名空間。", NeedToken: "請輸入 Token 值或選擇本機 Token 檔案。", NeedCAPath: "請選擇 CA 憑證或輸入其絕對路徑。",
 	Terminal: "終端機", FilePath: "容器內檔案的絕對路徑（含檔名）", Upload: "上傳", Download: "下載", CancelTransfer: "取消", Transferred: "檔案傳輸完成。",
-	Alias: "叢集顯示名稱", Rename: "重新命名", SaveAlias: "儲存名稱", Clusters: "叢集", Remove: "從工作區移除", Resource: "資源類型", Name: "資源名稱", Get: "依名稱讀取", Forbidden: "目前身分無權執行此請求。",
+	DownloadProgressFmt: "已下載 %s / %s（%d%%）",
+	Alias:               "叢集顯示名稱", Rename: "重新命名", SaveAlias: "儲存名稱", Clusters: "叢集", Remove: "從工作區移除", Resource: "資源類型", Name: "資源名稱", Get: "依名稱讀取", Forbidden: "目前身分無權執行此請求。",
 	Default: "使用預設設定", Open: "加入 kubeconfig 檔案", Trust: "請選擇可信的 kubeconfig，其驗證設定可以執行本機程式。",
 	Context: "叢集上下文", Namespace: "命名空間", Load: "載入清單", Next: "下一頁", Empty: "此命名空間內沒有這類資源。", Loading: "載入中…",
 	Pod: "Pod", Status: "狀態", Ready: "就緒", Restarts: "重新啟動次數", Container: "容器", Previous: "上一次日誌",
