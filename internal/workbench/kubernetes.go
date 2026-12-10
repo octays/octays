@@ -443,7 +443,7 @@ func (state *State) declareKubernetes(c ui.C) {
 		ui.Row(c).FillWidth().Grow(1).Gap(12).Children(func() {
 			ui.Column(c).Width(min(200, state.catalogSectionBounds().Width*.23)).FillHeight().Pad(8).Radius(8).Background(state.pal.surface).Border(1, state.pal.line).Gap(5).Children(func() {
 				ui.Text(c, m.Clusters).Weight(gfx.WeightSemibold)
-				ui.Scroll(c).FillWidth().Height(min(float32(48*len(catalog.clusters)), 120)).Scrollbars().Children(func() {
+				ui.Scroll(c).FillWidth().Grow(1).Basis(0).Scrollbars().Children(func() {
 					for i, cluster := range catalog.clusters {
 						title := cluster.profile.title()
 						button := ui.Button(c, title).Ghost().Hit(hitKubeCluster.At(i), title).FillWidth().Height(46)
@@ -463,38 +463,40 @@ func (state *State) declareKubernetes(c ui.C) {
 						})
 					}
 				})
-				ui.Text(c, m.Resource).Color(state.pal.muted).FontSize(11).MarginSides(8, 0, 2, 4)
-				ui.Scroll(c).FillWidth().Grow(1).Scrollbars().Children(func() {
-					for i, title := range m.Sections {
-						btn := ui.Button(c, title).Ghost().Hit(hitKubeSection.At(i), title).FillWidth().Height(30)
-						btn.Children(func() {
-							row := ui.Row(c).Fill().PadX(8).Gap(8).Items(ui.Center).Radius(5)
-							active := catalog.active != nil && kubeSection(catalog.active.resource) == i
-							if active {
-								row.Background(state.pal.accentSoft)
-							}
-							row.Children(func() {
-								ui.Icon(c, lucideIcons[[...]uint8{iconDocker, iconGlobe, iconSliders, iconHardDrive, iconKey, iconHosts}[i]]).Size(14, 14).Color(state.pal.muted)
-								ui.Text(c, title).FontSize(13).Grow(1).Ellipsis()
-								if i == kubeSection("nodes") && catalog.active != nil {
-									icon := iconChevronRight
-									if catalog.active.clusterNavOpen {
-										icon = iconChevronDown
-									}
-									ui.Icon(c, lucideIcons[icon]).Size(12, 12)
+				ui.Column(c).FillWidth().HeightPercent(40).Shrink(0).Gap(5).Children(func() {
+					ui.Text(c, m.Resource).Color(state.pal.muted).FontSize(11).MarginSides(8, 0, 2, 4)
+					ui.Scroll(c).FillWidth().Grow(1).Scrollbars().Children(func() {
+						for i, title := range m.Sections {
+							btn := ui.Button(c, title).Ghost().Hit(hitKubeSection.At(i), title).FillWidth().Height(30)
+							btn.Children(func() {
+								row := ui.Row(c).Fill().PadX(8).Gap(8).Items(ui.Center).Radius(5)
+								active := catalog.active != nil && kubeSection(catalog.active.resource) == i
+								if active {
+									row.Background(state.pal.accentSoft)
 								}
+								row.Children(func() {
+									ui.Icon(c, lucideIcons[[...]uint8{iconDocker, iconGlobe, iconSliders, iconHardDrive, iconKey, iconHosts}[i]]).Size(14, 14).Color(state.pal.muted)
+									ui.Text(c, title).FontSize(13).Grow(1).Ellipsis()
+									if i == kubeSection("nodes") && catalog.active != nil {
+										icon := iconChevronRight
+										if catalog.active.clusterNavOpen {
+											icon = iconChevronDown
+										}
+										ui.Icon(c, lucideIcons[icon]).Size(12, 12)
+									}
+								})
 							})
-						})
-						if i == kubeSection("nodes") && catalog.active != nil && catalog.active.clusterNavOpen {
-							for _, kind := range kube.Catalog[i] {
-								label := kube.Label(kind.Name)
-								btn := ui.Button(c, label).Small().Hit(hitKubeResource.At(slices.Index(kubeResources, kind.Name)), label).FillWidth().Height(26)
-								if kind.Name != catalog.active.resource {
-									btn.Ghost()
+							if i == kubeSection("nodes") && catalog.active != nil && catalog.active.clusterNavOpen {
+								for _, kind := range kube.Catalog[i] {
+									label := kube.Label(kind.Name)
+									btn := ui.Button(c, label).Small().Hit(hitKubeResource.At(slices.Index(kubeResources, kind.Name)), label).FillWidth().Height(26)
+									if kind.Name != catalog.active.resource {
+										btn.Ghost()
+									}
 								}
 							}
 						}
-					}
+					})
 				})
 			})
 			if k := catalog.active; k != nil {
