@@ -1,6 +1,7 @@
 package i18n
 
 type KubernetesMessages struct {
+	PickLookupScope, SearchName, NoNameMatch                                                                             string
 	RestartPod, ConfirmRestartPod, RestartRequested, RestartTargetChanged                                                string
 	EditConnection, KeepToken, ConnectionChanged, DuplicateConnection, AliasHint, ContextNames, PasteConfig, EnterConfig string
 	CommitCreate, CommitEdit, WriteSuccess                                                                               string
@@ -41,9 +42,11 @@ var englishKubernetes = KubernetesMessages{
 	LimitedScope:     "Showing resources available to this account in known namespaces.",
 	NamespaceLimited: "Type a known namespace to open it.",
 	AllWorkloads:     "All workloads",
-	Sections:         [6]string{"Workloads", "Networking", "Configuration", "Storage", "Access control", "Cluster"},
-	ClusterActions:   "Cluster actions",
-	NewCluster:       "Add cluster", FirstCluster: "Connect your first cluster", EmptyHint: "Use a local kubeconfig or an API server token.", Import: "Import clusters", ConfigSource: "Configuration file", DefaultSource: "Default kubeconfig", Browse: "Choose files…", FilesCount: "%d files selected", CustomCA: "Custom CA certificate",
+	PickLookupScope:  "Select a matching row, or choose a specific resource type and namespace to look up the name.",
+	SearchName:       "Search name or namespace/name", NoNameMatch: "No matching resources in the browsed list.",
+	Sections:       [6]string{"Workloads", "Networking", "Configuration", "Storage", "Access control", "Cluster"},
+	ClusterActions: "Cluster actions",
+	NewCluster:     "Add cluster", FirstCluster: "Connect your first cluster", EmptyHint: "Use a local kubeconfig or an API server token.", Import: "Import clusters", ConfigSource: "Configuration file", DefaultSource: "Default kubeconfig", Browse: "Choose files…", FilesCount: "%d files selected", CustomCA: "Custom CA certificate",
 	ClusterName: "Cluster name", Server: "API server", CAFile: "CA certificate path (optional)", ChooseCA: "Choose CA file", ChooseToken: "Choose token file", PasteToken: "Enter token", AddCluster: "Save cluster", NeedName: "Enter a cluster name.", NeedHTTPS: "Enter an HTTPS API server URL without credentials, query or fragment.", NeedNamespace: "Enter a valid namespace.", NeedToken: "Enter the token value or select a local token file.", NeedCAPath: "Choose a CA certificate or enter its absolute path.",
 	Terminal: "Terminal", FilePath: "Absolute container file path", Upload: "Upload", Download: "Download", CancelTransfer: "Cancel", Transferred: "Transfer complete.",
 	DownloadProgressFmt: "Downloaded %s / %s (%d%%)",
@@ -75,9 +78,11 @@ var chineseKubernetes = KubernetesMessages{
 	LimitedScope:     "仅展示已知命名空间中当前账号可读取的资源。",
 	NamespaceLimited: "可输入已知命名空间名称访问。",
 	AllWorkloads:     "全部工作负载",
-	Sections:         [6]string{"工作负载", "网络", "配置", "存储", "访问控制", "集群资源"},
-	ClusterActions:   "集群操作",
-	NewCluster:       "添加集群", FirstCluster: "连接第一个集群", EmptyHint: "使用本地 kubeconfig 或 API Server 的访问令牌连接。", Import: "导入集群", ConfigSource: "配置文件", DefaultSource: "默认 kubeconfig", Browse: "选择文件…", FilesCount: "已选 %d 个文件", CustomCA: "自定义 CA 证书",
+	PickLookupScope:  "请选择匹配的列表项，或选定具体的资源类型和命名空间后按名称读取。",
+	SearchName:       "搜索名称或命名空间/名称", NoNameMatch: "当前资源列表中没有匹配项。",
+	Sections:       [6]string{"工作负载", "网络", "配置", "存储", "访问控制", "集群资源"},
+	ClusterActions: "集群操作",
+	NewCluster:     "添加集群", FirstCluster: "连接第一个集群", EmptyHint: "使用本地 kubeconfig 或 API Server 的访问令牌连接。", Import: "导入集群", ConfigSource: "配置文件", DefaultSource: "默认 kubeconfig", Browse: "选择文件…", FilesCount: "已选 %d 个文件", CustomCA: "自定义 CA 证书",
 	ClusterName: "集群名称", Server: "API Server 地址", CAFile: "CA 证书路径（可选）", ChooseCA: "选择 CA 文件", ChooseToken: "选择 Token 文件", PasteToken: "输入 Token", AddCluster: "保存集群", NeedName: "请输入集群名称。", NeedHTTPS: "请输入 HTTPS API Server 地址，地址中不能包含凭据、查询参数或片段。", NeedNamespace: "请输入有效的命名空间。", NeedToken: "请输入 Token 值或选择本地 Token 文件。", NeedCAPath: "请选择 CA 证书或输入其绝对路径。",
 	Terminal: "终端", FilePath: "容器内文件的绝对路径（含文件名）", Upload: "上传", Download: "下载", CancelTransfer: "取消", Transferred: "文件传输完成。",
 	DownloadProgressFmt: "已下载 %s / %s（%d%%）",
@@ -109,9 +114,11 @@ var traditionalKubernetes = KubernetesMessages{
 	LimitedScope:     "僅顯示已知命名空間中目前帳號可讀取的資源。",
 	NamespaceLimited: "可輸入已知命名空間名稱存取。",
 	AllWorkloads:     "所有工作負載",
-	Sections:         [6]string{"工作負載", "網路", "設定", "儲存", "存取控制", "叢集資源"},
-	ClusterActions:   "叢集操作",
-	NewCluster:       "加入叢集", FirstCluster: "連接第一個叢集", EmptyHint: "使用本機 kubeconfig 或 API Server 的存取權杖連線。", Import: "匯入叢集", ConfigSource: "設定檔", DefaultSource: "預設 kubeconfig", Browse: "選擇檔案…", FilesCount: "已選 %d 個檔案", CustomCA: "自訂 CA 憑證",
+	PickLookupScope:  "請選取相符的清單項目，或選定具體的資源類型和命名空間後依名稱讀取。",
+	SearchName:       "搜尋名稱或命名空間/名稱", NoNameMatch: "目前資源清單中沒有相符項目。",
+	Sections:       [6]string{"工作負載", "網路", "設定", "儲存", "存取控制", "叢集資源"},
+	ClusterActions: "叢集操作",
+	NewCluster:     "加入叢集", FirstCluster: "連接第一個叢集", EmptyHint: "使用本機 kubeconfig 或 API Server 的存取權杖連線。", Import: "匯入叢集", ConfigSource: "設定檔", DefaultSource: "預設 kubeconfig", Browse: "選擇檔案…", FilesCount: "已選 %d 個檔案", CustomCA: "自訂 CA 憑證",
 	ClusterName: "叢集名稱", Server: "API Server 位址", CAFile: "CA 憑證路徑（選填）", ChooseCA: "選擇 CA 檔案", ChooseToken: "選擇 Token 檔案", PasteToken: "輸入 Token", AddCluster: "儲存叢集", NeedName: "請輸入叢集名稱。", NeedHTTPS: "請輸入 HTTPS API Server 位址，位址中不能包含憑證、查詢參數或片段。", NeedNamespace: "請輸入有效的命名空間。", NeedToken: "請輸入 Token 值或選擇本機 Token 檔案。", NeedCAPath: "請選擇 CA 憑證或輸入其絕對路徑。",
 	Terminal: "終端機", FilePath: "容器內檔案的絕對路徑（含檔名）", Upload: "上傳", Download: "下載", CancelTransfer: "取消", Transferred: "檔案傳輸完成。",
 	DownloadProgressFmt: "已下載 %s / %s（%d%%）",

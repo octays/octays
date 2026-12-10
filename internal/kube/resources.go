@@ -2,7 +2,6 @@ package kube
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"slices"
 	"strings"
@@ -12,7 +11,6 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime/schema"
-	"k8s.io/apimachinery/pkg/util/validation"
 	"k8s.io/client-go/dynamic"
 )
 
@@ -83,9 +81,6 @@ func (c *Client) readDynamic(ctx context.Context, ns string, r Resource, name, c
 		return item
 	}
 	if name != "" {
-		if len(validation.IsDNS1123Subdomain(name)) != 0 {
-			return Page{}, errors.New("invalid resource name")
-		}
 		obj, err := client.Get(ctx, name, metav1.GetOptions{})
 		if err != nil {
 			return Page{}, err

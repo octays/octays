@@ -121,6 +121,9 @@ type kubeWorkspace struct {
 	groupScope                 kube.Row
 	branches                   map[string]*kubeBranch
 	childRows                  []kubeTreeItem
+	query, matchesQuery        string
+	matches                    []kube.Row
+	earlierRows                []kube.Row
 	clusterNavOpen             bool
 	rename                     bool
 	alias                      kubeInput
@@ -157,6 +160,7 @@ func (k *kubeWorkspace) stop() {
 func (k *kubeWorkspace) stopReads() {
 	for uid, b := range k.branches {
 		if b.job.done != nil {
+			k.matchesQuery = ""
 			b.job.stop()
 			delete(k.branches, uid)
 		}
@@ -195,13 +199,14 @@ func (k *kubeWorkspace) clearLog() {
 	k.selection = ui.TextSelectionState{}
 }
 func (k *kubeWorkspace) clearDetail() {
-	k.groupScope = kube.Row{}
 	k.detailJob.stop()
 	k.clearContainer()
 	k.selected = kube.Row{}
 	k.container.SetText("")
 }
 func (k *kubeWorkspace) clearList() {
+	k.query, k.matches, k.earlierRows = "", nil, nil
+	k.groupScope = kube.Row{}
 	k.writeNotice = ""
 	k.clearBranches()
 	k.started = false
@@ -225,21 +230,21 @@ func (state *State) readKubeResource(named, next bool) {
 	if next {
 		previous = k.page
 	}
+	extend := next && k.query != ""
 	job := &k.listJob
 	var custom *kube.Resource
 	name := ""
 	if named {
-		ns, name = k.objectName()
-		if resource == "workloads" || k.selected.Resource != "" {
-			custom = k.selected.Custom
-			resource = k.selected.Resource
-		}
-		if name == "" || resource == "" || (ns == "" && !kube.ClusterScoped(resource) && (custom == nil || !custom.Cluster)) {
+		target, ok := k.namedTarget()
+		if !ok {
 			return
 		}
+		ns, name, resource, custom = target.Namespace, target.Name, target.Resource, target.Custom
 		job = &k.detailJob
 	} else if !next {
 		k.started = true
+		k.earlierRows = nil
+		k.clearBranches()
 		k.page = kube.Page{}
 		k.listed = false
 	}
@@ -270,21 +275,33 @@ func (state *State) readKubeResource(named, next bool) {
 			}
 			return
 		}
-		k.clearBranches()
+		if next {
+			if extend {
+				page.Rows = append(previous.Rows, page.Rows...)
+			} else {
+				k.earlierRows = append(k.earlierRows, previous.Rows...)
+			}
+			page.Partial = page.Partial || previous.Partial || previous.Scoped != nil
+		}
 		k.page = page
+		k.matchesQuery = ""
 		k.listed = true
 	})
 }
 
 func (k *kubeWorkspace) selectRow(row kube.Row) {
-	k.groupScope = kube.Row{}
+	if row.Resource != k.groupScope.KindGroup || row.Namespace != k.groupScope.Namespace {
+		k.groupScope = kube.Row{}
+	}
 	k.detailJob.stop()
-	if k.name.value() != row.Name || k.selected.Namespace != row.Namespace || k.selected.Resource != row.Resource || k.selected.UID != row.UID {
+	if k.selected.Name != row.Name || k.selected.Namespace != row.Namespace || k.selected.Resource != row.Resource || k.selected.UID != row.UID {
 		k.clearContainer()
 		k.container.SetText("")
 	}
 	k.selected = row
-	k.name.SetText(row.Name)
+	if k.query == "" {
+		k.name.SetText(row.Name)
+	}
 	if len(row.Containers) > 0 && !slices.Contains(row.Containers, k.container.value()) {
 		k.container.SetText(row.Containers[0])
 		k.clearContainer()
@@ -340,7 +357,7 @@ func (state *State) clickKubernetes(id gfx.ID) bool {
 		state.readKubeResource(false, false)
 		state.save()
 	case hitKubeNext:
-		if k.page.HasNext() {
+		if k.page.HasNext() && k.listJob.done == nil {
 			state.readKubeResource(false, true)
 		}
 	case hitKubeGet:
@@ -374,6 +391,10 @@ func (state *State) clickKubernetes(id gfx.ID) bool {
 		}
 		if i, ok := id.In(hitKubeChild); ok && i >= 0 && i < len(k.childRows) {
 			state.selectKubeItem(k, k.childRows[i])
+			return true
+		}
+		if i, ok := id.In(hitKubeMatch); ok && i >= 0 && i < len(k.matches) {
+			k.selectRow(k.matches[i])
 			return true
 		}
 		if i, ok := id.In(hitKubeRow); ok && i >= 0 && i < len(k.page.Rows) {
@@ -536,7 +557,7 @@ func (state *State) declareKubeCluster(c ui.C, k *kubeWorkspace) {
 			ui.Button(c, m.NewObject).Small().Icon(lucideIcons[iconPlus]).Hit(hitKubeCreate, m.NewObject)
 			ui.Button(c, m.Load).Icon(lucideIcons[iconRefresh]).Ghost().IconOnly().Tooltip(m.Load).Hit(hitKubeList, m.Load)
 			if k.page.HasNext() {
-				ui.Button(c, m.Next).Small().Hit(hitKubeNext, m.Next)
+				ui.Button(c, m.Next).Small().Hit(hitKubeNext, m.Next).Disabled(k.listJob.done != nil)
 			}
 		})
 		if k.nsPicker.job.err != nil && !kube.ClusterScoped(k.resource) {
@@ -559,7 +580,8 @@ func (state *State) declareKubeCluster(c ui.C, k *kubeWorkspace) {
 		}
 		ui.Row(c).FillWidth().Grow(1).Gap(16).Children(func() {
 			ui.Column(c).Grow(3).Basis(0).Gap(4).Pad(8).Radius(7).Border(1, state.pal.line).Children(func() {
-				if k.listed && len(k.page.Rows) == 0 && !k.page.HasNext() {
+				state.declareKubeLookup(c, k)
+				if k.query == "" && k.listed && len(k.page.Rows) == 0 && !k.page.HasNext() {
 					empty := m.Empty
 					if k.allNamespaces || kube.ClusterScoped(k.resource) {
 						empty = m.EmptyScope
@@ -574,20 +596,15 @@ func (state *State) declareKubeCluster(c ui.C, k *kubeWorkspace) {
 				})
 			})
 			ui.Column(c).Grow(2).Basis(0).Gap(6).Pad(8).Radius(7).Background(state.pal.surface).Children(func() {
-				ui.Row(c).Gap(4).Children(func() {
-					hint := m.Name
-					if k.allNamespaces && !kube.ClusterScoped(k.resource) {
-						hint = m.QualifiedName
-					}
-					field := ui.TextField(c, &k.name.Field, m.Name, hint).Grow(1)
-					if field.Changed() {
-						k.clearDetail()
-					}
-					ns, name := k.objectName()
-					ui.Button(c, m.Get).Hit(hitKubeGet, m.Get).Disabled(name == "" || (ns == "" && !kube.ClusterScoped(k.resource)) || (k.resource == "workloads" && k.selected.Resource == ""))
-				})
 				state.kubeJobStatus(c, &k.detailJob)
 				if k.selected.Name != "" {
+					if k.query != "" {
+						label := k.selected.Name
+						if k.selected.Namespace != "" {
+							label = k.selected.Namespace + "/" + label
+						}
+						ui.Wrap(c, label).Weight(gfx.WeightSemibold)
+					}
 					ui.Row(c).Gap(6).Items(ui.Center).Children(func() {
 						ui.Wrap(c, k.selected.Detail).Grow(1)
 						if k.selected.CanRestartPod() {

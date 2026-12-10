@@ -33,6 +33,7 @@ func treeItem(parent string, row kube.Row) kubeTreeItem {
 }
 
 func (k *kubeWorkspace) clearBranches() {
+	k.matchesQuery = ""
 	for _, b := range k.branches {
 		b.job.stop()
 	}
@@ -48,11 +49,13 @@ func (s *State) selectKubeItem(k *kubeWorkspace, item kubeTreeItem) {
 		k.clearDetail()
 		k.groupScope = row
 		k.name.SetText("")
+		k.query = ""
 	}
 	if item.leaf || !row.Expandable() {
 		return
 	}
 	if k.branches[item.key] != nil {
+		k.matchesQuery = ""
 		for key, b := range k.branches {
 			if key == item.key || strings.HasPrefix(key, item.key+"/") {
 				b.job.stop()
@@ -80,11 +83,18 @@ func (s *State) loadKubeBranch(k *kubeWorkspace, b *kubeBranch, row kube.Row) {
 	}, func(page kube.Page) {
 		page.Rows = append(previous.Rows, page.Rows...)
 		b.page = page
+		k.matchesQuery = ""
 	})
 }
 
 func (s *State) declareKubeTree(c ui.C, k *kubeWorkspace) {
 	k.childRows = k.childRows[:0]
+	if k.query != "" {
+		for i, row := range k.matches {
+			s.declareKubeTreeRow(c, k, kubeTreeItem{row: row, leaf: true}, hitKubeMatch.At(i), 0)
+		}
+		return
+	}
 	for i, r := range k.page.Rows {
 		s.declareKubeBranch(c, k, treeItem("", r), hitKubeRow.At(i), 0)
 	}
@@ -125,7 +135,7 @@ func (state *State) declareKubeTreeRow(c ui.C, k *kubeWorkspace, item kubeTreeIt
 	row := item.row
 	child := depth > 0
 	label := row.Name
-	if (k.allNamespaces || (child && kube.ClusterScoped(k.resource))) && row.Namespace != "" && row.KindGroup == "" {
+	if (k.allNamespaces || ((child || k.query != "") && kube.ClusterScoped(k.resource))) && row.Namespace != "" && row.KindGroup == "" {
 		label = row.Namespace + "/" + label
 	}
 	if k.resource == "workloads" && !child {

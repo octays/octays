@@ -132,6 +132,8 @@ func (s *State) chooseKubeMenu(target kubeMenu, id gfx.ID, container string) {
 		var row kube.Row
 		if index := slices.IndexFunc(k.page.Rows, match); index >= 0 {
 			row = k.page.Rows[index]
+		} else if index := slices.IndexFunc(k.earlierRows, match); index >= 0 {
+			row = k.earlierRows[index]
 		} else {
 			for _, b := range k.branches {
 				if index := slices.IndexFunc(b.page.Rows, match); index >= 0 {

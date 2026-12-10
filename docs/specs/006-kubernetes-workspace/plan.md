@@ -74,7 +74,7 @@ Rancher 下游地址采用 `/k8s/clusters/<id>` 时，未指定命名空间的�
 
 ## 运行与回归验证
 
-用 `make run` 启动应用，在侧栏打开 **Kubernetes**，选择配置。在左栏选择集群和分类，在顶部下拉框选择命名空间和资源类型。更改选择会立即加载，刷新按钮重新请求当前列表。单类列表按 API 的继续令牌分页。已知资源名称时可直接输入名称并点击“按名称读取”。对于由 ReplicaSet（含 Deployment）、StatefulSet、DaemonSet 或 ReplicationController 维护的活动 Pod，右键菜单和详情区提供“重启 Pod”。确认集群和命名空间后，使用当前身份提交一次含 UID 和 resourceVersion 前置条件的驱逐请求，需要目标命名空间中 pods/eviction 的 create 权限。请求遵守 PodDisruptionBudget，受理后可手动刷新查看替代 Pod。
+用 `make run` 启动应用，在侧栏打开 **Kubernetes**，选择配置。在左栏选择集群和分类，在顶部下拉框选择命名空间和资源类型。更改选择会立即加载，刷新按钮重新请求当前列表。单类列表按 API 的继续令牌分页。在列表上方输入名称片段可筛选当前资源类型及已展开分支里的对象；搜索会继续读取当前资源类型的后续页。输入“命名空间/名称片段”可限定命名空间。点击匹配项可查看详情。仅有 get 权限时，选定命名空间和资源类型，输入完整名称并点击“按名称读取”。对于由 ReplicaSet（含 Deployment）、StatefulSet、DaemonSet 或 ReplicationController 维护的活动 Pod，右键菜单和详情区提供“重启 Pod”。确认集群和命名空间后，使用当前身份提交一次含 UID 和 resourceVersion 前置条件的驱逐请求，需要目标命名空间中 pods/eviction 的 create 权限。请求遵守 PodDisruptionBudget，受理后可手动刷新查看替代 Pod。
 
 右键 Pod 可打开实时日志、上一次日志或终端；多容器 Pod 在子菜单中选择容器。查看 Pod 日志只需目标名称和相应日志权限，上一次日志快照最多读取最后 200 行、64 KiB。
 

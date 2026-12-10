@@ -30,6 +30,9 @@ func (k *kubeWorkspace) isPod() bool {
 
 func (k *kubeWorkspace) objectName() (string, string) {
 	name := k.name.value()
+	if k.query != "" && k.query == name && k.selected.Name != "" {
+		return k.selected.Namespace, k.selected.Name
+	}
 	if name != "" && name == k.selected.Name && (k.selected.Namespace != "" || kube.ClusterScoped(k.selected.Resource) || k.selected.Custom != nil) {
 		return k.selected.Namespace, name
 	}
@@ -47,6 +50,71 @@ func (k *kubeWorkspace) objectName() (string, string) {
 		return "", ""
 	}
 	return ns, name
+}
+
+// Resolve the button and its GET against the same resource, including tree
+// children whose kind and scope can differ from the current list.
+func (k *kubeWorkspace) namedTarget() (kube.Row, bool) {
+	name := k.name.value()
+	if name == "" {
+		return kube.Row{}, false
+	}
+	if row := k.selected; (row.Name == name || k.query == name) && row.Resource != "" {
+		return row, row.Namespace != "" || kube.ClusterScoped(row.Resource) || (row.Custom != nil && row.Custom.Cluster)
+	}
+	if k.query == name && len(k.matches) > 0 {
+		_, exact, qualified := strings.Cut(name, "/")
+		if !qualified {
+			exact = name
+		}
+		if exact == "" {
+			return kube.Row{}, false
+		}
+		var found kube.Row
+		for _, row := range k.matches {
+			if row.Name == exact {
+				if found.Resource != "" {
+					return kube.Row{}, false
+				}
+				found = row
+			}
+		}
+		if found.Resource != "" {
+			return found, true
+		}
+		if len(k.matches) == 1 && !k.page.HasNext() && k.listJob.done == nil && k.listJob.err == nil {
+			return k.matches[0], true
+		}
+		return kube.Row{}, false
+	}
+	resource, ns := k.resource, k.listNamespace()
+	if group := k.groupScope; group.KindGroup != "" {
+		resource, ns = group.KindGroup, group.Namespace
+	}
+	if kube.ClusterScoped(resource) {
+		return kube.Row{Resource: resource, Name: name}, !strings.Contains(name, "/")
+	}
+	if prefix, object, qualified := strings.Cut(name, "/"); qualified {
+		if !validKubeNamespace(prefix) || object == "" || strings.Contains(object, "/") || (ns != "" && ns != prefix) {
+			return kube.Row{}, false
+		}
+		ns, name = prefix, object
+	}
+	if resource != "workloads" && ns != "" {
+		return kube.Row{Resource: resource, Namespace: ns, Name: name}, true
+	}
+	// The namespace or workload kind is unspecified. Never pick the first
+	// of several matching rows.
+	var match kube.Row
+	for _, row := range k.page.Rows {
+		if row.Name == name && (ns == "" || ns == row.Namespace) {
+			if match.Resource != "" {
+				return kube.Row{}, false
+			}
+			match = row
+		}
+	}
+	return match, match.Resource != "" && match.Namespace != ""
 }
 
 func (k *kubeWorkspace) namespaceNames() []string {
