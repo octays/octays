@@ -17,7 +17,7 @@ the draft with `SHA256SUMS`. The workflow uses the repository's `GITHUB_TOKEN`
 with `contents: write`. Re-run failed jobs against the same draft. You can also
 run `gh workflow run release.yml --ref "$tag"` for an existing, unpublished tag.
 
-GitHub releases require Windows Authenticode credentials in the
+Windows packages are unsigned until VSign is configured in the
 `release-signing` environment. Set
 `OCTAYS_UPDATE_SIGNING_KEY` to add verified updater signatures. A configured
 Cloudflare update mirror requires the signing key and both Cloudflare secrets.
@@ -51,7 +51,7 @@ need only the libraries they load at run time: Vulkan, XCB and Cairo.
 | Release draft ready | Ubuntu | Validates the tag and both version files, then creates or reuses the draft |
 | macOS | macOS 15 | Creates disk images and ZIP archives |
 | Linux | Ubuntu | Creates tarballs, Debian packages, PKGBUILDs and SRCINFO files |
-| Windows | Windows Server 2022 | Verifies the Authenticode signer on both NSIS installers and the executable in each portable ZIP |
+| Windows | Windows Server 2022 | Builds NSIS installers and portable ZIP archives. With VSign enabled, verifies the Authenticode signer on each installer and executable. |
 | Checksums | Ubuntu | Checks all package names and hashes and verifies configured updater signatures |
 | Publish | Ubuntu | Publishes the verified draft and updates configured mirrors |
 
@@ -114,9 +114,9 @@ builds a cgo program for the other Mac architecture and checks its Mach-O slice.
 
 ## Secrets
 
-Configure the Windows signing service under **Settings → Environments →
-release-signing**. The release stays in draft if Windows signing or verification
-fails. A local build or a Windows packaging trial can run without these credentials.
+To enable Windows signing, configure VSign under **Settings → Environments →
+release-signing**. Once enabled, a signing or verification failure keeps the
+release in draft.
 
 **Update signing**
 
@@ -160,7 +160,7 @@ a local `tools/release.sh` run.
 
 | Setting | What |
 | --- | --- |
-| variable `VSIGN_SERVER` | the signing service URL (`https://vsign.trustasia.com`), required for a release |
+| variable `VSIGN_SERVER` | Set to the signing service URL (`https://vsign.trustasia.com`) to enable Windows signing. Leave unset to build unsigned packages. |
 | variables `VSIGN_CERT_HASH`, `VSIGN_OPERATOR_NAME`, `VSIGN_OPERATOR_SHA1` | the SHA1 of the certificate in the order, the operator's name, and the SHA1 of the operator's own certificate (the two hashes are different values) |
 | variables `VSIGN_TOOL_URL`, `VSIGN_TOOL_SHA256` | an HTTPS address that serves the vendor's `ssigncode.exe`, and its SHA256; the file is refused if the hash differs |
 | secrets `VSIGN_OPERATOR_PFX_B64`, `VSIGN_OPERATOR_PWD`, `VSIGN_KEY_PIN` | the operator's `.pfx` as base64, its password, and the key PIN set in the order |

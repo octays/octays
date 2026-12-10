@@ -27,17 +27,6 @@ jobs:
       run:
         shell: bash
     steps:
-      - name: Require Authenticode for a release
-        if: inputs.upload
-        env:
-          VSIGN_SERVER: ${{ vars.VSIGN_SERVER }}
-          VSIGN_CERT_HASH: ${{ vars.VSIGN_CERT_HASH }}
-        shell: pwsh
-        run: |
-          if ([string]::IsNullOrWhiteSpace($env:VSIGN_SERVER) -or [string]::IsNullOrWhiteSpace($env:VSIGN_CERT_HASH)) {
-            throw "Configure the VSign service and signing certificate in release-signing before releasing Windows packages."
-          }
-
       - uses: actions/checkout@v4
         with:
           path: octays
@@ -53,8 +42,7 @@ jobs:
           echo "C:\Program Files (x86)\NSIS" >> "$GITHUB_PATH"
           "/c/Program Files (x86)/NSIS/makensis.exe" -VERSION
 
-      # A packaging trial can run without credentials. Once VSign is
-      # configured, setup checks the rest of the operator settings.
+      # Setting VSIGN_SERVER enables signing and requires all operator credentials.
       - name: Set up VSign
         shell: pwsh
         env:
@@ -86,8 +74,7 @@ jobs:
             tools/release.sh --platforms windows --ref "$GITHUB_SHA" --out "$RUNNER_TEMP/packages"
           fi
 
-      # The same check runs on a release: a signature that did not take stops the
-      # job before Checksums, so an unsigned installer is not published.
+      # With signing enabled, verify the signer before the release advances to Checksums.
       - name: Check the signatures
         shell: pwsh
         env:
