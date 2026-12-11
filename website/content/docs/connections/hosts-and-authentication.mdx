@@ -130,6 +130,9 @@ values and preserve any saved password.
 | Client | File to choose |
 | --- | --- |
 | OpenSSH config | `~/.ssh/config` (**Import > Import SSH Config**) |
+| HexHub | `HexHub-Assets.json` or the older `Hexhub-SSH配置.json` export. Leave the file password empty. SSH connection details and folders are imported. |
+| OpsKat | A local JSON backup exported with **Include credentials** turned off. SSH, RDP, VNC and serial assets keep their groups. |
+| NyaTerm | A version 1 session JSON or a `.nya` configuration backup. For a backup, install NyaTerm 2.1 or a compatible version in its standard location and enter the backup master password. Backups import connection details. Session JSON can also supply SSH passwords for the vault. |
 | WinSCP | `WinSCP.ini` (**Import/Export > Import from > WinSCP**) |
 | Remote Desktop Manager | The JSON file exported from Remote Desktop Manager. |
 | PuTTY | On Windows, a registry export: `reg export HKCU\Software\SimonTatham\PuTTY\Sessions putty.reg`. On Linux and macOS, the files in `~/.putty/sessions`. |
@@ -142,6 +145,8 @@ values and preserve any saved password.
 | Xterminal | The Xterminal data folder: `~/Library/Application Support/XTerminal` on macOS, `%APPDATA%\XTerminal` on Windows, or `~/.config/XTerminal` on Linux. The portable build keeps it in `xt_data\userData`. |
 | XPipe | The XPipe data folder (`~/.xpipe`) or its `storage` subfolder, or a clone of the git repository XPipe syncs to. SSH, RDP and VNC connections are imported; other XPipe entry types are not. |
 | Tabby | `config.yaml` in `~/Library/Application Support/tabby` on macOS, `%APPDATA%/Tabby` on Windows, or `~/.config/tabby` on Linux. |
+
+For HexHub, OpsKat and NyaTerm sessions that use a proxy, a jump host or a private key, configure those settings on the imported host before connecting.
 
 Tabby import keeps SSH profiles and nested groups. SSH profiles that use a
 jump host or proxy are skipped so their route can be set up in Motty.

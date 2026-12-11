@@ -1,6 +1,6 @@
 // Package sessionimport reads the saved sessions of other clients, PuTTY,
 // Xshell, MobaXterm, WindTerm, Electerm, Netcatty, SecureCRT, FinalShell,
-// Xterminal, XPipe, Tabby, WinSCP and Remote Desktop Manager, into the host
+// Xterminal, XPipe, Tabby, WinSCP, Remote Desktop Manager, HexHub, OpsKat and NyaTerm, into the host
 // fields Octays keeps. It reads files or folders the user chose and never
 // executes, resolves or contacts anything in them.
 //
@@ -434,6 +434,12 @@ func ParseWithOptions(client Client, paths []string, options ParseOptions) (Resu
 			part, err = ParseTabby(path)
 		case WinSCP:
 			part, err = ParseWinSCP(path)
+		case HexHub:
+			part, err = ParseHexHub(path)
+		case OpsKat:
+			part, err = ParseOpsKat(path)
+		case NyaTerm:
+			part, err = ParseNyaTerm(path)
 		case RDM:
 			part, err = ParseRDM(path)
 		default:
@@ -474,6 +480,9 @@ const (
 	Tabby
 	WinSCP
 	RDM
+	HexHub
+	OpsKat
+	NyaTerm
 )
 
 // ---- PuTTY ----

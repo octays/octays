@@ -71,6 +71,7 @@ type formDialog struct {
 	// its result comes back on the window thread.
 	test        func(*State, *formDialog) string
 	testRunning bool
+	submitting  bool // an asynchronous submit keeps its form until the result arrives
 	// testNote is what a test that went through says in the form; the status
 	// line behind a dialog is not seen.
 	testNote string
@@ -225,13 +226,16 @@ func (state *State) finishFormTest(serial uint32, err error) {
 
 func (state *State) submitForm() {
 	form := &state.form
+	if form.submitting {
+		return
+	}
 	if form.run == nil {
 		state.closeModal()
 		return
 	}
 	serial := state.formSerial
 	message := form.run(state, form)
-	if state.formSerial != serial || state.modal != modalForm {
+	if state.formSerial != serial || state.modal != modalForm || form.submitting {
 		return // run opened another form or dialog; that one stands
 	}
 	if message != "" {
@@ -339,7 +343,7 @@ func (state *State) declareFormDialog(c ui.C) {
 		if form.submitLabel != nil {
 			label = form.submitLabel(form)
 		}
-		actions = append(actions, components.ButtonAction{ID: hitFormSubmit, Label: label, Variant: variant})
+		actions = append(actions, components.ButtonAction{ID: hitFormSubmit, Label: label, Variant: variant, Disabled: form.submitting})
 		state.dialogActionFooter(c, actions...)
 	})
 }

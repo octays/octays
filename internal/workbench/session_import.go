@@ -3,6 +3,7 @@ package workbench
 import (
 	"errors"
 	"fmt"
+	"path/filepath"
 	"slices"
 	"strings"
 
@@ -49,6 +50,9 @@ var (
 	hitImportTabby           = tree.ID(sessionImportHits, "import-tabby")
 	hitImportWinSCP          = tree.ID(sessionImportHits, "import-winscp")
 	hitImportRDM             = tree.ID(sessionImportHits, "import-rdm")
+	hitImportHexHub          = tree.ID(sessionImportHits, "import-hexhub")
+	hitImportOpsKat          = tree.ID(sessionImportHits, "import-opskat")
+	hitImportNyaTerm         = tree.ID(sessionImportHits, "import-nyaterm")
 	hitImportGuide           = tree.ID(sessionImportHits, "import-guide")
 	hitImportPreviewCancel   = tree.ID(sessionImportHits, "import-preview-cancel")
 	hitImportPreviewClose    = tree.ID(sessionImportHits, "import-preview-close")
@@ -103,6 +107,12 @@ func importClientName(client sessionimport.Client) string {
 		return "Tabby"
 	case sessionimport.WinSCP:
 		return "WinSCP"
+	case sessionimport.HexHub:
+		return "HexHub"
+	case sessionimport.OpsKat:
+		return "OpsKat"
+	case sessionimport.NyaTerm:
+		return "NyaTerm"
 	case sessionimport.RDM:
 		return "Remote Desktop Manager"
 	}
@@ -137,6 +147,12 @@ func (state *State) clickImportSessions(id gfx.ID) {
 		state.importSessions(sessionimport.WinSCP)
 	case hitImportRDM:
 		state.importSessions(sessionimport.RDM)
+	case hitImportHexHub:
+		state.importSessions(sessionimport.HexHub)
+	case hitImportOpsKat:
+		state.importSessions(sessionimport.OpsKat)
+	case hitImportNyaTerm:
+		state.importSessions(sessionimport.NyaTerm)
 	case hitImportGuide:
 		state.openExternal(state.messages.Tools.ImportGuideURL)
 	case hitImportSessionsCancel, hitImportSessionsClose, hitImportSessionsDismiss:
@@ -156,16 +172,26 @@ func (state *State) importSessionsWithOptions(client sessionimport.Client, optio
 		state.importSessionFolder(client, options)
 		return
 	}
-	paths, err := state.options.OpenFiles(app.OpenFileOptions{
-		Title: fmt.Sprintf(m.ImportPickerFmt, importClientName(client)), AllowMultiple: true,
-		ShowHiddenFiles: true,
-	})
+	name := importClientName(client)
+	picker := app.OpenFileOptions{Title: fmt.Sprintf(m.ImportPickerFmt, name), AllowMultiple: true, ShowHiddenFiles: true}
+	switch client {
+	case sessionimport.HexHub, sessionimport.OpsKat:
+		picker.Filters = []app.FileFilter{{Name: name, Pattern: "*.json"}}
+	case sessionimport.NyaTerm:
+		picker.Filters = []app.FileFilter{{Name: name, Pattern: "*.json;*.nya"}}
+		picker.AllowMultiple = false
+	}
+	paths, err := state.options.OpenFiles(picker)
 	if errors.Is(err, app.ErrCanceled) || err == nil && len(paths) == 0 {
 		state.status = m.ImportCanceled
 		return
 	}
 	if err != nil {
 		state.showActionFailure(fmt.Sprintf(m.ImportPickerFmt, importClientName(client)), err, state.messages.ActionFeedback.FilePickerFailed)
+		return
+	}
+	if client == sessionimport.NyaTerm && len(paths) == 1 && strings.EqualFold(filepath.Ext(paths[0]), ".nya") {
+		state.promptNyaBackup(paths[0])
 		return
 	}
 	state.readSessionImport(client, paths, options)
@@ -387,11 +413,14 @@ func (state *State) declareImportSessions(c ui.C) {
 		{hitImportTabby, "Tabby"},
 		{hitImportWinSCP, "WinSCP"},
 		{hitImportRDM, "Remote Desktop Manager"},
+		{hitImportHexHub, "HexHub"},
+		{hitImportOpsKat, "OpsKat"},
+		{hitImportNyaTerm, "NyaTerm"},
 	}
-	const columns = 2
+	const columns = 3
 	gap := theme.Metrics.GapItem
 	rows := (len(choices) + columns - 1) / columns
-	const width float32 = 480
+	const width float32 = 660
 	dialog := ui.Dialog(c, ui.DialogSpec{
 		Title: m.ImportChooserTitle, Description: m.ImportChooserBody,
 		Width: width, Layer: dialogLayer,

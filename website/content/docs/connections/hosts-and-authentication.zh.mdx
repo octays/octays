@@ -100,6 +100,9 @@ Netcatty 和 Remote Desktop Manager 的导出还可能含可读取的登录密�
 | 来源 | 要选择的文件 |
 | --- | --- |
 | OpenSSH 配置 | `~/.ssh/config`（**导入 > 导入 SSH Config**） |
+| HexHub | 选择 `HexHub-Assets.json` 或旧版的 `Hexhub-SSH配置.json`。导出时将文件密码留空，可导入 SSH 连接和分组。 |
+| OpsKat | 导出本地 JSON 备份时关闭**包含凭据**，可导入 SSH、RDP、VNC 和串口资产及其分组。 |
+| NyaTerm | 选择 v1 会话 JSON 或 `.nya` 配置备份。读取备份时，需将 NyaTerm 2.1 或兼容版本安装到默认位置，并输入备份主密码。备份用于迁移连接配置，会话 JSON 中的 SSH 密码还可以选择存入保险库。 |
 | WinSCP | `WinSCP.ini`（**导入/导出 > 从其他软件导入 > WinSCP**） |
 | PuTTY | Windows 上选注册表导出：`reg export HKCU\Software\SimonTatham\PuTTY\Sessions putty.reg`；Linux 和 macOS 上选 `~/.putty/sessions` 里的文件。 |
 | Xshell | `.xsh` 会话文件，或 Xshell 导出的 `.xts` 压缩包。 |
@@ -112,6 +115,8 @@ Netcatty 和 Remote Desktop Manager 的导出还可能含可读取的登录密�
 | Xterminal | Xterminal 的数据文件夹：macOS 为 `~/Library/Application Support/XTerminal`，Windows 为 `%APPDATA%\XTerminal`，Linux 为 `~/.config/XTerminal`；免安装版的数据在 `xt_data\userData` 下。 |
 | XPipe | XPipe 的数据文件夹（`~/.xpipe`）或其下的 `storage` 子目录，也可以是它同步用的 git 仓库副本。导入 SSH、RDP 和 VNC 连接，XPipe 的其他条目类型不导入。 |
 | Tabby | `config.yaml`，macOS 位于 `~/Library/Application Support/tabby`，Windows 位于 `%APPDATA%/Tabby`，Linux 位于 `~/.config/tabby`。 |
+
+从 HexHub、OpsKat 或 NyaTerm 迁移的会话如果使用代理、跳板机或私钥，请在首次连接前补齐相应设置。
 
 Tabby 导入会保留 SSH 主机和多级分组。使用跳板或代理的主机会跳过，需要在 Motty 中另行配置路由。
 选择**保存本地凭据**可以把本地私钥、配套用户证书和 Tabby 配置文件中的 SSH 密码存入 Motty 保险库。
