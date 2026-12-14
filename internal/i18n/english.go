@@ -2469,6 +2469,7 @@ var englishTools = ToolsMessages{
 	TabbyVaultDescription:  "This configuration is encrypted. Enter the Tabby Vault master password to read its SSH profiles.",
 	TabbyVaultOptional:     "Enter the Tabby Vault master password to import saved SSH passwords, or skip this step.",
 	TabbyVaultSkip:         "Skip unlocking",
+	NyaChooseExecutable:    "Select NyaTerm.exe from your installed or portable copy of NyaTerm",
 	NyaDecoderMissing:      "Install NyaTerm in its standard location to read .nya backups. Session JSON files can be imported directly.",
 	NyaBackupPromptFmt:     "Enter the backup master password. Octays will use %s to read the saved connections.",
 	NyaBackupReading:       "Reading connections from the NyaTerm backup…",

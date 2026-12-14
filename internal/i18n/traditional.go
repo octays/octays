@@ -2469,6 +2469,7 @@ var traditionalTools = ToolsMessages{
 	TabbyVaultDescription:  "這份設定已加密。輸入 Tabby Vault 主密碼即可讀取 SSH 主機。",
 	TabbyVaultOptional:     "輸入 Tabby Vault 主密碼可以匯入已儲存的 SSH 密碼，也可以跳過這一步。",
 	TabbyVaultSkip:         "跳過解鎖",
+	NyaChooseExecutable:    "請選取安裝目錄或可攜版目錄中的 NyaTerm.exe",
 	NyaDecoderMissing:      "請將 NyaTerm 安裝至預設位置以讀取 .nya 備份。工作階段 JSON 檔案可直接匯入。",
 	NyaBackupPromptFmt:     "輸入備份的主密碼。Octays 將呼叫 %s 讀取已儲存的連線。",
 	NyaBackupReading:       "正在讀取 NyaTerm 備份中的連線…",

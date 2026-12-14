@@ -468,6 +468,7 @@ type ToolsMessages struct {
 	TabbyVaultDescription  string
 	TabbyVaultOptional     string
 	TabbyVaultSkip         string
+	NyaChooseExecutable    string
 	NyaDecoderMissing      string
 	NyaBackupPromptFmt     string
 	NyaBackupReading       string

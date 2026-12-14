@@ -2469,6 +2469,7 @@ var chineseTools = ToolsMessages{
 	TabbyVaultDescription:  "这份配置已加密。输入 Tabby Vault 主密码即可读取 SSH 主机。",
 	TabbyVaultOptional:     "输入 Tabby Vault 主密码可以导入已保存的 SSH 密码，也可以跳过这一步。",
 	TabbyVaultSkip:         "跳过解锁",
+	NyaChooseExecutable:    "请选择安装目录或便携版目录中的 NyaTerm.exe",
 	NyaDecoderMissing:      "请将 NyaTerm 安装到默认位置以读取 .nya 备份。会话 JSON 文件可直接导入。",
 	NyaBackupPromptFmt:     "输入备份的主密码。Octays 将调用 %s 读取已保存的连接。",
 	NyaBackupReading:       "正在读取 NyaTerm 备份中的连接…",

@@ -55,3 +55,43 @@ func TestAssetImportsThroughChooser(t *testing.T) {
 		})
 	}
 }
+
+func TestPickPortableNyaTermExecutable(t *testing.T) {
+	dir := t.TempDir()
+	exe := filepath.Join(dir, "NYATERM.exe")
+	other := filepath.Join(dir, "other.exe")
+	for _, path := range []string{exe, other} {
+		if err := os.WriteFile(path, nil, 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, tc := range []struct {
+		name  string
+		paths []string
+		err   error
+		want  string
+	}{
+		{"portable copy", []string{exe}, nil, exe},
+		{"other executable", []string{other}, nil, ""},
+		{"relative path", []string{"NyaTerm.exe"}, nil, ""},
+		{"missing file", []string{filepath.Join(dir, "missing", "NyaTerm.exe")}, nil, ""},
+		{"cancel", nil, app.ErrCanceled, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			options := freshOptions(t)
+			options.OpenFiles = func(req app.OpenFileOptions) ([]string, error) {
+				if req.AllowMultiple || len(req.Filters) != 1 || req.Filters[0].Pattern != "NyaTerm.exe" {
+					t.Fatalf("unexpected executable picker: %+v", req)
+				}
+				return tc.paths, tc.err
+			}
+			state := newTestState(t, options)
+			if got := state.pickNyaTermExecutable(); got != tc.want {
+				t.Fatalf("picked %q, want %q", got, tc.want)
+			}
+			if tc.err == app.ErrCanceled && state.status != state.messages.Tools.ImportCanceled {
+				t.Fatalf("cancel status = %q", state.status)
+			}
+		})
+	}
+}

@@ -102,7 +102,7 @@ Netcatty 和 Remote Desktop Manager 的导出还可能含可读取的登录密�
 | OpenSSH 配置 | `~/.ssh/config`（**导入 > 导入 SSH Config**） |
 | HexHub | 选择 `HexHub-Assets.json` 或旧版的 `Hexhub-SSH配置.json`。导出时将文件密码留空，可导入 SSH 连接和分组。 |
 | OpsKat | 导出本地 JSON 备份时关闭**包含凭据**，可导入 SSH、RDP、VNC 和串口资产及其分组。 |
-| NyaTerm | 选择 v1 会话 JSON 或 `.nya` 配置备份。读取备份时，需将 NyaTerm 2.1 或兼容版本安装到默认位置，并输入备份主密码。备份用于迁移连接配置，会话 JSON 中的 SSH 密码还可以选择存入保险库。 |
+| NyaTerm | 选择 v1 会话 JSON 或 `.nya` 配置备份。读取备份时，需使用 NyaTerm 2.1 或兼容版本，并输入备份主密码。Windows 上若提示选择程序，请选择安装目录或便携版目录中的 `NyaTerm.exe`。macOS 和 Linux 请使用默认安装位置。备份用于迁移连接配置，会话 JSON 中的 SSH 密码还可以选择存入保险库。 |
 | WinSCP | `WinSCP.ini`（**导入/导出 > 从其他软件导入 > WinSCP**） |
 | PuTTY | Windows 上选注册表导出：`reg export HKCU\Software\SimonTatham\PuTTY\Sessions putty.reg`；Linux 和 macOS 上选 `~/.putty/sessions` 里的文件。 |
 | Xshell | `.xsh` 会话文件，或 Xshell 导出的 `.xts` 压缩包。 |

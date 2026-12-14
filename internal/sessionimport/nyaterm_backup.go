@@ -10,39 +10,10 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"runtime"
 	"time"
 )
 
 var ErrNyaBackupPassword = errors.New("NyaTerm could not authenticate the backup")
-
-// InstalledNyaTerm finds the packaged application. The backup cannot choose
-// which executable receives the master password.
-func InstalledNyaTerm() string {
-	var paths []string
-	switch runtime.GOOS {
-	case "darwin":
-		const bundle = "NyaTerm.app/Contents/MacOS/NyaTerm"
-		paths = append(paths, filepath.Join("/Applications", bundle))
-		if home, err := os.UserHomeDir(); err == nil {
-			paths = append(paths, filepath.Join(home, "Applications", bundle))
-		}
-	case "windows":
-		for _, dir := range []string{filepath.Join(os.Getenv("LOCALAPPDATA"), "Programs"), os.Getenv("ProgramFiles")} {
-			if filepath.IsAbs(dir) {
-				paths = append(paths, filepath.Join(dir, "NyaTerm", "NyaTerm.exe"))
-			}
-		}
-	case "linux":
-		paths = []string{"/opt/nyaterm/nyaterm", "/usr/bin/nyaterm", "/usr/local/bin/nyaterm"}
-	}
-	for _, path := range paths {
-		if info, err := os.Stat(path); err == nil && info.Mode().IsRegular() {
-			return path
-		}
-	}
-	return ""
-}
 
 // ReadNyaTermBackup uses the installed NyaTerm snapshot decoder. Its binary
 // stdin/stdout protocol carries the password and snapshot without temp files.

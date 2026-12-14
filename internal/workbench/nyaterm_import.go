@@ -4,6 +4,12 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+
+	"github.com/vivaui/viva/app"
 
 	"octays/internal/sessionimport"
 )
@@ -13,8 +19,14 @@ func (state *State) promptNyaBackup(path string) {
 	title := fmt.Sprintf(m.ImportPickerFmt, "NyaTerm")
 	exe := sessionimport.InstalledNyaTerm()
 	if exe == "" {
-		state.showActionWarning(title, m.NyaDecoderMissing)
-		return
+		if runtime.GOOS != "windows" {
+			state.showActionWarning(title, m.NyaDecoderMissing)
+			return
+		}
+		exe = state.pickNyaTermExecutable()
+		if exe == "" {
+			return
+		}
 	}
 	var cancel context.CancelFunc
 	state.openForm(formDialog{
@@ -60,4 +72,29 @@ func (state *State) promptNyaBackup(path string) {
 			return ""
 		},
 	}, formField{label: m.BackupPassword, secure: true})
+}
+
+// pickNyaTermExecutable lets the user locate a portable copy before the
+// password prompt identifies the program that will receive the password.
+func (state *State) pickNyaTermExecutable() string {
+	m := state.messages.Tools
+	paths, err := state.options.OpenFiles(app.OpenFileOptions{
+		Title:   m.NyaChooseExecutable,
+		Filters: []app.FileFilter{{Name: "NyaTerm.exe", Pattern: "NyaTerm.exe"}},
+	})
+	if errors.Is(err, app.ErrCanceled) || err == nil && len(paths) == 0 {
+		state.status = m.ImportCanceled
+		return ""
+	}
+	if err != nil {
+		state.showActionFailure(m.NyaChooseExecutable, err, state.messages.ActionFeedback.FilePickerFailed)
+		return ""
+	}
+	if len(paths) == 1 && filepath.IsAbs(paths[0]) && strings.EqualFold(filepath.Base(paths[0]), "NyaTerm.exe") {
+		if info, err := os.Stat(paths[0]); err == nil && info.Mode().IsRegular() {
+			return paths[0]
+		}
+	}
+	state.showActionWarning(fmt.Sprintf(m.ImportPickerFmt, "NyaTerm"), m.NyaChooseExecutable)
+	return ""
 }
