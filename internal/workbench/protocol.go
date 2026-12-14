@@ -144,6 +144,12 @@ func (host Host) isDesktop() bool {
 	return host.Protocol.isDesktop()
 }
 
+// supportsPasswordTOTP reports whether the host authenticates with a password
+// that can carry a TOTP suffix.
+func (host Host) supportsPasswordTOTP() bool {
+	return host.Protocol == protocolRDP || host.Protocol == protocolSSH && host.Auth.usesPassword()
+}
+
 // isRouteTarget reports whether a jump route can reach the host as its target:
 // an SSH host, whose connection the route extends, or a remote desktop, whose
 // port the route's jump host forwards. A jump itself is always an SSH host.
@@ -292,7 +298,7 @@ type savedTransport struct {
 func (host Host) transport() savedTransport {
 	transport := savedTransport{Proxy: savedHostProxy(host.Proxy), Credential: host.Credential,
 		ProxyProfile: host.ProxyProfile, ProxyBypass: host.ProxyBypass,
-		AppendTOTP: host.Protocol.supportsPasswordTOTP() && host.AppendTOTP,
+		AppendTOTP: host.supportsPasswordTOTP() && host.AppendTOTP,
 		EnterCRLF:  host.Protocol.hasEnterKeyChoice() && host.EnterCRLF}
 	// UTF-8 is the empty value, so a host that never chose a charset keeps its
 	// old record byte-for-byte.
@@ -408,7 +414,6 @@ func (host *Host) applyTransport(transport savedTransport) bool {
 	switch transport.Protocol {
 	case "", "ssh":
 		host.Protocol = protocolSSH
-		host.AppendTOTP = transport.AppendTOTP
 		host.EnterCRLF = transport.EnterCRLF
 		if !transport.SSHOptions.Valid() {
 			return false
@@ -418,6 +423,7 @@ func (host *Host) applyTransport(transport savedTransport) bool {
 		if host.Auth, ok = parseHostAuth(transport.Authentication); !ok {
 			return false
 		}
+		host.AppendTOTP = transport.AppendTOTP && host.Auth.usesPassword()
 		host.Identity = strings.TrimSpace(transport.Identity)
 		if host.Auth != authPrivateKey {
 			host.Identity = ""

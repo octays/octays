@@ -565,8 +565,8 @@ type State struct {
 	sessions          []Session
 	tabOptions        []components.TabOption
 	workspaceTabs     []layoutcore.WorkspaceInfo
-	// workspacePaneTabLabels is the tab strip's labels, reused every frame.
-	workspacePaneTabLabels  []string
+	// The pane index that owns the active tab.
+	workspacePaneTabActive  int
 	workspacePaneTabIndices []int
 	// workspacePaneTabChoice is the page Tabs' chosen pane, which a click or
 	// the arrows move; the paint that finds it changed makes that pane active.
@@ -849,6 +849,7 @@ type State struct {
 	menuBarSig           string
 	menuBarTerminalInput bool
 	menuBarInactive      bool
+	windowInactive       bool
 	appearance           appearance
 	appearanceMode       appearanceMode
 	applicationTheme     applicationTheme
@@ -1299,6 +1300,7 @@ type State struct {
 	deck                            layoutcore.Deck
 	workspaceViewCacheID            layoutcore.WorkspaceID
 	workspaceViewRevision           uint64
+	workspaceViewTabbed             bool
 	workspaceViewBuilds             uint64
 	workspaceStatusPanes            [layoutcore.MaxPanes]layoutcore.Pane
 	pendingWorkspace                layoutcore.WorkspaceID

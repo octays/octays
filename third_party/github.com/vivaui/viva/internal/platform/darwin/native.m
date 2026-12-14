@@ -2957,6 +2957,20 @@ static IOSurfaceRef viva_new_cpu_surface(size_t width, size_t height) {
     }
 }
 
+/* viva_window_paint_visible reports whether the window should keep painting. A
+ * window that is on screen and on the active space keeps painting even when
+ * another window wholly covers it: a screen share, remote desktop or recorder
+ * still captures it, so "covered" is not "nobody can see it". This matches
+ * Windows and Linux, which report only a minimized, hidden or off-space window
+ * as invisible. A minimized, hidden or off-space window paints nothing, so a
+ * background window still costs no frames. */
+static BOOL viva_window_paint_visible(NSWindow *window) {
+    if (window == nil || !window.isVisible || window.isMiniaturized) {
+        return NO;
+    }
+    return window.screen != nil && [window isOnActiveSpace];
+}
+
 // cpuTrimTimerFired runs once after a burst of frames. It waits out the rest
 // of the idle delay when frames came since it was armed, and otherwise makes
 // the surfaces off screen purgeable and does nothing more until the next frame.
@@ -2978,7 +2992,7 @@ static IOSurfaceRef viva_new_cpu_surface(size_t width, size_t height) {
     if (!_cpuMode || notification.object != self.window) {
         return;
     }
-    BOOL occluded = (self.window.occlusionState & NSWindowOcclusionStateVisible) == 0;
+    BOOL occluded = !viva_window_paint_visible(self.window);
     if (occluded == _cpuOccluded) {
         return;
     }
@@ -4505,6 +4519,7 @@ static NSRect viva_screens_union(void) {
 
 - (void)dealloc {
     [[NSNotificationCenter defaultCenter] removeObserver:self];
+    [[[NSWorkspace sharedWorkspace] notificationCenter] removeObserver:self];
     if ([_window.contentView isKindOfClass:[VivaMetalView class]]) {
         [(VivaMetalView *)_window.contentView detachCallbacks];
     }
@@ -4552,6 +4567,8 @@ static NSRect viva_screens_union(void) {
     _window.delegate = self;
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(screenParametersChanged:)
                                                  name:NSApplicationDidChangeScreenParametersNotification object:nil];
+    [[[NSWorkspace sharedWorkspace] notificationCenter] addObserver:self selector:@selector(windowDidChangeOcclusionState:)
+                                                              name:NSWorkspaceActiveSpaceDidChangeNotification object:nil];
     _window.releasedWhenClosed = NO;
     if (_windowMode != VIVA_WINDOW_PANEL && _windowMode != VIVA_WINDOW_PREVIEW && _windowMode != VIVA_WINDOW_NOTIFICATION) {
         _window.collectionBehavior |= NSWindowCollectionBehaviorFullScreenPrimary;
@@ -4983,12 +5000,11 @@ static NSRect viva_screens_union(void) {
     }
 }
 
-// windowDidChangeOcclusionState covers what the user can see: a window that is covered, minimized,
-// hidden or on a space that is not showing is not visible.
+// A remote desktop can capture a covered window on the active space.
 - (void)windowDidChangeOcclusionState:(NSNotification *)notification {
     (void)notification;
     if (_visibilityEventsEnabled && _running && _callbackHandle != 0) {
-        vivaWindowOccluded(_callbackHandle, _window.contentView, (_window.occlusionState & NSWindowOcclusionStateVisible) != 0);
+        vivaWindowOccluded(_callbackHandle, _window.contentView, viva_window_paint_visible(_window));
     }
 }
 

@@ -1912,6 +1912,7 @@ var traditionalAISettings = AISettingsMessages{
 	ModelProbe:        "測速",
 	ModelProbing:      "測速中...",
 	ModelProbeSkipped: "已跳過",
+	ProbeTimedOut:     "探測逾時",
 	ModelProbeFailed:  "失敗",
 	ModelTagReasoning: "推理",
 

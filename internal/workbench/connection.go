@@ -1001,6 +1001,7 @@ func (state *State) finishStartingConnection(session *Session, automatic bool) {
 		state.closeCompletionList()
 		t := session.term
 		t.shell, t.ended, t.live, t.inputSent, t.told = nil, false, false, false, toldNothing
+		t.focusKnown, t.focusReported = false, false
 		t.endedClean = false
 		t.noShellTold = false
 		t.resetFolderSync()
@@ -1022,6 +1023,7 @@ func (state *State) finishStartingConnection(session *Session, automatic bool) {
 // connection goroutine asked for, so Paint only ever reads state. It does
 // nothing for sessions whose status is unchanged and whose shell is quiet.
 func (state *State) Wake() {
+	defer state.syncTerminalFocus()
 	state.drainAppLockResults()
 	if state.appAccessBlocked() {
 		// Keep connected programs moving while their screens are concealed. The

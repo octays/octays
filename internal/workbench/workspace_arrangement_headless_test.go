@@ -10,6 +10,7 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
+	layoutcore "octays/internal/workspace"
 )
 
 func workspaceEditorView(t *testing.T, state *State) *headless.Session {
@@ -304,5 +305,56 @@ func TestWorkspaceCardKeyboardReorderKeepsTheMovedHostFocused(t *testing.T) {
 	want := []string{template.HostIDs[1], template.HostIDs[0], template.HostIDs[2]}
 	if !slices.Equal(state.templates[0].HostIDs, want) || view.Snapshot().Focused != hitWorkspaceTemplateCards.At(1) {
 		t.Fatalf("keyboard reorder = %v, focus %v", state.templates[0].HostIDs, view.Snapshot().Focused)
+	}
+}
+
+func TestWorkspaceCardKeyboardReorderAcrossSplitTab(t *testing.T) {
+	state := newTestState(t, testOptions(t))
+	openWorkspaceTabs(t, state, 0, 1)
+	openHostInSplit(t, state, state.hosts[2].ID, layoutcore.Horizontal)
+	state.Click(hitWorkspaceHeaderSave)
+	state.Click(hitWorkspaceSaveSubmit)
+	if len(state.templates) != 1 {
+		t.Fatal("could not save split template")
+	}
+	state.activeSection = sectionWorkspaces
+	template := &state.templates[0]
+	before := slices.Clone(template.HostIDs)
+	view := workspaceEditorView(t, state)
+	workspaceEditorClick(t, view, hitWorkspaceTemplateCards.At(2))
+	// One keypress crosses the entire split, from index 2 to index 0.
+	if err := view.Driver().Key(gfx.KeyLeft, gfx.ModifierAlt); err != nil {
+		t.Fatal(err)
+	}
+	want := []string{before[2], before[0], before[1]}
+	if !slices.Equal(template.HostIDs, want) || view.Snapshot().Focused != hitWorkspaceTemplateCards.At(0) {
+		t.Fatalf("keyboard reorder = %v, focus %v", template.HostIDs, view.Snapshot().Focused)
+	}
+	cells := workspaceLayoutCells(3, template.Layout)
+	if cells[0].Width != 1 || cells[1].Width != .5 || cells[2].Width != .5 {
+		t.Fatalf("template split moved to the wrong hosts: %+v", cells)
+	}
+}
+
+func TestWorkspaceCardsRemainClickableAfterRepeatedTabReorders(t *testing.T) {
+	state := manyHostsState(t, 6)
+	openWorkspaceTabs(t, state, 0, 1, 2, 3, 4, 5)
+	state.Click(hitPaneSplitHorizontal)
+	state.togglePaneMaximized(0)
+	workspace := state.deck.ActiveWorkspace()
+	for range 4 {
+		panes := state.Panes(nil)
+		last := panes[len(panes)-1].ID
+		state.reorderWorkspaceFocusTab(workspace, last, 0)
+		if state.Panes(nil)[0].ID != last {
+			t.Fatal("the last tab did not move to the front")
+		}
+	}
+	state.togglePaneMaximized(0)
+	view := workspaceEditorView(t, state)
+	workspaceEditorClick(t, view, hitWorkspaceHeaderLayout)
+	workspaceEditorClick(t, view, hitWorkspaceLayoutCards.At(0))
+	if got := view.Snapshot().Focused; got != hitWorkspaceLayoutCards.At(0) {
+		t.Fatalf("first card could not take focus after reordering: %v", got)
 	}
 }

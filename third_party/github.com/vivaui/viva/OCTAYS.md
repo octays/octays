@@ -30,3 +30,7 @@ The stop machinery now posts the quit event both immediately and again from a
 default-mode block that runs once menu tracking has ended, and the monitor,
 after calling `stop:`, hands the run loop one more event so the stop is
 observed at once instead of at the next user input.
+
+## Covered windows on macOS
+
+Backported Viva commit `e5c3882`. Windows on the active Space keep painting while covered so remote desktop clients can capture updated frames.

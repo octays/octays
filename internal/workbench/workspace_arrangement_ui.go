@@ -111,6 +111,9 @@ var workspacePresets = layoutcore.Presets()
 
 // workspacePresetIndex is the preset a layout is, or -1 for a layout drawn by hand.
 func workspacePresetIndex(spec layoutcore.LayoutSpec) int {
+	if spec.Tabbed() {
+		spec = layoutcore.LayoutSpec{Kind: layoutcore.LayoutTabs}
+	}
 	return slices.IndexFunc(workspacePresets, spec.Equal)
 }
 
@@ -198,7 +201,7 @@ func (state *State) clickWorkspaceArrangement(id gfx.ID) bool {
 func (state *State) chooseWorkspaceRuntimePreset(id gfx.ID) {
 	index, ok := id.In(hitWorkspaceHeaderPresets)
 	if !ok || index >= len(workspacePresets) || state.workspaceHeaderMenu != workspaceHeaderMenuLayout ||
-		workspacePresets[index].Equal(state.workspaceLayoutDraft.layout) {
+		index == workspacePresetIndex(state.workspaceLayoutDraft.layout) {
 		return
 	}
 	state.workspaceLayoutDraft.layout, state.workspaceLayoutDraft.scroll = workspacePresets[index], 0
@@ -211,7 +214,7 @@ func (state *State) chooseWorkspaceTemplatePreset(id gfx.ID) {
 		return
 	}
 	template := state.templates[index/len(workspacePresets)]
-	if spec := workspacePresets[index%len(workspacePresets)]; !template.Layout.Equal(spec) {
+	if spec := workspacePresets[index%len(workspacePresets)]; index%len(workspacePresets) != workspacePresetIndex(template.Layout) {
 		state.setWorkspaceTemplateLayout(template.ID, spec)
 	}
 }

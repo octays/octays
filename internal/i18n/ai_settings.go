@@ -199,6 +199,7 @@ type AISettingsMessages struct {
 	ModelProbe        string
 	ModelProbing      string
 	ModelProbeSkipped string
+	ProbeTimedOut     string
 	ModelProbeFailed  string
 	ModelTagReasoning string
 

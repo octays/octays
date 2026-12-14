@@ -380,9 +380,19 @@ func (state *State) aiProviderMeta(provider store.Provider) string {
 func (state *State) aiModelsStatus() (string, bool) {
 	cfg := &state.ai.cfg
 	m := state.messages.AISettings
-	switch {
-	case cfg.modelErr != "":
+	if cfg.modelErr != "" {
 		return cfg.modelErr, true
+	}
+	if name := cfg.probeErrModel; name != "" {
+		if res, ok := state.aiGetProbeResult(cfg.selected, name); ok && res.Status == probe.StatusFailed {
+			message := res.Error
+			if res.TimedOut {
+				message = m.ProbeTimedOut
+			}
+			return fmt.Sprintf("%s: %s", name, message), true
+		}
+	}
+	switch {
 	case cfg.fetched && cfg.fetchErr != "":
 		return fmt.Sprintf(m.ModelsFailedFmt, cfg.fetchErr), true
 	case cfg.fetched && cfg.fetchUnsupported:
@@ -621,10 +631,14 @@ func (state *State) paintAIModels(page *settingsPage) {
 							ui.Text(c, "✓ "+badgeText).FontSize(metrics.FontSizeS).Color(textColor).Weight(gfx.WeightMedium)
 						})
 					case probe.StatusFailed:
+						failedLabel := m.ModelProbeFailed
+						if res.TimedOut {
+							failedLabel = m.ProbeTimedOut
+						}
 						box := ui.Row(c).Width(probeColWidth).Height(24).Center().Background(pal.surfaceSoft).Radius(12).Shrink(0)
-						page.hitOn(box, hitAISetModelProbe.At(row), m.ModelProbeFailed, gfx.HitOptions{Role: gfx.RoleButton})
+						page.hitOn(box, hitAISetModelProbe.At(row), failedLabel, gfx.HitOptions{Role: gfx.RoleButton})
 						box.Children(func() {
-							ui.Text(c, "✗ "+m.ModelProbeFailed).FontSize(metrics.FontSizeS).Color(pal.danger).Weight(gfx.WeightMedium)
+							ui.Text(c, "✗ "+failedLabel).FontSize(metrics.FontSizeS).Color(pal.danger).Weight(gfx.WeightMedium)
 						})
 					case probe.StatusSkipped:
 						ui.Row(c).Width(probeColWidth).Height(24).Center().Background(pal.surfaceSoft).Radius(12).Shrink(0).Children(func() {

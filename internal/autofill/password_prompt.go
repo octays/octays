@@ -8,7 +8,13 @@ import "regexp"
 const (
 	SudoPromptPattern = `(?i)^\[sudo(?::[^\]]*)?\][^\n]*(?:password|密码|密碼)[^\n]*[:：]\s*$`
 	SuPromptPattern   = `(?i)^(?:password|密码|密碼|口令)\s*[:：]\s*$`
-	SSHPromptPattern  = `(?i)^([^\s@]+)@[^\s']+'s password\s*[:：]\s*$`
+	// LocalizedPasswordPromptPattern matches localized PAM prompts that omit the
+	// program prefix (such as Deepin/UOS sudo's "请输入密码:"). Because the line
+	// does not identify who is asking, it is used only by the interactive
+	// password picker (which requires explicit confirmation every time) and
+	// never by automatic autofill rules.
+	LocalizedPasswordPromptPattern = `(?i)^(?:请输入|請輸入)(?:密码|密碼|口令)\s*[:：]\s*$`
+	SSHPromptPattern               = `(?i)^([^\s@]+)@[^\s']+'s password\s*[:：]\s*$`
 )
 
 var (

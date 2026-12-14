@@ -9,6 +9,9 @@ func TestAccountPasswordPrompts(t *testing.T) {
 			"[sudo: authenticate] Password: ", "[sudo: 验证] 密碼：",
 		},
 		SuPromptPattern: {"Password: ", "密码：", "密碼: ", "口令："},
+		LocalizedPasswordPromptPattern: {
+			"请输入密码:", "请输入密码: ", "请输入密码：", "請輸入密碼:", "請輸入密碼：", "请输入口令:", "請輸入口令：",
+		},
 		SSHPromptPattern: {
 			"deploy@server-b's password: ", "root@192.0.2.1's password:",
 			"alice@2001:db8::1's password: ", "Alice@server.example's Password:",
@@ -29,6 +32,8 @@ func TestAccountPasswordPrompts(t *testing.T) {
 			"Verification code: ", "One-time password: ", "New password: ",
 			"Retype new password: ", "deploy@server-b's password has expired",
 			"echo deploy@server-b's password:", "[sudoku] password for alice:",
+			"请输入新密码:", "请重新输入密码:", "请输入数据库密码:",
+			"echo 请输入密码:", "请输入密码: already typed",
 		} {
 			if rule.Matches(line) {
 				t.Errorf("%q mistook %q for an account password prompt", pattern, line)
@@ -46,6 +51,7 @@ func TestPasswordPromptUser(t *testing.T) {
 		"[sudo] alice 的密码：":                      "alice",
 		"[sudo] alice 的密碼：":                      "alice",
 		"[sudo: authenticate] Password: ":        "",
+		"请输入密码:":                                 "",
 		"Password: ":                             "",
 		"Verification code: ":                    "",
 	} {

@@ -1912,6 +1912,7 @@ var chineseAISettings = AISettingsMessages{
 	ModelProbe:        "测速",
 	ModelProbing:      "测速中...",
 	ModelProbeSkipped: "已跳过",
+	ProbeTimedOut:     "探测超时",
 	ModelProbeFailed:  "失败",
 	ModelTagReasoning: "推理",
 

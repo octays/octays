@@ -1912,6 +1912,7 @@ var englishAISettings = AISettingsMessages{
 	ModelProbe:        "Probe",
 	ModelProbing:      "Probing...",
 	ModelProbeSkipped: "Skipped",
+	ProbeTimedOut:     "Probe timed out",
 	ModelProbeFailed:  "Failed",
 	ModelTagReasoning: "reasoning",
 

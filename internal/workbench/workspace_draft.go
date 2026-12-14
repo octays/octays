@@ -124,7 +124,7 @@ func (state *State) clickWorkspaceDraft(id gfx.ID) {
 		}
 		state.closeModal()
 	case id.Scope() == hitWorkspaceDraftPresets:
-		if index, ok := id.In(hitWorkspaceDraftPresets); ok && index < len(workspacePresets) {
+		if index, ok := id.In(hitWorkspaceDraftPresets); ok && index < len(workspacePresets) && (!draft.layoutTouched || index != workspacePresetIndex(draft.layout)) {
 			state.setWorkspaceDraftLayout(workspacePresets[index])
 		}
 	case id == hitWorkspaceDraftSubmit:
@@ -139,18 +139,10 @@ func (state *State) clickWorkspaceDraft(id gfx.ID) {
 		if !selected && state.workspaceDraftSelectionCount() >= state.workspacePanes() {
 			return
 		}
-		draft.selected[host.CatalogID] = !selected
 		if selected {
-			delete(draft.commandEditors, host.CatalogID)
-		}
-		if draft.mode == workspaceDraftEdit {
-			if selected {
-				draft.order = slices.DeleteFunc(draft.order, func(id string) bool {
-					return id == host.CatalogID
-				})
-			} else {
-				draft.order = append(draft.order, host.CatalogID)
-			}
+			draft.removeHost(host.CatalogID)
+		} else {
+			draft.addHost(host.CatalogID)
 		}
 		state.workspaceDraftCountChanged()
 		draft.error = ""
@@ -345,18 +337,57 @@ func (state *State) dockWorkspaceDraftCard(spec layoutcore.LayoutSpec, order []i
 	state.setWorkspaceDraftLayout(spec)
 }
 
+func (draft *workspaceDraft) addHost(id string) {
+	draft.selected[id] = true
+	if draft.mode == workspaceDraftEdit || len(draft.order) != 0 {
+		draft.insertPane(len(draft.order), id)
+	}
+}
+
+// A new host or copy gets its own tab after the entire source tab. The
+// template tree uses one-based positions, even for copies of the same host.
+func (draft *workspaceDraft) insertPane(at int, key string) {
+	if draft.layout.Tabbed() && len(draft.layout.Tree.Nodes) != 0 {
+		layout, err := layoutcore.Restore(draft.layout.Tree)
+		added := layoutcore.SessionID(len(draft.order) + 1)
+		if err == nil && layout.Split(layoutcore.SessionID(at), added, layoutcore.Vertical, .5, layoutcore.After) == nil {
+			at = slices.Index(layout.Sessions(nil), added)
+			draft.layout = layout.TabSpec()
+		}
+	}
+	draft.order = slices.Insert(draft.order, at, key)
+}
+
+func (draft *workspaceDraft) removePanes(remove func(int) bool) {
+	var keep []int
+	for i := range draft.order {
+		if !remove(i) {
+			keep = append(keep, i+1)
+		}
+	}
+	if draft.layout.Tabbed() && len(draft.layout.Tree.Nodes) != 0 {
+		if len(keep) == 0 {
+			draft.layout = layoutcore.LayoutSpec{Kind: layoutcore.LayoutTabs}
+		} else if spec, err := draft.layout.Retain(keep, len(draft.order)); err == nil {
+			draft.layout = spec
+		}
+	}
+	draft.order = permuteWorkspaceItems(draft.order, keep)
+}
+
+func (draft *workspaceDraft) removeHost(id string) {
+	draft.removePanes(func(i int) bool { return draft.order[i] == id })
+	delete(draft.selected, id)
+	delete(draft.commandEditors, id)
+}
+
 func (state *State) workspaceDraftRemoveItem(index int) {
 	draft := &state.workspaceDraft
 	if index < 0 || index >= len(draft.order) {
 		return
 	}
-	id := draft.order[index]
-	draft.order = slices.Delete(draft.order, index, index+1)
-	delete(draft.selected, id)
-	delete(draft.commandEditors, id)
-	if draft.layout.Kind == layoutcore.LayoutCustom {
-		state.workspaceDraftCountChanged()
-	}
+	draft.removeHost(draft.order[index])
+	state.workspaceDraftCountChanged()
 	draft.error = ""
 }
 
@@ -450,9 +481,8 @@ const (
 	workspaceDraftHostIndent = float32(16)
 )
 
-// The local rows and the hosts without a group fold under keys no group can
-// carry: a name is normalized to non-empty, and the zero byte ends a key just
-// as it ends the snippet picker's ungrouped one.
+// A leading zero byte keeps the local and ungrouped fold keys distinct from
+// host group names, which cannot contain control characters.
 const (
 	workspaceDraftLocalGroupKey = "\x00local"
 	workspaceDraftHostsGroupKey = "\x00hosts"
@@ -631,12 +661,7 @@ func (state *State) toggleWorkspaceDraftGroupMembers(members []workspaceDraftRow
 	if full {
 		for _, row := range members {
 			if draft.selected[row.host.CatalogID] {
-				delete(draft.selected, row.host.CatalogID)
-				if draft.mode == workspaceDraftEdit {
-					draft.order = slices.DeleteFunc(draft.order, func(id string) bool {
-						return id == row.host.CatalogID
-					})
-				}
+				draft.removeHost(row.host.CatalogID)
 			}
 		}
 	} else {
@@ -649,10 +674,7 @@ func (state *State) toggleWorkspaceDraftGroupMembers(members []workspaceDraftRow
 				draft.error = state.workspaceLimitMessage()
 				break
 			}
-			draft.selected[id] = true
-			if draft.mode == workspaceDraftEdit {
-				draft.order = append(draft.order, id)
-			}
+			draft.addHost(id)
 		}
 	}
 	state.workspaceDraftCountChanged()

@@ -155,7 +155,7 @@ func TestTheHostEditorOffersThePictureAloneSwitch(t *testing.T) {
 	state.openHostDialog()
 	clickHostChoice(t, state, state.messages.Desktop.ProtocolRDP)
 	var canvas gfx.Canvas
-	state.Paint(&canvas, gfx.Size{Width: 1400, Height: 900})
+	state.Paint(&canvas, hostChoicePaint)
 	if _, ok := hitByID(&canvas, hitDialogChromeless); !ok {
 		t.Fatal("a desktop host's editor offers no picture-alone switch")
 	}

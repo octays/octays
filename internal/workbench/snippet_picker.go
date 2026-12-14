@@ -45,11 +45,6 @@ func (state *State) openSnippetPickerAt(index int) {
 	}
 	palette := &state.commandPalette
 	group := state.snippets.list[index].Group
-	if group == "" {
-		if !palette.groupExpanded(ungroupedFoldKey) {
-			palette.expandedGroups = append(palette.expandedGroups, ungroupedFoldKey)
-		}
-	}
 	for parent := group; parent != ""; parent = snippetGroupParent(parent) {
 		key := strings.ToLower(parent)
 		if !palette.groupExpanded(key) {
@@ -67,10 +62,6 @@ func (state *State) openSnippetPickerAt(index int) {
 		return
 	}
 }
-
-// ungroupedFoldKey names the fold of the snippets that belong to no group; no
-// group name can be it, because a group name holds no control characters.
-const ungroupedFoldKey = "\x00"
 
 func (palette *commandPalette) groupExpanded(key string) bool {
 	return slices.Contains(palette.expandedGroups, key)
@@ -124,8 +115,7 @@ func (state *State) rebuildSnippetPicker() {
 	// are snippets only, so a query never has to account for a setting.
 	// folded is set while a group or any of its ancestors is closed: its
 	// snippets still answer a search without appearing in the unfiltered tree.
-	folded := false
-	add := func(index int, depth uint8) {
+	add := func(index int, depth uint8, folded bool) {
 		entry := &state.snippets.list[index]
 		palette.addDetailed(entry.Name, snippetDetail(entry), hitSnippetSendList.At(index))
 		last := &palette.entries[len(palette.entries)-1]
@@ -137,12 +127,11 @@ func (state *State) rebuildSnippetPicker() {
 		palette.addHeader(label, strconv.Itoa(count))
 		last := &palette.entries[len(palette.entries)-1]
 		last.foldKey, last.expanded, last.depth = key, palette.groupExpanded(key), depth
-		folded = !last.expanded
 	}
 	form := &state.snippets
 	if len(form.groups) == 0 {
 		for index := range form.list {
-			add(index, 0)
+			add(index, 0, false)
 		}
 	} else {
 		// With groups, the unfiltered list is a collapsible tree in pre-order,
@@ -153,26 +142,18 @@ func (state *State) rebuildSnippetPicker() {
 			depth := snippetGroupDepth(group)
 			if palette.groupAncestorsExpanded(group) {
 				header(snippetGroupLeaf(group), key, form.groupCounts[group], depth)
-			} else {
-				folded = true
 			}
+			folded := !palette.groupAncestorsExpanded(group) || !palette.groupExpanded(key)
 			for index := range form.list {
 				if sameSnippetGroup(form.list[index].Group, group) {
-					add(index, depth+1)
+					add(index, depth+1, folded)
 				}
 			}
 		}
 		if form.hasUngrouped {
-			count := 0
 			for index := range form.list {
 				if form.list[index].Group == "" {
-					count++
-				}
-			}
-			header(state.messages.Tools.SnippetFilterNone, ungroupedFoldKey, count, 0)
-			for index := range form.list {
-				if form.list[index].Group == "" {
-					add(index, 1)
+					add(index, 0, false)
 				}
 			}
 		}
