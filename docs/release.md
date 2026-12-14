@@ -57,11 +57,11 @@ need only the libraries they load at run time: Vulkan, XCB and Cairo.
 
 ## The Viva update feed
 
-A configured update mirror can publish two feeds during the migration:
+Downloads use GitHub Releases by default. To publish an optional R2 mirror, set the repository variable `OCTAYS_MIRROR_URL` to its public HTTPS origin and configure the Cloudflare secrets. The mirror can publish two feeds:
 
-- `https://dl.octays.page/latest.json`, the existing one read by installed
+- `$OCTAYS_MIRROR_URL/latest.json`, the existing one read by installed
   versions, with a minisign signature per package;
-- `https://dl.octays.page/viva/latest.json`, the signed Ed25519 feed
+- `$OCTAYS_MIRROR_URL/viva/latest.json`, the signed Ed25519 feed
   `github.com/vivaui/viva/update` reads, with a patch per asset for the previous
   release (macOS zip, Linux tar.gz, Windows portable zip).
 
@@ -238,7 +238,7 @@ keeps the feed — the one thing installed copies act on — as the last thing t
 changes. `--announce` also refuses unless the copied bytes are on the mirror: the
 versioned URL has to answer with the size the file has locally.
 
-The bucket answers on `https://dl.octays.page`; the GitHub release stays the source
+The bucket answers on `$OCTAYS_MIRROR_URL`; the GitHub release stays the source
 of record and the copy is only a faster path to the same bytes. `.github/workflows/mirror.yml`
 is the repair path, not the trigger: *Actions → Mirror release → Run workflow*
 with the tag does the copy and the announce again for a release that is already
@@ -266,10 +266,7 @@ the feed and `robots.txt`. `releases/latest` is not a tag: it is the projection
 of `latest.json`, and the uploader deletes the alias of a name the new release no
 longer ships, so an old format cannot keep serving stale bytes.
 
-The website's download page links at `/releases/latest/<stable>`, so it needs no
-rebuild per version; `latest.json` is what a script should read. The page also
-lists only what `latest.json` holds, so adding or dropping a package format with
-a release shows up on the next site build without editing the page. The uploader
+The website lists the packages attached to the latest GitHub release. The uploader
 runs `sha256sum -c SHA256SUMS` first and refuses to mirror a release whose files
 do not match it; `--announce` in turn refuses while any package is missing from
 the bucket, so the feed cannot name bytes that were never uploaded.

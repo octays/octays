@@ -16,6 +16,9 @@ concurrency:
 env:
   GH_REPO: ${{ github.repository }}
 
+env:
+  OCTAYS_MIRROR_URL: ${{ vars.OCTAYS_MIRROR_URL }}
+
 jobs:
   release-ready:
     name: Release draft ready
@@ -155,8 +158,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           OCTAYS_UPDATE_SIGNING_KEY: ${{ secrets.OCTAYS_UPDATE_SIGNING_KEY }}
-          MIRROR_TOKEN_SET: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
-          MIRROR_ACCOUNT_SET: ${{ secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+          MIRROR_TOKEN_SET: ${{ vars.OCTAYS_MIRROR_URL != '' && secrets.CLOUDFLARE_API_TOKEN != '' }}
+          MIRROR_ACCOUNT_SET: ${{ vars.OCTAYS_MIRROR_URL != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
         run: |
           flags=()
           if [[ "$MIRROR_TOKEN_SET" != "$MIRROR_ACCOUNT_SET" ]]; then
@@ -184,7 +187,7 @@ jobs:
       - name: Check optional integrations
         id: integrations
         env:
-          MIRROR: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && !contains(github.ref_name, '-') }}
+          MIRROR: ${{ vars.OCTAYS_MIRROR_URL != '' && secrets.CLOUDFLARE_API_TOKEN != '' && !contains(github.ref_name, '-') }}
           PACKAGES: ${{ secrets.TAP_GITHUB_TOKEN != '' }}
         run: |
           echo "mirror=$MIRROR" >> "$GITHUB_OUTPUT"
@@ -295,13 +298,13 @@ jobs:
           # The signed feed and its signature are what an installation set to
           # CNB checks; they are not release assets, so take the copy the
           # announce step just wrote. Refuse a feed that names another version.
-          curl -fsSL https://dl.octays.page/viva/latest.json -o "$dir/assets/latest.json"
+          curl -fsSL "${OCTAYS_MIRROR_URL%/}/viva/latest.json" -o "$dir/assets/latest.json"
           version=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["latest"]["version"])' "$dir/assets/latest.json")
           if [ "v$version" != "$GITHUB_REF_NAME" ]; then
             echo "::error::the announced feed is for $version, not $GITHUB_REF_NAME"
             exit 1
           fi
-          curl -fsSL https://dl.octays.page/viva/latest.json.sig -o "$dir/assets/latest.json.sig"
+          curl -fsSL "${OCTAYS_MIRROR_URL%/}/viva/latest.json.sig" -o "$dir/assets/latest.json.sig"
           # --feed also copies the delta patches the feed lists, which are
           # published to the official mirror only, so a CNB install updates
           # incrementally too.

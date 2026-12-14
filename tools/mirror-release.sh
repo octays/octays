@@ -1,6 +1,6 @@
 #!/bin/bash
 # Copies a GitHub release to the octays Cloudflare R2 bucket, which is served from
-# https://dl.octays.page. GitHub Releases stays the source of record; this copy
+# the configured OCTAYS_MIRROR_URL. GitHub Releases stays the source of record; this copy
 # exists so a download does not have to cross a slow link.
 #
 #   releases/<tag>/<asset>    the exact release bytes, cached for a year
@@ -27,7 +27,8 @@
 set -eu
 
 bucket=octays
-mirror=https://dl.octays.page
+mirror=${OCTAYS_MIRROR_URL:?set OCTAYS_MIRROR_URL to the HTTPS origin of your R2 bucket}
+mirror=${mirror%/}
 
 tag=${1:-}
 [ -n "$tag" ] || { echo "usage: tools/mirror-release.sh TAG [--dir DIR] [--copy | --announce]" >&2; exit 2; }

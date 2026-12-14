@@ -1,4 +1,4 @@
-# Re-mirrors a release to Cloudflare R2, served from https://dl.octays.page.
+# Re-mirrors a release to Cloudflare R2, served from the configured OCTAYS_MIRROR_URL.
 # The release workflow copies, publishes and announces every release itself, so
 # this is the repair path: run it with the tag when the copy or the feed has to
 # be redone (it does both). The GitHub release stays the source of record; this
@@ -22,6 +22,9 @@ permissions:
 concurrency:
   group: mirror-${{ inputs.tag }}
   cancel-in-progress: false
+
+env:
+  OCTAYS_MIRROR_URL: ${{ vars.OCTAYS_MIRROR_URL }}
 
 jobs:
   mirror:

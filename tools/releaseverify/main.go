@@ -28,8 +28,8 @@ import (
 )
 
 const (
-	defaultRepo  = "t8y2/octays"
-	defaultFeed  = "https://dl.octays.page/latest.json"
+	defaultRepo  = "octays/octays"
+	vendoredViva = "Built against the vivaui/viva fork vendored in this repository."
 	builtAgainst = "Built against vivaui/viva "
 )
 
@@ -65,13 +65,16 @@ func run(args []string, out io.Writer) error {
 	flags := flag.NewFlagSet("releaseverify", flag.ContinueOnError)
 	tag := flags.String("tag", "", "release tag, for example v0.1.6")
 	repo := flags.String("repo", defaultRepo, "GitHub repository")
-	feed := flags.String("feed", defaultFeed, "update feed URL")
+	feed := flags.String("feed", "", "optional mirror feed URL")
 	mirror := flags.String("mirror", "", "mirror base URL; defaults to the feed's mirror field")
 	team := flags.String("team", "", "expected macOS team identifier; defaults to the installed app's")
 	installed := flags.String("installed", "/Applications/Octays.app", "installed app whose signature the release is compared with")
-	sample := flags.Bool("sample", true, "download one package from the mirror and hash it (set -sample=false to skip)")
+	sample := flags.Bool("sample", true, "download one package and hash it (set -sample=false to skip)")
 	if err := flags.Parse(args); err != nil {
 		return err
+	}
+	if *mirror != "" && *feed == "" {
+		return errors.New("-mirror requires -feed")
 	}
 	if *tag == "" || flags.NArg() != 0 {
 		return fmt.Errorf("usage: releaseverify -tag vX.Y.Z [-repo OWNER/NAME] [-team TEAM] [-sample=false]")
@@ -176,7 +179,7 @@ func verify(o options, d deps, out io.Writer) error {
 	}
 	releaseProblems := checkRelease(o, release)
 	failed(releaseProblems)
-	passed(releaseProblems, "public, named Octays %s, notes name one Viva commit", o.tag)
+	passed(releaseProblems, "public, named Octays %s, notes identify the Viva build", o.tag)
 	if release.Draft {
 		return fmt.Errorf("%s is still a draft; nothing else can be checked", o.tag)
 	}
@@ -208,32 +211,35 @@ func verify(o options, d deps, out io.Writer) error {
 	failed(assetProblems)
 	passed(assetProblems, "the release holds the %d assets of the matrix and every digest matches SHA256SUMS", len(expected))
 
-	fmt.Fprintf(out, "== update feed %s\n", o.feed)
-	feedBytes, err := d.get(o.feed)
-	if err != nil {
-		return fmt.Errorf("read the update feed: %w", err)
-	}
-	var feed updateFeed
-	if err := json.Unmarshal(feedBytes, &feed); err != nil {
-		return fmt.Errorf("parse the update feed: %w", err)
-	}
-	feedProblems := checkFeed(o, version, release.Body, feed, checksums)
-	failed(feedProblems)
-	passed(feedProblems, "the feed names %s with a signature for every updatable package", o.tag)
+	base := "https://github.com/" + o.repo + "/releases/download/" + o.tag
+	if o.feed != "" {
+		fmt.Fprintf(out, "== update feed %s\n", o.feed)
+		feedBytes, err := d.get(o.feed)
+		if err != nil {
+			return fmt.Errorf("read the update feed: %w", err)
+		}
+		var feed updateFeed
+		if err := json.Unmarshal(feedBytes, &feed); err != nil {
+			return fmt.Errorf("parse the update feed: %w", err)
+		}
+		feedProblems := checkFeed(o, version, release.Body, feed, checksums)
+		failed(feedProblems)
+		passed(feedProblems, "the feed names %s with a signature for every updatable package", o.tag)
 
-	mirror := o.mirror
-	if mirror == "" {
-		mirror = feed.Mirror
-	}
-	mirrorProblems := checkMirror(mirror, o.tag, checksumsBytes, signaturesBytes, d.get)
-	failed(mirrorProblems)
-	passed(mirrorProblems, "the mirror serves the same SHA256SUMS and SIGNATURES as the release")
+		mirror := o.mirror
+		if mirror == "" {
+			mirror = feed.Mirror
+		}
+		mirrorProblems := checkMirror(mirror, o.tag, checksumsBytes, signaturesBytes, d.get)
+		failed(mirrorProblems)
+		passed(mirrorProblems, "the mirror serves the same SHA256SUMS and SIGNATURES as the release")
 
+		base = strings.TrimSuffix(mirror, "/") + "/releases/" + o.tag
+	}
 	if o.sample {
-		fmt.Fprintf(out, "== sample package from the mirror\n")
-		sampleProblems := checkSample(o, version, mirror, checksums, feed.Files, d)
+		sampleProblems := checkSample(o, version, base, checksums, signaturesBytes, d)
 		failed(sampleProblems)
-		passed(sampleProblems, "a package downloaded from the mirror matches SHA256SUMS and the app signature")
+		passed(sampleProblems, "the downloaded package matches SHA256SUMS and the app signature")
 	}
 
 	if len(problems) != 0 {
@@ -299,11 +305,11 @@ func checkRelease(o options, release githubRelease) []string {
 	}
 	var built []string
 	for _, line := range strings.Split(release.Body, "\n") {
-		if strings.HasPrefix(line, builtAgainst) {
+		if strings.HasPrefix(line, builtAgainst) || line == vendoredViva {
 			built = append(built, line)
 		}
 	}
-	if len(built) != 1 || !builtAgainstLine.MatchString(built[0]) {
+	if len(built) != 1 || (built[0] != vendoredViva && !builtAgainstLine.MatchString(built[0])) {
 		problems = append(problems, fmt.Sprintf("the notes hold %d \"Built against vivaui/viva\" lines, want exactly one", len(built)))
 	}
 	if strings.TrimSpace(release.Body) == "" {
@@ -487,28 +493,26 @@ func checkMirror(mirror, tag string, checksums, signatures []byte, get func(stri
 	return problems
 }
 
-func checkSample(o options, version, mirror string, checksums map[string]string, files []feedFile, d deps) []string {
+func checkSample(o options, version, base string, checksums map[string]string, signatures []byte, d deps) []string {
 	stable := update.StableName(runtime.GOOS, runtime.GOARCH)
 	if stable == "" {
 		return nil
 	}
-	if mirror == "" {
-		return []string{"cannot sample a package without a mirror"}
-	}
 	asset := assetForStable(version, stable)
-	url := strings.TrimSuffix(mirror, "/") + "/releases/" + o.tag + "/" + asset
+	url := base + "/" + asset
 	body, err := d.get(url)
 	if err != nil {
-		return []string{fmt.Sprintf("download %s from the mirror: %v", asset, err)}
+		return []string{fmt.Sprintf("download %s: %v", asset, err)}
 	}
 	sum := sha256.Sum256(body)
 	if want := checksums[asset]; hex.EncodeToString(sum[:]) != want {
-		return []string{fmt.Sprintf("%s from the mirror does not match SHA256SUMS", asset)}
+		return []string{fmt.Sprintf("%s does not match SHA256SUMS", asset)}
 	}
 	var signature string
-	for _, file := range files {
-		if file.Name == stable {
-			signature = file.Signature
+	for line := range strings.SplitSeq(string(signatures), "\n") {
+		file, value, ok := strings.Cut(strings.TrimSuffix(line, "\r"), "\t")
+		if ok && file == asset {
+			signature = value
 			break
 		}
 	}
@@ -557,7 +561,7 @@ func checkTeam(o options, version string, archive []byte, d deps) []string {
 func normalizeNotes(body string) string {
 	var lines []string
 	for _, line := range strings.Split(body, "\n") {
-		if strings.HasPrefix(line, builtAgainst) {
+		if strings.HasPrefix(line, builtAgainst) || line == vendoredViva {
 			continue
 		}
 		lines = append(lines, line)

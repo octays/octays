@@ -2434,7 +2434,7 @@ var englishTools = ToolsMessages{
 	ImportEncodingSampleGBFmt:    "GB18030: %s",
 	ImportEncodingOneFile:        "This batch contains ambiguous text. Import one file at a time so each can use its own encoding.",
 	ImportGuide:                  "Import guide",
-	ImportGuideURL:               "https://octays.page/en/docs/connections/hosts-and-authentication#import",
+	ImportGuideURL:               "https://github.com/octays/octays/blob/master/website/content/docs/connections/hosts-and-authentication.mdx#import",
 	ImportPickerFmt:              "Import %s sessions",
 	ImportFolderPickerFmt:        "Choose the %s Sessions folder",
 	ImportConfigFolderPickerFmt:  "Choose the %s data folder",

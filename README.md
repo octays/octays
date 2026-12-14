@@ -104,7 +104,7 @@ check is off by default and asks GitHub Releases when you turn it on.
 ## Install
 
 Download the package for your platform from the
-[releases page](https://github.com/t8y2/motty/releases):
+[releases page](https://github.com/octays/octays/releases):
 
 | Platform | Packages |
 | --- | --- |

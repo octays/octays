@@ -93,7 +93,7 @@ RDP 目前做不到什么，发布说明也会写清楚哪些平台在真实硬�
 
 ## 安装
 
-从 [Releases](https://github.com/t8y2/motty/releases) 下载对应平台的包：
+从 [Releases](https://github.com/octays/octays/releases) 下载对应平台的包：
 
 | 平台 | 包 |
 | --- | --- |

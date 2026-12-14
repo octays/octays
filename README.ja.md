@@ -100,7 +100,7 @@ Motty はデスクトップの SSH クライアントです。ターミナル、
 ## インストール
 
 お使いのプラットフォーム向けのパッケージを
-[リリースページ](https://github.com/t8y2/motty/releases)からダウンロードしてください：
+[リリースページ](https://github.com/octays/octays/releases)からダウンロードしてください：
 
 | プラットフォーム | パッケージ |
 | --- | --- |

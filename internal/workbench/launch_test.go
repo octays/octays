@@ -959,7 +959,7 @@ func TestUpdateCheckOffersDirectRetryWhenProxyCannotBeReached(t *testing.T) {
 		if client == nil {
 			client = &http.Client{Transport: transport, Timeout: time.Second}
 		}
-		request, err := http.NewRequestWithContext(context.Background(), http.MethodGet, "https://dl.octays.page/latest.json", nil)
+		request, err := http.NewRequestWithContext(context.Background(), http.MethodGet, "https://mirror.example/latest.json", nil)
 		if err != nil {
 			return update.Release{}, err
 		}

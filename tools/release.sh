@@ -377,23 +377,22 @@ if want mac; then
 fi
 if want linux; then
 	echo "== Linux"
-	# The PKGBUILD installs the released tar.gz; its source URL names the exact
-	# asset of this release, or the version-less mirror copy when there is no
-	# repository to name (a local build).
+	# PKGBUILD must refer to the same versioned tarball as this release.
 	release_repo=${GITHUB_REPOSITORY:-}
 	if [ -z "$release_repo" ]; then
-		release_repo=$(git -C "$here" remote get-url origin 2>/dev/null \
-			| sed -E 's#(git@|https://)github.com[:/]([^/]+/[^/]+?)(\.git)?$#\2#')
+		origin=$(git -C "$here" remote get-url origin 2>/dev/null || true)
+		case "$origin" in
+		https://github.com/*) release_repo=${origin#https://github.com/} ;;
+		git@github.com:*) release_repo=${origin#git@github.com:} ;;
+		*) release_repo=octays/octays ;;
+		esac
+		release_repo=${release_repo%.git}
 	fi
 	for arch in amd64 arm64; do
 		package linux "$arch" --format tar.gz,deb -o "$out"
 		pkgbuild_dir=$work/pkgbuild-$arch
 		mkdir -p "$pkgbuild_dir"
-		if [ -n "$release_repo" ]; then
-			release_url="https://github.com/$release_repo/releases/download/v$version/octays-$version-linux-$arch.tar.gz"
-		else
-			release_url="https://dl.octays.page/releases/latest/octays-linux-$arch.tar.gz"
-		fi
+		release_url="https://github.com/$release_repo/releases/download/v$version/octays-$version-linux-$arch.tar.gz"
 		"$work/viva-cli" package --target linux --arch "$arch" \
 			--program "$work/program-linux-$arch/octays" \
 			--format pkgbuild --pkgbuild-url "$release_url" -o "$pkgbuild_dir" \

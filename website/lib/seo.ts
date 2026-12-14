@@ -18,10 +18,9 @@ export const locales = i18n.languages as readonly Locale[];
 export const site = {
   url: 'https://motty.page',
   name: 'Motty',
-  github: 'https://github.com/t8y2/motty',
-  releases: 'https://github.com/t8y2/motty/releases',
-  /** The R2 mirror of the release packages, see tools/mirror-release.sh. */
-  download: 'https://dl.motty.page',
+  github: 'https://github.com/octays/octays',
+  releases: 'https://github.com/octays/octays/releases',
+  releaseAPI: 'https://api.github.com/repos/octays/octays/releases',
 } as const;
 
 /** hreflang values. Chinese pages are Simplified Chinese, hence zh-CN. */

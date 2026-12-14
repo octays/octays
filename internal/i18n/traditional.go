@@ -2434,7 +2434,7 @@ var traditionalTools = ToolsMessages{
 	ImportEncodingSampleGBFmt:    "GB18030 範例：%s",
 	ImportEncodingOneFile:        "這些檔案含有編碼歧義，請逐個匯入，以便分別選擇編碼。",
 	ImportGuide:                  "匯入指南",
-	ImportGuideURL:               "https://octays.page/zh/docs/connections/hosts-and-authentication#匯入",
+	ImportGuideURL:               "https://github.com/octays/octays/blob/master/website/content/docs/connections/hosts-and-authentication.zh.mdx#导入",
 	ImportPickerFmt:              "匯入 %s 工作階段",
 	ImportFolderPickerFmt:        "選擇 %s 的 Sessions 資料夾",
 	ImportConfigFolderPickerFmt:  "選擇 %s 的資料資料夾",

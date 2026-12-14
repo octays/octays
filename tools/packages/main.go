@@ -19,9 +19,9 @@ import (
 const (
 	// repository is where the packages the manifests name are published. A
 	// release tag is v<version>, and every asset carries the version too.
-	repository = "t8y2/octays"
+	repository = "octays/octays"
 	// homepage is what the package managers show for the project.
-	homepage = "https://octays.page/"
+	homepage = "https://github.com/" + repository
 	// name and description are what both package managers show.
 	name        = "Octays"
 	description = "SSH client with terminal, SFTP, port forwarding and an AI assistant"

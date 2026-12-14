@@ -44,7 +44,7 @@ export async function GET() {
       ...group.files.map((file) => `- ${file.label} (${file.kind}): ${downloadHref(file)}`),
       '',
     ]),
-    `- Every file, with its size and SHA-256: ${site.download}/latest.json`,
+    `- Every file, with its size and SHA-256: ${site.releaseAPI}/latest`,
     `- Source of record: ${site.releases}`,
     '',
     '## Changelog',

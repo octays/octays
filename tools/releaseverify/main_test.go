@@ -116,7 +116,7 @@ func TestCheckFeed(t *testing.T) {
 		Version:     testVersion,
 		Tag:         "v" + testVersion,
 		PublishedAt: "2026-10-28T14:47:54Z",
-		Mirror:      "https://dl.octays.page",
+		Mirror:      "https://mirror.example",
 		Notes:       body + "\nBuilt against vivaui/viva `0123456789abcdef0123456789abcdef01234567`.\n",
 	}
 	for _, stable := range stableNames() {
@@ -162,12 +162,12 @@ func TestCheckMirror(t *testing.T) {
 			return nil, nil
 		}
 	}
-	if problems := checkMirror("https://dl.octays.page", "v0.1.6", checksums, signatures, served(map[string][]byte{
+	if problems := checkMirror("https://mirror.example", "v0.1.6", checksums, signatures, served(map[string][]byte{
 		"SHA256SUMS": checksums, "SIGNATURES": signatures,
 	})); len(problems) != 0 {
 		t.Fatalf("unexpected problems: %v", problems)
 	}
-	if problems := checkMirror("https://dl.octays.page", "v0.1.6", checksums, signatures, served(map[string][]byte{
+	if problems := checkMirror("https://mirror.example", "v0.1.6", checksums, signatures, served(map[string][]byte{
 		"SHA256SUMS": []byte("other"), "SIGNATURES": signatures,
 	})); len(problems) == 0 {
 		t.Fatal("a different mirrored manifest should be refused")

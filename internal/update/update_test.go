@@ -336,10 +336,10 @@ func TestSavedSourceReadsWhatTheSettingWrote(t *testing.T) {
 
 func TestCNBSourceMovesThePackageToItsOwnHost(t *testing.T) {
 	release := Release{Version: "1.2.3", Asset: Asset{
-		URL: "https://dl.octays.page/releases/v1.2.3/octays-1.2.3-darwin-arm64.zip", SHA256: goodHash, Size: 100,
+		URL: "https://mirror.example/releases/v1.2.3/octays-1.2.3-darwin-arm64.zip", SHA256: goodHash, Size: 100,
 		FeedVerified: true, Patches: []Patch{
-			{FromVersion: "1.2.2", Size: 7, SHA256: goodHash, URL: "https://dl.octays.page/releases/v1.2.3/octays-1.2.3-darwin-arm64.zip.1.2.2.patch"},
-			{FromVersion: "1.2.1", URL: "https://dl.octays.page/releases/v1.2.3/"},
+			{FromVersion: "1.2.2", Size: 7, SHA256: goodHash, URL: "https://mirror.example/releases/v1.2.3/octays-1.2.3-darwin-arm64.zip.1.2.2.patch"},
+			{FromVersion: "1.2.1", URL: "https://mirror.example/releases/v1.2.3/"},
 		},
 	}}
 	got := cnbRelease(release, "darwin", "arm64", PackageArchive)

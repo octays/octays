@@ -152,7 +152,7 @@ function publishedDates(): Promise<Map<string, string>> {
   cachedDates = (async () => {
     const dates = new Map<string, string>();
     try {
-      const response = await fetch('https://api.github.com/repos/t8y2/motty/releases?per_page=100', {
+      const response = await fetch('https://api.github.com/repos/octays/octays/releases?per_page=100', {
         headers: { accept: 'application/vnd.github+json', 'user-agent': 'motty-website-build' },
         signal: AbortSignal.timeout(10_000),
       });

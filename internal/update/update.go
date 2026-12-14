@@ -35,18 +35,7 @@ const repository = "octays/octays"
 const Feed = "https://api.github.com/repos/" + repository + "/releases/latest"
 const releasesURL = "https://github.com/" + repository + "/releases"
 
-// MirrorFeed is the copy of the newest release on the download host. Unlike
-// Feed it names every file with its size and SHA-256, which is what a download
-// is checked against.
-const MirrorFeed = "https://dl.octays.page/latest.json"
-
-// VivaFeed is the signed Ed25519 feed an installed copy moves to: the same
-// release data as MirrorFeed, in the format github.com/vivaui/viva/update
-// reads, with a patch per asset. It is published beside MirrorFeed while old
-// versions still read that one; see the update ADR.
-const VivaFeed = "https://dl.octays.page/viva/latest.json"
-
-// VivaPublicKey is the base64 Ed25519 public key that signs VivaFeed. Its
+// VivaPublicKey is the base64 Ed25519 public key for signed Viva update feeds. Its
 // private half is OCTAYS_VIVA_UPDATE_KEY in CI, never in the repository.
 const VivaPublicKey = "nmgLeV6s/EOjzzDOC7G59NotyGPqjTY4/6Ejd4KpcbY="
 
@@ -497,7 +486,7 @@ func newVivaClient(client *http.Client) (*vivaupdate.Client, error) {
 	if err != nil {
 		return nil, fmt.Errorf("update: the Viva feed key: %w", err)
 	}
-	return vivaupdate.New(vivaupdate.Config{FeedURL: VivaFeed, PublicKeys: []ed25519.PublicKey{key}, Current: Current, HTTP: client})
+	return vivaupdate.New(vivaupdate.Config{FeedURL: CNBFeed, PublicKeys: []ed25519.PublicKey{key}, Current: Current, HTTP: client})
 }
 
 // selectVivaAsset picks the archive the installation kind needs. The feed's
