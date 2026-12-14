@@ -15,8 +15,6 @@ concurrency:
 
 env:
   GH_REPO: ${{ github.repository }}
-
-env:
   OCTAYS_MIRROR_URL: ${{ vars.OCTAYS_MIRROR_URL }}
 
 jobs:
