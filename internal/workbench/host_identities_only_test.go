@@ -50,7 +50,7 @@ func TestTheHostDialogSavesTheAgentIdentityRestriction(t *testing.T) {
 	state.editor.address.Insert("restricted.example.com")
 	state.editor.advancedOpen = true
 	var canvas gfx.Canvas
-	state.Paint(&canvas, gfx.Size{Width: 1400, Height: 1600})
+	state.Paint(&canvas, hostChoicePaint)
 	if _, ok := hitByID(&canvas, hitDialogIdentitiesOnly); !ok {
 		t.Fatal("the agent identity switch was not painted for automatic authentication")
 	}
@@ -89,7 +89,7 @@ func TestTheHostDialogSavesTheAgentIdentityRestriction(t *testing.T) {
 	state.editor.advancedOpen = true
 	chooseSelectOption(t, state, state.messages.FieldAuthentication, state.messages.AuthPassword)
 	canvas = gfx.Canvas{}
-	state.Paint(&canvas, gfx.Size{Width: 1400, Height: 1600})
+	state.Paint(&canvas, hostChoicePaint)
 	if _, ok := hitByID(&canvas, hitDialogIdentitiesOnly); ok {
 		t.Fatal("the agent identity switch was painted for password authentication")
 	}
