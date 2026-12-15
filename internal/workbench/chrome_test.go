@@ -163,7 +163,8 @@ func TestChromeHasOnlyTheControlsThatDoSomething(t *testing.T) {
 	// Every painted hit is one the state handles; none is a decoration waiting
 	// for a feature.
 	wanted := map[gfx.ID]bool{
-		hitHosts: true, hitWorkspaces: true, hitKeychain: true, hitProxies: true, hitPortForwarding: true,
+		hitNavCollapse: true,
+		hitHosts:       true, hitWorkspaces: true, hitKeychain: true, hitProxies: true, hitPortForwarding: true,
 		hitKnownHosts: true, hitSnippets: true, hitNotes: true, hitSettings: true, hitWindowSettings: true, hitWindowLocalTerminal: true, hitSearch: true, hitConnect: true,
 		hitAddHost: true, hitHostsLocalTerminal: true, hitHostFilterAll: true, hitImportMenu: true, hitTheme: true, hitHome: true, hitNewTab: true, hitStorage: true, hitKubernetes: true,
 	}
