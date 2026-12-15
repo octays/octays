@@ -137,6 +137,12 @@ func TestPrivateKeyAuthenticationContinuesWithMFA(t *testing.T) {
 					}
 				}
 			}
+			if test.rejectKey && !strings.Contains(state.failureLine(session), fingerprint) {
+				t.Fatalf("missing selected key fingerprint: %q", state.failureLine(session))
+			}
+			if test.noPublicKey && state.failureLine(session) != state.messages.ConnKeyNotOffered {
+				t.Fatalf("missing server method diagnostic: %q", state.failureLine(session))
+			}
 			if test.missingKey || test.noPublicKey {
 				if got := state.failureLine(session); (got == state.messages.AuthKeyUnavailable) != test.missingKey {
 					t.Fatalf("unexpected key failure: %q", got)

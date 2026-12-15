@@ -879,6 +879,8 @@ type Messages struct {
 	ConnRejected            string
 	ConnFailedFmt           string
 	ConnAuthFailed          string
+	ConnKeyFailedFmt        string
+	ConnKeyNotOffered       string
 	ConnAgentNoKey          string
 	ConnTooManyAuthAttempts string
 	ConnSkippedKeyFmt       string

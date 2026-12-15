@@ -1549,7 +1549,7 @@ func (state *State) tellFailure(session *Session, status sshconn.Status) {
 			t.say(sgrFail, m.ConnAgentNoKey)
 			break
 		}
-		t.say(sgrFail, m.ConnAuthFailed)
+		t.say(sgrFail, state.authFailureMessage(status.Err))
 	default:
 		t.say(sgrFail, fmt.Sprintf(m.ConnFailedFmt, status.Err))
 	}

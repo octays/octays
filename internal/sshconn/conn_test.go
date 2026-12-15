@@ -491,6 +491,10 @@ func TestEncryptedIdentityPromptsAfterHostTrustAndAuthenticates(t *testing.T) {
 	if err := os.WriteFile(path, pemEncode(block), 0o600); err != nil {
 		t.Fatal(err)
 	}
+	// A replaced private key can have an obsolete companion public key.
+	if err := os.WriteFile(path+".pub", ssh.MarshalAuthorizedKey(newSigner(t).PublicKey()), 0o600); err != nil {
+		t.Fatal(err)
+	}
 	signer, err := ssh.NewSignerFromKey(private)
 	if err != nil {
 		t.Fatal(err)

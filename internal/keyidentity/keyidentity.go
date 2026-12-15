@@ -77,7 +77,9 @@ func Inspect(path string) (Info, error) {
 }
 
 func PublicKey(path string) (ssh.PublicKey, error) {
-	for _, candidate := range []string{path + ".pub", path} {
+	// A companion .pub can outlive a replaced private key. Prefer the
+	// embedded public key and fall back for public-only or opaque identities.
+	for _, candidate := range []string{path, path + ".pub"} {
 		absolute, data, _, err := read(candidate)
 		if err != nil {
 			continue

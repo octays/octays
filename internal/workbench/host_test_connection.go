@@ -222,7 +222,7 @@ func (state *State) finishFailedHostTest(status sshconn.Status) {
 	case errors.Is(err, sshconn.ErrAuthFailed) && status.AgentErr != nil:
 		test.finish(hostTestFailed, m.ConnAgentNoKey)
 	case errors.Is(err, sshconn.ErrAuthFailed):
-		test.finish(hostTestFailed, m.ConnAuthFailed)
+		test.finish(hostTestFailed, state.authFailureMessage(err))
 	case err == nil:
 		test.finish(hostTestFailed, m.ConnCanceled)
 	default:

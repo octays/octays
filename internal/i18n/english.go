@@ -935,6 +935,8 @@ var EnglishMessages = Messages{
 	ConnCanceled:                   "Connection canceled.",
 	ConnRejected:                   "Host key rejected. Nothing was sent to the server.",
 	ConnFailedFmt:                  "Connection failed: %s",
+	ConnKeyFailedFmt:               "Public key authentication failed. Check the username and key fingerprint %s.",
+	ConnKeyNotOffered:              "The server did not offer public key authentication. Check the username and authentication method.",
 	ConnAuthFailed:                 "Authentication failed. The server refused the credentials.",
 	ConnAgentNoKey:                 "Authentication failed: the ssh-agent supplied no key. Check the ssh-agent in Settings > Connection.",
 	ConnTooManyAuthAttempts:        "Authentication failed: the server ended the connection before all keys were tried, because more keys were offered than it allows. Turn on \"Only use configured identities\" in the host's Advanced section, or choose a specific private key for this host.",

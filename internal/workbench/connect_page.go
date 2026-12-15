@@ -250,6 +250,18 @@ func (state *State) describe(session *Session) {
 	}
 }
 
+func (state *State) authFailureMessage(err error) string {
+	m := state.messages
+	var key *sshconn.KeyAuthError
+	switch {
+	case errors.Is(err, sshconn.ErrPublicKeyNotOffered):
+		return m.ConnKeyNotOffered
+	case errors.As(err, &key):
+		return fmt.Sprintf(m.ConnKeyFailedFmt, key.Fingerprint)
+	}
+	return m.ConnAuthFailed
+}
+
 // failureLine is one line saying why a connection failed.
 func (state *State) failureLine(session *Session) string {
 	m, err := state.messages, session.err
@@ -271,7 +283,7 @@ func (state *State) failureLine(session *Session) string {
 	case errors.Is(err, sshconn.ErrAuthFailed) && session.agentErr != nil:
 		return m.ConnAgentNoKey
 	case errors.Is(err, sshconn.ErrAuthFailed):
-		return m.ConnAuthFailed
+		return state.authFailureMessage(err)
 	}
 	// The page and the desktop overlay both say what ended; this is only why,
 	// so it is the error as the system reported it, with no second "failed".

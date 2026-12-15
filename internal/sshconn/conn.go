@@ -392,10 +392,9 @@ type Conn struct {
 	// follow-up target connection can reuse its transport.
 	proxyJumpClient *ssh.Client
 	// attempts counts password prompts across authentication methods.
-	attempts       int
-	lastMethod     string
-	keyUnavailable bool
-	closers        []io.Closer
+	attempts   int
+	lastMethod string
+	closers    []io.Closer
 	// closersClosed is set by closeAuxiliary under mu: a closer registered
 	// afterwards is closed at once instead of waiting for a drain that already
 	// happened.
@@ -966,7 +965,6 @@ func (conn *Conn) beginEndpoint(endpoint Endpoint, role EndpointRole) {
 	conn.mu.Lock()
 	conn.attempts = 0
 	conn.lastMethod = ""
-	conn.keyUnavailable = false
 	conn.status.Version++
 	conn.status.Phase = PhaseConnecting
 	conn.status.Endpoint = endpoint
@@ -1023,7 +1021,8 @@ func (conn *Conn) handshake(endpoint Endpoint, socket net.Conn, known *hostKeys)
 		socket.Close()
 		return nil, "", errors.New("Kerberos authentication is not available in this build")
 	}
-	auth, interactive := conn.authMethods(endpoint.Host, authentication)
+	var required requiredKeyAuth
+	auth, interactive := conn.authMethods(endpoint.Host, authentication, &required)
 	clientConfig := &ssh.ClientConfig{
 		Config: ssh.Config{KeyExchanges: keyExchanges, Ciphers: wanted.Ciphers, MACs: wanted.MACs},
 		User:   endpoint.User,
@@ -1042,7 +1041,7 @@ func (conn *Conn) handshake(endpoint Endpoint, socket net.Conn, known *hostKeys)
 	if authentication.RequirePublicKey || interactive != nil {
 		clientConfig.AuthCallback = func(authCtx *ssh.ClientAuthContext) (ssh.AuthMethod, error) {
 			if authentication.RequirePublicKey {
-				if method, err := requirePublicKey(authCtx); method != nil || err != nil {
+				if method, err := required.next(authCtx); method != nil || err != nil {
 					return method, err
 				}
 			}
@@ -1087,15 +1086,14 @@ func (conn *Conn) authentication(endpoint Endpoint) Authentication {
 func (conn *Conn) explain(err error) error {
 	conn.mu.Lock()
 	status := conn.status
-	keyUnavailable := conn.keyUnavailable
 	conn.mu.Unlock()
 	switch {
 	case errors.Is(err, ErrCanceled), errors.Is(err, ErrHostKeyRejected), errors.Is(err, ErrHostKeyChanged):
 		return err
 	case containsTooManyAuthAttempts(err):
 		return &tooManyAuthAttemptsError{cause: err}
-	case keyUnavailable && (errors.Is(err, ErrAuthFailed) || containsAuthFailure(err)):
-		return ErrKeyUnavailable
+	case errors.Is(err, ErrAuthFailed):
+		return err
 	case status.Attempt >= maxPasswordAttempts || containsAuthFailure(err):
 		return fmt.Errorf("%w: %v", ErrAuthFailed, err)
 	}

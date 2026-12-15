@@ -26,7 +26,7 @@ var defaultIdentities = []string{"id_ed25519", "id_ecdsa", "id_rsa"}
 // authMethods builds the client's authentication order: keys first, then the
 // account password through keyboard-interactive and password. Prompts for the
 // password block the connection goroutine and show up as Status.
-func (conn *Conn) authMethods(host string, authentication Authentication) ([]ssh.AuthMethod, *interactiveAuth) {
+func (conn *Conn) authMethods(host string, authentication Authentication, required *requiredKeyAuth) ([]ssh.AuthMethod, *interactiveAuth) {
 	methods := authentication.Methods
 	if methods == 0 {
 		methods = AuthAll
@@ -42,9 +42,12 @@ func (conn *Conn) authMethods(host string, authentication Authentication) ([]ssh
 		auth = append(auth, ssh.PublicKeysCallback(func() ([]ssh.Signer, error) {
 			signers, err := conn.publicKeySigners(authentication)
 			if authentication.RequirePublicKey && err == nil {
-				conn.mu.Lock()
-				conn.keyUnavailable = len(signers) == 0
-				conn.mu.Unlock()
+				switch len(signers) {
+				case 0:
+					required.failure = ErrKeyUnavailable
+				case 1:
+					required.failure = &KeyAuthError{Fingerprint: ssh.FingerprintSHA256(signers[0].PublicKey())}
+				}
 			}
 			return signers, err
 		}))
@@ -60,15 +63,34 @@ func (conn *Conn) authMethods(host string, authentication Authentication) ([]ssh
 	return auth, interactive
 }
 
-// requirePublicKey lets the usual method order continue only while publickey
+var ErrPublicKeyNotOffered = fmt.Errorf("%w: server did not offer public key authentication", ErrAuthFailed)
+
+// KeyAuthError identifies the sole signer available for a failed public-key step.
+type KeyAuthError struct{ Fingerprint string }
+
+func (e *KeyAuthError) Error() string {
+	return "sshconn: public key authentication failed for " + e.Fingerprint
+}
+func (e *KeyAuthError) Unwrap() error { return ErrAuthFailed }
+
+// requiredKeyAuth belongs to one handshake and is only consulted before MFA.
+type requiredKeyAuth struct{ failure error }
+
+// next lets the usual method order continue only while publickey
 // can still be tried, or after it has succeeded as the first authentication
 // factor. Signing a key alone does not prove the server accepted it.
-func requirePublicKey(auth *ssh.ClientAuthContext) (ssh.AuthMethod, error) {
+func (required *requiredKeyAuth) next(auth *ssh.ClientAuthContext) (ssh.AuthMethod, error) {
 	if slices.Contains(auth.PartialSuccessMethods, "publickey") {
 		return nil, nil
 	}
-	if slices.Contains(auth.TriedMethods, "publickey") || !slices.Contains(auth.AllowedMethods, "publickey") {
+	if slices.Contains(auth.TriedMethods, "publickey") {
+		if required.failure != nil {
+			return nil, required.failure
+		}
 		return nil, fmt.Errorf("%w: public key authentication did not succeed", ErrAuthFailed)
+	}
+	if !slices.Contains(auth.AllowedMethods, "publickey") {
+		return nil, ErrPublicKeyNotOffered
 	}
 	return nil, nil
 }
