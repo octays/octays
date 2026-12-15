@@ -40,7 +40,13 @@ func (conn *Conn) authMethods(host string, authentication Authentication) ([]ssh
 	}
 	if methods&AuthPublicKey != 0 {
 		auth = append(auth, ssh.PublicKeysCallback(func() ([]ssh.Signer, error) {
-			return conn.publicKeySigners(authentication)
+			signers, err := conn.publicKeySigners(authentication)
+			if authentication.RequirePublicKey && err == nil {
+				conn.mu.Lock()
+				conn.keyUnavailable = len(signers) == 0
+				conn.mu.Unlock()
+			}
+			return signers, err
 		}))
 		priorMethods = append(priorMethods, "publickey")
 	}

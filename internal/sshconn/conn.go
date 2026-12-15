@@ -53,6 +53,7 @@ var (
 	ErrHostKeyRejected  = errors.New("sshconn: host key rejected")
 	ErrHostKeyChanged   = errors.New("sshconn: host key changed")
 	ErrAuthFailed       = errors.New("sshconn: authentication failed")
+	ErrKeyUnavailable   = fmt.Errorf("%w: no usable private key", ErrAuthFailed)
 	ErrDisconnected     = errors.New("sshconn: disconnected")
 	ErrKeepAliveTimeout = errors.New("sshconn: keepalive timed out")
 	// ErrTooManyAuthAttempts is the authentication failure of a server that
@@ -391,9 +392,10 @@ type Conn struct {
 	// follow-up target connection can reuse its transport.
 	proxyJumpClient *ssh.Client
 	// attempts counts password prompts across authentication methods.
-	attempts   int
-	lastMethod string
-	closers    []io.Closer
+	attempts       int
+	lastMethod     string
+	keyUnavailable bool
+	closers        []io.Closer
 	// closersClosed is set by closeAuxiliary under mu: a closer registered
 	// afterwards is closed at once instead of waiting for a drain that already
 	// happened.
@@ -964,6 +966,7 @@ func (conn *Conn) beginEndpoint(endpoint Endpoint, role EndpointRole) {
 	conn.mu.Lock()
 	conn.attempts = 0
 	conn.lastMethod = ""
+	conn.keyUnavailable = false
 	conn.status.Version++
 	conn.status.Phase = PhaseConnecting
 	conn.status.Endpoint = endpoint
@@ -1084,12 +1087,15 @@ func (conn *Conn) authentication(endpoint Endpoint) Authentication {
 func (conn *Conn) explain(err error) error {
 	conn.mu.Lock()
 	status := conn.status
+	keyUnavailable := conn.keyUnavailable
 	conn.mu.Unlock()
 	switch {
 	case errors.Is(err, ErrCanceled), errors.Is(err, ErrHostKeyRejected), errors.Is(err, ErrHostKeyChanged):
 		return err
 	case containsTooManyAuthAttempts(err):
 		return &tooManyAuthAttemptsError{cause: err}
+	case keyUnavailable && (errors.Is(err, ErrAuthFailed) || containsAuthFailure(err)):
+		return ErrKeyUnavailable
 	case status.Attempt >= maxPasswordAttempts || containsAuthFailure(err):
 		return fmt.Errorf("%w: %v", ErrAuthFailed, err)
 	}

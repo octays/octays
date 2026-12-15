@@ -101,6 +101,21 @@ func TestHostTestReportsARefusedPasswordAndNeverRetriesIt(t *testing.T) {
 	}
 }
 
+func TestHostTestDistinguishesUnavailableAndLockedKeys(t *testing.T) {
+	state, _ := openTestableHostForm(t, "")
+	status := sshconn.Status{Phase: sshconn.PhaseFailed, Err: sshconn.ErrKeyUnavailable}
+	state.finishFailedHostTest(status)
+	if state.hostTest.outcome != hostTestFailed || state.hostTest.message != state.messages.AuthKeyUnavailable {
+		t.Fatalf("unavailable key = %v %q", state.hostTest.outcome, state.hostTest.message)
+	}
+
+	state.hostTest.skipped = 1
+	state.finishFailedHostTest(status)
+	if state.hostTest.outcome != hostTestReachable || state.hostTest.message != state.messages.HostTestKeyLocked {
+		t.Fatalf("locked key = %v %q", state.hostTest.outcome, state.hostTest.message)
+	}
+}
+
 func TestHostTestBlamesTheAgentWhenItSuppliedNoKey(t *testing.T) {
 	state, known := openTestableHostForm(t, "")
 	state.Click(hitDialogTest)

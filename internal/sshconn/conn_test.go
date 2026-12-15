@@ -1591,3 +1591,30 @@ func TestIsRemoteForwardRefused(t *testing.T) {
 		t.Fatal("IsRemoteForwardRefused(nil) = true, want false")
 	}
 }
+
+func TestRequiredKeyUnavailableDiffersFromServerRefusal(t *testing.T) {
+	path, _ := writeKey(t, t.TempDir())
+	for _, tc := range []struct {
+		name        string
+		files       []string
+		unavailable bool
+	}{
+		{"unresolved selection", []string{}, true},
+		{"missing file", []string{path + ".missing"}, true},
+		{"refused key", []string{path}, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			server := startServer(t, func(s *testServer) { s.authorized = []ssh.PublicKey{newSigner(t).PublicKey()} })
+			h := dial(t, server, func(c *Config) {
+				endpoint := Endpoint{Host: c.Host, Port: c.Port, User: c.User}
+				c.Authentication = map[Endpoint]Authentication{endpoint: {Methods: AuthPublicKey | AuthKeyboardInteractive, RequirePublicKey: true, IdentityFiles: tc.files}}
+			})
+			h.phase(PhaseHostKeyPrompt)
+			h.conn.TrustHostKey(false)
+			err := h.phase(PhaseFailed).Err
+			if !errors.Is(err, ErrAuthFailed) || errors.Is(err, ErrKeyUnavailable) != tc.unavailable {
+				t.Fatalf("failure = %v", err)
+			}
+		})
+	}
+}

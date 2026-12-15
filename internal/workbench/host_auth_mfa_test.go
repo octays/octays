@@ -23,6 +23,7 @@ func TestPrivateKeyAuthenticationContinuesWithMFA(t *testing.T) {
 		missingKey  bool
 		noPublicKey bool
 		keyOnly     bool
+		generated   bool
 		retryOTP    bool
 		cancel      bool
 	}{
@@ -34,6 +35,7 @@ func TestPrivateKeyAuthenticationContinuesWithMFA(t *testing.T) {
 		{name: "unavailable selected key", missingKey: true},
 		{name: "server only offers keyboard-interactive", noPublicKey: true},
 		{name: "key needs no second factor", keyOnly: true},
+		{name: "generated vault key", keyOnly: true, generated: true},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			selectedPath := writeWorkbenchIdentity(t, "id_selected", "")
@@ -42,6 +44,7 @@ func TestPrivateKeyAuthenticationContinuesWithMFA(t *testing.T) {
 			options.WallNow = func() time.Time { return time.Unix(59, 0) }
 			options.Dial = func(config sshconn.Config) Connection { return realConn{sshconn.Dial(config)} }
 			options.Invalidate = func() {}
+			options.SetClipboardText = func(string) error { return nil }
 
 			keys := make(chan string, 8)
 			answers := make(chan string, 8)
@@ -76,6 +79,12 @@ func TestPrivateKeyAuthenticationContinuesWithMFA(t *testing.T) {
 			state := newTestState(t, options)
 			state.restoreIdentities([]string{selectedPath, otherPath})
 			fingerprint := state.identities[0].Fingerprint
+			if test.generated {
+				if message := state.generateKey("laptop", ""); message != "" {
+					t.Fatal(message)
+				}
+				fingerprint = state.identities[len(state.identities)-1].Fingerprint
+			}
 			host := addStreamHost(state, Host{
 				Label: "MFA", Address: "127.0.0.1", Port: port, User: "tester",
 				Protocol: protocolSSH, Auth: authPrivateKey, Identity: fingerprint, InteractiveOnly: true,
@@ -94,6 +103,7 @@ func TestPrivateKeyAuthenticationContinuesWithMFA(t *testing.T) {
 
 			openHost(state)
 			session, _ := state.sessionByIDPointer(state.activeSessionID)
+			t.Cleanup(session.conn.Cancel)
 			waitUntil(t, state, "host key confirmation", func() bool { return state.modal == modalHostKey || session.failed() })
 			state.Click(hitHostKeyTrust)
 			if test.rejectKey || test.missingKey || test.noPublicKey {
@@ -128,6 +138,9 @@ func TestPrivateKeyAuthenticationContinuesWithMFA(t *testing.T) {
 				}
 			}
 			if test.missingKey || test.noPublicKey {
+				if got := state.failureLine(session); (got == state.messages.AuthKeyUnavailable) != test.missingKey {
+					t.Fatalf("unexpected key failure: %q", got)
+				}
 				if len(keys) != 0 {
 					t.Fatal("an unavailable selected key fell back to another key")
 				}
