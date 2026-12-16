@@ -143,3 +143,26 @@ func TestSidebarCollapsesToNamedIconsAndReturnsItsWidthToThePage(t *testing.T) {
 		t.Fatal("expanding did not restore the workspace width")
 	}
 }
+
+func TestHomeReturnsToLastSidebarPageAcrossTerminalTabs(t *testing.T) {
+	state, _ := panelState(t, nil)
+	tab := hitTabList.At(int(state.deck.ActiveWorkspace()))
+	for _, page := range []navPage{navPageWorkspaces, navPageSessionLogs, navPageSnippets, navPageHosts, navPageKeychain} {
+		item, _ := sidebarPageFor(page)
+		state.Click(item.id)
+		state.Click(tab)
+		if state.activeSection != sectionTerminal {
+			t.Fatalf("did not switch to terminal from %s", page.key())
+		}
+		state.Click(hitHome)
+		if state.activeSection != item.section {
+			t.Fatalf("return from terminal opened section %d, want %s", state.activeSection, page.key())
+		}
+	}
+	state.Click(tab)
+	state.hiddenNav = state.hiddenNav.set(navPageKeychain, true)
+	state.Click(hitHome)
+	if state.activeSection != sectionHosts {
+		t.Fatal("a hidden sidebar page should fall back to hosts")
+	}
+}

@@ -658,6 +658,7 @@ type State struct {
 	bastionAllCountText    string
 	proxyBatch             proxyBatchAssociateDialog
 	activeSection          uint8
+	lastSidebarPage        navPage
 	hostFilterOn           bool   // only the group named hostFilter is listed
 	hostFilter             string // a group name; empty is the unnamed bucket
 	hostFilterMenu         bool   // the chips that did not fit, as a menu
@@ -2431,6 +2432,25 @@ func (state *State) click(id gfx.ID, feedback bool) {
 		return
 	}
 
+	if id == hitHome || id == hitHosts || id == hitWorkspaces {
+		if session, ok := state.sessionByIDPointer(state.activeSessionID); ok {
+			state.suspendIdleSFTP(session)
+		}
+		state.clearBroadcast()
+	}
+	if id == hitHome {
+		// Reuse the row's activation logic, including any page-specific refresh.
+		id = hitHosts
+		if item, ok := sidebarPageFor(state.currentSidebarPage()); ok && !state.hiddenNav.has(item.page) {
+			id = item.id
+		}
+		// Session logs normally handle their row before the modal checks above.
+		if id == hitSessionLogs {
+			state.openSessionLogs()
+			return
+		}
+	}
+
 	switch {
 	case id == hitTerminalRecord:
 		if session, ok := state.sessionByIDPointer(state.activeSessionID); ok {
@@ -2446,18 +2466,10 @@ func (state *State) click(id gfx.ID, feedback bool) {
 		}
 	case id.Scope() == connHits:
 		state.clickConnection(id)
-	case id == hitHosts || id == hitHome:
-		if session, ok := state.sessionByIDPointer(state.activeSessionID); ok {
-			state.suspendIdleSFTP(session)
-		}
-		state.clearBroadcast()
+	case id == hitHosts:
 		state.setActiveSection(sectionHosts)
 		state.save()
 	case id == hitWorkspaces:
-		if session, ok := state.sessionByIDPointer(state.activeSessionID); ok {
-			state.suspendIdleSFTP(session)
-		}
-		state.clearBroadcast()
 		state.setActiveSection(sectionWorkspaces)
 		state.save()
 	case id == hitNewTab || id == hitVerticalTabsNew:

@@ -1045,6 +1045,7 @@ func (state *State) setActiveSection(section uint8) {
 		state.leaveSnippetsSection()
 	}
 	returning := section == sectionTerminal && state.activeSection != sectionTerminal
+	state.lastSidebarPage = state.currentSidebarPage()
 	state.activeSection = section
 	if returning {
 		state.refreshReturnedLocalFiles()

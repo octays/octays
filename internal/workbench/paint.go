@@ -1093,9 +1093,9 @@ func (state *State) declareWindowBar(c ui.C, bar *windowBar, probe, backdrop boo
 		row.Background(state.windowFrameColor())
 	}
 	row.Children(func() {
-		// The terminal-only window has no hosts page to go home to.
+		// Terminal-only windows have no sidebar.
 		if !state.terminalOnly {
-			state.barButton(c, probe, hitHome, iconHome, m.NavHosts).MarginSides(0, barGap+2, 0, 0)
+			state.barButton(c, probe, hitHome, iconHome, m.SettingsSidebar).MarginSides(0, barGap+2, 0, 0)
 		}
 		state.declareElevatedBadge(c)
 		if state.tabOrientation == tabsVertical {

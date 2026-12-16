@@ -140,6 +140,16 @@ var sidebarPages = [...]sidebarPage{
 	{navPageKubernetes, hitKubernetes, iconGlobe, sectionKubernetes},
 }
 
+// currentSidebarPage keeps the last sidebar selection while other tabs are active.
+func (state *State) currentSidebarPage() navPage {
+	for _, item := range sidebarPages {
+		if item.section == state.activeSection {
+			return item.page
+		}
+	}
+	return state.lastSidebarPage
+}
+
 // sidebarPageFor names a page's row in the table.
 func sidebarPageFor(page navPage) (sidebarPage, bool) {
 	for _, item := range sidebarPages {

@@ -90,7 +90,7 @@ func TestShellPageKeepsBarAndNavigationHits(t *testing.T) {
 		id    gfx.ID
 		label string
 	}{
-		{hitHome, state.messages.NavHosts},
+		{hitHome, state.messages.SettingsSidebar},
 		{hitNewTab, state.messages.LabelNewTab},
 		{hitWindowLocalTerminal, state.messages.LocalTerminal},
 		{hitWindowSettings, state.messages.NavSettings},
