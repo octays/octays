@@ -339,7 +339,7 @@ func (w sftpPlaceBrowser) declareDirectoryPlaces(c ui.C, anchor ui.Box) {
 				case localPlaceMovies:
 					label, glyph = m.LocalMovies, uint8(iconFilm)
 				case localPlaceApplications:
-					label, glyph = m.LocalApplications, uint8(iconHome)
+					label, glyph = m.LocalApplications, uint8(iconGrid2x2)
 				}
 				id := sftpLocalPlaces.At(index)
 				row := menu.Item(label).Icon(lucideIcons[glyph]).Disabled(w.navigationBusy())

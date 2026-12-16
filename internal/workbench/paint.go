@@ -2201,7 +2201,7 @@ func (state *State) declareHostViewControls(c ui.C) {
 				}
 				chrome.hostToggle.tree = state.declareIconButton(c, hitHostViewTree, iconListTree, m.Tools.HostViewTree, !state.hasHostFilter(), treeStyle).Size(26, 26)
 				chrome.hostToggle.list = state.declareIconButton(c, hitHostViewList, iconRows2, m.Tools.HostViewList, false, listStyle).Size(26, 26)
-				chrome.hostToggle.grid = state.declareIconButton(c, hitHostViewGrid, iconHome, m.Tools.HostViewGrid, false, gridStyle).Size(26, 26)
+				chrome.hostToggle.grid = state.declareIconButton(c, hitHostViewGrid, iconGrid2x2, m.Tools.HostViewGrid, false, gridStyle).Size(26, 26)
 			})
 			privacyIcon, privacyStyle := uint8(iconEye), iconButtonQuiet
 			if state.hostPrivacy.enabled {
@@ -3447,7 +3447,7 @@ var lucideIcons = [...]gfx.Icon{
 	iconSun:            icons.Sun,
 	iconMoon:           icons.Moon,
 	iconClose:          icons.X,
-	iconHome:           icons.Grid2x2,
+	iconHome:           icons.PanelLeft,
 	iconCheck:          icons.Check,
 	iconPause:          icons.Pause,
 
