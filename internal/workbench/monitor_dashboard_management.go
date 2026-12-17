@@ -1,87 +1,12 @@
 package workbench
 
-import (
-	"slices"
-
-	"github.com/vivaui/viva/gfx"
-	"github.com/vivaui/viva/text"
-)
+import "slices"
 
 var (
-	hitDashboardSort         = tree.ID(dashboardHits, "sort")
-	hitDashboardPickTab      = tree.ID(dashboardHits, "pick-tab")
-	hitDashboardOrderTab     = tree.ID(dashboardHits, "order-tab")
-	hitDashboardAddHosts     = tree.ID(dashboardHits, "add-hosts")
-	hitDashboardAddNew       = tree.ID(dashboardHits, "add-new")
-	hitDashboardAddPanelList = tree.Sub(dashboardHits, tree.Name("add-panel"))
+	hitDashboardSort     = tree.ID(dashboardHits, "sort")
+	hitDashboardPickTab  = tree.ID(dashboardHits, "pick-tab")
+	hitDashboardOrderTab = tree.ID(dashboardHits, "order-tab")
 )
-
-func (s *State) dashboardCanAddHosts() bool {
-	for _, h := range s.hosts {
-		if dashboardHostEligible(h) && h.CatalogID != "" && s.hostSelected(h.ID) {
-			return true
-		}
-	}
-	return false
-}
-
-func (s *State) dashboardSelectedHosts() []string {
-	var hosts []string
-	for _, h := range s.hosts {
-		if dashboardHostEligible(h) && h.CatalogID != "" && s.hostSelected(h.ID) {
-			hosts = append(hosts, h.CatalogID)
-		}
-	}
-	return hosts
-}
-
-func (s *State) newDashboardFromHosts(hosts []string) {
-	s.openDashboardEditor(false)
-	s.dashboard.editor.selected = slices.Clone(hosts)
-	s.dashboard.editor.fromHosts = true
-	s.dashboard.addHosts = nil
-}
-
-func (s *State) clickDashboardManagement(id gfx.ID) bool {
-	d := &s.dashboard
-	if s.modal == modalDashboardAdd {
-		switch {
-		case id == hitDashboardAddNew:
-			s.newDashboardFromHosts(d.addHosts)
-		case id.Scope() == hitDashboardAddPanelList:
-			i := item(id)
-			if i < len(d.panels) {
-				p := &d.panels[i]
-				for _, host := range d.addHosts {
-					if h, ok := s.dashboardHost(host); ok && dashboardHostEligible(h) && !slices.Contains(p.Hosts, host) {
-						p.Hosts = append(p.Hosts, host)
-					}
-				}
-				d.active = p.ID
-				d.search = text.Editor{}
-				d.scroll = 0
-				s.setActiveSection(sectionDashboard)
-				s.closeModal()
-				s.reconcileDashboard()
-				s.save()
-			}
-		}
-		return true
-	}
-	if id == hitDashboardAddHosts && s.modal == modalNone && s.activeSection == sectionHosts {
-		hosts := s.dashboardSelectedHosts()
-		if len(hosts) > 0 {
-			if len(d.panels) == 0 {
-				s.newDashboardFromHosts(hosts)
-			} else {
-				d.addHosts = hosts
-				s.modal = modalDashboardAdd
-			}
-		}
-		return true
-	}
-	return false
-}
 
 func (s *State) openDashboardOrder() {
 	s.openDashboardEditor(true)

@@ -86,7 +86,7 @@ func TestHostGroupToolbarNativeSelectionAndExpansion(t *testing.T) {
 					if state.chrome.hostList.Y != listTop {
 						t.Fatalf("selection toolbar moved host list: got %v, want %v", state.chrome.hostList.Y, listTop)
 					}
-					for _, id := range []gfx.ID{hitEditHost, hitCopyHost, hitMoveHostGroup, hitDashboardAddHosts, hitDeleteHost} {
+					for _, id := range []gfx.ID{hitEditHost, hitCopyHost, hitMoveHostGroup, hitDeleteHost} {
 						h := hit(id)
 						if h.Bounds.Y < 0 || h.Bounds.Y+h.Bounds.Height > state.chrome.hostList.Y {
 							t.Fatalf("selection toolbar overlaps host list: %s %+v", tree.Text(id), h.Bounds)
@@ -99,7 +99,7 @@ func TestHostGroupToolbarNativeSelectionAndExpansion(t *testing.T) {
 					}
 					shot("multiple-selected")
 					// Header controls must remain distinct and within the viewport.
-					ids := []gfx.ID{hitHostSelectAll, hitHostViewList, hitHostViewGrid, hitHostOrder, hitExportHosts, hitEditHost, hitCopyHost, hitMoveHostGroup, hitDashboardAddHosts, hitDeleteHost}
+					ids := []gfx.ID{hitHostSelectAll, hitHostViewList, hitHostViewGrid, hitHostOrder, hitExportHosts, hitEditHost, hitCopyHost, hitMoveHostGroup, hitDeleteHost}
 					for i, id := range ids {
 						h := hit(id)
 						if h.Bounds.X < 0 || h.Bounds.Y < 0 || h.Bounds.X+h.Bounds.Width > size.Width || h.Bounds.Y+h.Bounds.Height > state.chrome.hostList.Y {

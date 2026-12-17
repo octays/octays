@@ -10,7 +10,6 @@ import (
 	"github.com/vivaui/viva/ui"
 	"octays/internal/monitoring"
 	"octays/internal/sshconn"
-	"octays/internal/workbench/icons"
 )
 
 // dashboardSectionUI is what the dashboard's declaration leaves for its paint:
@@ -571,37 +570,6 @@ func (state *State) syncDashboardScroll() {
 		scroll := layout.scroll.ScrollState()
 		d.scroll = scroll.Offset
 		d.scrollSynced = scroll.Offset
-	}
-}
-
-// declareDashboardAddMenu declares the add-hosts popup of the hosts page.
-func (state *State) declareDashboardAddMenu(c ui.C) {
-	if state.modal != modalDashboardAdd {
-		return
-	}
-	d, m := &state.dashboard, state.messages.Dashboard
-	var rows menuRows
-	hint := fmt.Sprintf(m.AddHint, len(d.addHosts))
-	rows.addContent(28, func(canvas *gfx.Canvas, bounds gfx.Rect, theme gfx.Theme) {
-		monitorLabel(canvas, hint, bounds, 11, state.pal.muted, gfx.WeightRegular)
-	})
-	rows.add(components.ContextMenuItem{ID: hitDashboardAddNew, Label: m.New, Icon: icons.Plus})
-	rows.separate()
-	for index, p := range d.panels {
-		rows.add(components.ContextMenuItem{ID: hitDashboardAddPanelList.At(index), Label: p.Name, Icon: icons.Gauge})
-	}
-	open := true
-	state.declareMenuAt(c, &open, d.addAnchor, false, &rows, func(id gfx.ID) {
-		state.click(id, true)
-	})
-	if !open {
-		c.After(func() {
-			// A choice may have opened the editor or moved to the panel; only a
-			// real dismiss (Escape, a press beside it) closes the menu's modal.
-			if state.modal == modalDashboardAdd {
-				state.closeModal()
-			}
-		})
 	}
 }
 

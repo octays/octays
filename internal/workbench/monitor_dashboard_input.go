@@ -91,7 +91,7 @@ func (s *State) dashboardScroll(e gfx.ScrollEvent) gfx.EventResult {
 	if s.activeSection != sectionDashboard {
 		return gfx.EventResult{}
 	}
-	if s.modal != modalNone && s.modal != modalDashboard && s.modal != modalDashboardAdd {
+	if s.modal != modalNone && s.modal != modalDashboard {
 		return gfx.EventResult{}
 	}
 	result := s.windowPage().RouteWheel(e)
@@ -102,9 +102,6 @@ func (s *State) dashboardScroll(e gfx.ScrollEvent) gfx.EventResult {
 }
 
 func (s *State) dashboardKey(e gfx.KeyEvent) gfx.EventResult {
-	if s.modal == modalDashboardAdd {
-		return gfx.EventResult{}
-	}
 	if e.Release {
 		return gfx.EventResult{}
 	}

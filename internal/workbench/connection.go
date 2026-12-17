@@ -669,7 +669,6 @@ const (
 	modalUpdateProgress
 	modalFileProperties
 	modalDashboard
-	modalDashboardAdd
 	modalToolbarSettings
 	modalSidebarSettings
 	modalSFTPColumns
@@ -1730,9 +1729,6 @@ func (state *State) closeModal() {
 	}
 	if state.modal == modalAgentHosts {
 		state.ai.cfg.agentHostsView = agentHostsViewUI{}
-	}
-	if state.modal == modalDashboardAdd {
-		state.dashboard.addHosts = nil
 	}
 	if state.modal == modalSidebarSettings {
 		state.sidebarEditor = sidebarSettingsUI{}

@@ -274,7 +274,7 @@ func TestDashboardNativeSelectsAndHostCards(t *testing.T) {
 	}
 }
 
-func TestDashboardNativeHostOrderAndBulkAdd(t *testing.T) {
+func TestDashboardNativeHostOrder(t *testing.T) {
 	s := dashboardNativeFixture(t)
 	p := s.dashboardPanel()
 	s.dashboard.running[p.ID] = false
@@ -382,38 +382,6 @@ func TestDashboardNativeHostOrderAndBulkAdd(t *testing.T) {
 	restored.restoreLocal(s.snapshot())
 	if restored.dashboardPanel().Hosts[len(original)-1] != original[0] {
 		t.Fatal("host order was not persisted")
-	}
-	s.activeSection = sectionHosts
-	s.hostSelections = []uint32{1, 3}
-	s.selectedHostID = 1
-	s.visible = []int{0, 1, 2, 3, 4, 5}
-	s.refreshHostGroups()
-	s.refreshHostSelection()
-	if err := view.Resize(1487, 1058); err != nil {
-		t.Fatal(err)
-	}
-	click(m.AddHosts)
-	shot("dashboard-hosts-add-menu")
-	click(m.New)
-	if len(s.dashboard.editor.selected) != 2 {
-		t.Fatal("quick create did not preselect the checked SSH hosts")
-	}
-	click(m.Name)
-	if err := view.Type("快捷面板"); err != nil {
-		t.Fatal(err)
-	}
-	click(m.Create)
-	if s.activeSection != sectionDashboard || s.dashboardPanel().Name != "快捷面板" || len(s.dashboardPanel().Hosts) != 2 || len(s.dashboard.sources) != 0 {
-		t.Fatal("quick create must navigate to the new panel without starting collection")
-	}
-	s.activeSection = sectionHosts
-	if err := view.Resize(1487, 1058); err != nil {
-		t.Fatal(err)
-	}
-	click(m.AddHosts)
-	click("生产环境")
-	if s.activeSection != sectionDashboard || len(s.dashboardPanel().Hosts) != len(original) || len(s.dashboard.sources) != 0 {
-		t.Fatal("adding existing hosts must deduplicate and navigate without starting a stopped panel")
 	}
 }
 

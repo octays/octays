@@ -80,7 +80,6 @@ type dashboardEditor struct {
 	errorSelection                ui.TextSelectionState // what the user selected of error, to copy it
 	scroll, scrollSynced, content float32
 	bounds                        gfx.Rect
-	fromHosts                     bool
 	page                          int
 	groups                        []string
 	group                         string
@@ -111,8 +110,6 @@ type dashboardState struct {
 	scroll, content float32
 	refresh         monitorView
 	scrollSynced    float32
-	addHosts        []string
-	addAnchor       gfx.Rect
 	visibleIDs      []string
 	panelOrder      []int
 	panelChoice     int
@@ -532,9 +529,6 @@ func (s *State) submitDashboard() {
 		d.panels[index] = p
 	}
 	d.active = p.ID
-	if e.fromHosts {
-		s.setActiveSection(sectionDashboard)
-	}
 	d.search = text.Editor{}
 	d.scroll = 0
 	s.pruneDashboardRows(p.ID, p.Hosts)
@@ -587,9 +581,6 @@ func (s *State) dashboardEditorFor(hit gfx.ID) *text.Editor {
 }
 func (s *State) clickDashboard(id gfx.ID) bool {
 	d := &s.dashboard
-	if s.clickDashboardManagement(id) {
-		return true
-	}
 	if s.modal == modalDashboard {
 		switch {
 		case id == hitDashboardSelectMatches && d.editor.page == 0:

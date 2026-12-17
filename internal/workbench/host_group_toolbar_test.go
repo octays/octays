@@ -108,7 +108,7 @@ func TestHostGroupToolbarSelectionKeepsFiltersAndAddsOnlyOneRow(t *testing.T) {
 				if state.chrome.hostList.Y != listTop {
 					t.Fatalf("selection toolbar moved the host list: got %v, want %v", state.chrome.hostList.Y, listTop)
 				}
-				for _, id := range []gfx.ID{hitExportHosts, hitEditHost, hitCopyHost, hitMoveHostGroup, hitDashboardAddHosts, hitDeleteHost} {
+				for _, id := range []gfx.ID{hitExportHosts, hitEditHost, hitCopyHost, hitMoveHostGroup, hitDeleteHost} {
 					hit, ok := hitByID(canvas, id)
 					if !ok || hit.Bounds.Y < 0 || hit.Bounds.Y+hit.Bounds.Height > state.chrome.hostList.Y {
 						t.Fatalf("batch action %s is missing or overlaps host list: %+v", tree.Text(id), hit)

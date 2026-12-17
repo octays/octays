@@ -884,7 +884,6 @@ func (state *State) declareShell(c ui.C) {
 		state.declareTransferProgressCards(c)
 		state.declareDashboardDialog(c)
 		state.declareAgentHostsDialog(c)
-		state.declareDashboardAddMenu(c)
 		return
 	}
 	chrome, pal := &state.chrome, state.pal
@@ -979,7 +978,6 @@ func (state *State) declareShell(c ui.C) {
 	// too: they are open over whatever section asked for them.
 	state.declareDashboardDialog(c)
 	state.declareAgentHostsDialog(c)
-	state.declareDashboardAddMenu(c)
 	// The drag overlay is hitless and paints over the page on the drag layer.
 	state.declareTabDragOverlays(c)
 	state.declareWorkspaceFocusDragOverlay(c)
@@ -1674,8 +1672,8 @@ type hostsHeaderPlan struct {
 	connectIcon, importIcon      uint8
 	newHostIcon                  uint8
 	anySelected                  bool
-	actions                      [7]hostsHeaderAction
-	actionWidths                 [7]float32
+	actions                      [6]hostsHeaderAction
+	actionWidths                 [6]float32
 	actionsCondensed             bool
 	showChips, showGroupControls bool
 	compactHostControls          bool
@@ -1688,7 +1686,7 @@ type hostsHeaderPlan struct {
 type hostsHeaderBoxes struct {
 	search, connect, importButton, newHost ui.Box
 	toggle, selectAll, orderButton         ui.Box
-	buttons                                [7]ui.Box
+	buttons                                [6]ui.Box
 	groupControls                          [2]ui.Box
 }
 
@@ -1923,7 +1921,6 @@ func (state *State) hostsHeaderPlan(canvas *gfx.Canvas, layout hostsLayout) host
 		{hitEditHost, m.EditHost, iconPencil, false, false},
 		{hitCopyHost, m.CopyHost, iconCopy, false, false},
 		{hitMoveHostGroup, m.MoveHostGroup, iconFolderOpen, false, false},
-		{hitDashboardAddHosts, state.messages.Dashboard.AddHosts, iconGauge, false, false},
 		{hitDeleteHost, m.DeleteHost, iconTrash, false, true},
 	}
 	// The actions keep their words while the row has room for them and the count
@@ -1939,8 +1936,6 @@ func (state *State) hostsHeaderPlan(canvas *gfx.Canvas, layout hostsLayout) host
 				plan.actions[i].enabled = single
 			case hitMoveHostGroup, hitDeleteHost:
 				plan.actions[i].enabled = enabled
-			case hitDashboardAddHosts:
-				plan.actions[i].enabled = state.dashboardCanAddHosts()
 			}
 		}
 		// The actions take the chips' place in the header, beside the select-all
@@ -2244,11 +2239,6 @@ func (state *State) paintHostsRightHeader(canvas *gfx.Canvas, layout hostsLayout
 	}
 	if plan.anySelected {
 		for index, action := range plan.actions {
-			if action.id == hitDashboardAddHosts {
-				if state.modal != modalDashboardAdd {
-					state.dashboard.addAnchor = b.buttons[index].Rect()
-				}
-			}
 			if action.id == hitMoveHostGroup {
 				state.groupMenu.button = b.buttons[index].Rect()
 			}
