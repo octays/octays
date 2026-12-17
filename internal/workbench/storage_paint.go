@@ -293,16 +293,14 @@ func (state *State) declareStorageDialog(c ui.C) {
 		title = m.Edit
 	}
 	extra := float32(0)
-	if editor.testResult != "" {
+	if editor.testResult != "" || editor.error != "" {
 		extra = 24
 	}
 	if editor.secretHad {
 		extra += 20
 	}
-	if editor.error != "" {
-		extra += 24
-	}
-	bodyHeight := 34 + 5*dialogRowHeight(c.Theme()) + 34 + extra + 16
+	const buttonRowHeight = 36
+	bodyHeight := 2 + 2*buttonRowHeight + 5*dialogRowHeight(c.Theme()) + extra
 	viewport := dialogViewport(c)
 	height := dialogContentHeight(c.Canvas(), *c.Theme(), viewport, 560, m.Description, bodyHeight)
 	initial := hitStorageField.At(0)
@@ -311,9 +309,9 @@ func (state *State) declareStorageDialog(c ui.C) {
 		Scope: dialogScope, CloseID: hitStorageCancel, InitialFocusID: initial,
 	})
 	dialog.Body(func() {
-		column := ui.Column(c).FillWidth().PadSides(2, 4, 0, 4).Gap(8)
+		column := ui.Scroll(c).Fill().Scrollbars().PadSides(2, 4, 0, 4)
 		column.Children(func() {
-			ui.Row(c).Gap(6).Children(func() {
+			ui.Row(c).Height(buttonRowHeight).Gap(3).Children(func() {
 				for index := range storageProviders {
 					variant := components.ButtonOutline
 					if editor.provider == index {
@@ -331,7 +329,7 @@ func (state *State) declareStorageDialog(c ui.C) {
 			if editor.secretHad {
 				ui.Text(c, m.SecretKept).FontSize(metrics.FontSizeS).Color(pal.muted)
 			}
-			ui.Row(c).Gap(6).Children(func() {
+			ui.Row(c).Height(buttonRowHeight).Gap(6).Children(func() {
 				pathLabel := m.FieldPathStyle
 				if editor.pathStyle {
 					pathLabel = "✓ " + pathLabel
@@ -368,7 +366,7 @@ func (state *State) declareStorageDialog(c ui.C) {
 // hit index, which tests use to type into it.
 func (state *State) storageFieldRow(c ui.C, label string, field *storageField, placeholder string, slot int, opts ...ui.Option) {
 	field.bind()
-	ui.FormField(c, &field.row, label).FillWidth().Children(func() {
+	ui.FormField(c, &field.row, label).FillWidth().Height(dialogRowHeight(c.Theme())).Children(func() {
 		ui.TextField(c, &field.field, label, placeholder, append(opts, ui.WithID(hitStorageField.At(slot)))...)
 	})
 }

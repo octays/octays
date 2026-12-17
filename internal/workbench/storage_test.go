@@ -266,6 +266,43 @@ func TestAnAccountRowOpensItsContextMenu(t *testing.T) {
 	}
 }
 
+func TestStorageEditorFieldsFitAboveFooter(t *testing.T) {
+	for _, mode := range []string{"new", "edit"} {
+		t.Run(mode, func(t *testing.T) {
+			state := newTestState(t, freshOptions(t))
+			state.setActiveSection(sectionStorage)
+			if mode == "edit" {
+				state.storage.accounts = []storageAccount{{ID: 1, Name: "example"}}
+			}
+			state.openStorageEditor(1)
+			if mode == "edit" {
+				state.storage.editor.secretHad = true
+				state.storage.editor.testResult = state.messages.Storage.Failure
+			}
+			driver := paneDriver(t, state, gfx.Size{Width: 1150, Height: 800})
+			bottom := func(id gfx.ID) float32 {
+				r := hitOf(t, driver, id).Bounds
+				return r.Y + r.Height
+			}
+			prev := bottom(hitStoragePreset.At(0))
+			for i := 0; i < 5; i++ {
+				r := hitOf(t, driver, hitStorageField.At(i)).Bounds
+				if r.Y <= prev || r.Height <= 0 {
+					t.Fatalf("field %d at %+v overlaps previous row ending at %v", i, r, prev)
+				}
+				prev = r.Y + r.Height
+			}
+			footer := hitOf(t, driver, hitStorageSave).Bounds
+			for i := 0; i < 2; i++ {
+				r := hitOf(t, driver, hitStorageToggle.At(i)).Bounds
+				if r.Y < prev || r.Y+r.Height > footer.Y {
+					t.Fatalf("option %d at %+v outside space between secret and footer [%v, %v]", i, r, prev, footer.Y)
+				}
+			}
+		})
+	}
+}
+
 // The editor is a dialog: opening it owns the modal, its Test answers in the
 // dialog, and saving closes it.
 func TestTheStorageEditorIsADialog(t *testing.T) {
