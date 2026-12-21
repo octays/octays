@@ -46,7 +46,7 @@ func (job Job) startMacUpdate(dir string) error {
 	}
 	done := make(chan error, 1)
 	go func() { done <- cmd.Wait() }()
-	tick := time.NewTicker(100 * time.Millisecond)
+	tick := time.NewTicker(100 * time.Millisecond) //appaudit:allow polls the updated app's startup receipt until its first window, ended with the hand-over
 	defer tick.Stop()
 	receipt := filepath.Join(dir, "started")
 	for {
