@@ -8,6 +8,7 @@ import (
 	"io"
 	"math/big"
 	"net"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -862,5 +863,48 @@ func TestDesktopTextInputDisablesTheHostInputMethod(t *testing.T) {
 	}
 	if !input.KeyReleases {
 		t.Fatal("the desktop's text input stopped asking for key releases")
+	}
+}
+
+// VNC types pasted text as key events. While the remote holds the keyboard a
+// Ctrl or Shift the user is holding has already been sent to the server, and
+// the paste the system hands over must find it up; it goes down again until
+// the user lets go.
+func TestVNCPasteModifiers(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		modifier gfx.Key
+		mods     gfx.Modifiers
+		sym      string
+	}{
+		{"Control", gfx.KeyControlLeft, gfx.ModifierControl, "ffe3"},
+		{"Shift", gfx.KeyShiftLeft, gfx.ModifierShift, "ffe1"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			fixture := startVNCFixture(t, "secret")
+			state, session := vncState(t, fixture)
+			connectDesktop(t, state, session, "secret")
+			paintDesk(state)
+			state.options.ClipboardText = func() (string, error) { return "a", nil }
+			target := hitTerminalList.At(int(session.ID))
+			state.Key(gfx.KeyEvent{Target: target, Key: tc.modifier, Modifiers: tc.mods})
+			// Paste twice without releasing the modifier.
+			for range 2 {
+				state.desktopText(session.ID, app.TextEvent{Kind: app.TextPaste, Text: "a"})
+			}
+			state.Key(gfx.KeyEvent{Target: target, Key: tc.modifier, Modifiers: tc.mods, Release: true})
+			state.Key(gfx.KeyEvent{Target: target, Text: "x"})
+			state.Key(gfx.KeyEvent{Target: target, Text: "x", Release: true})
+
+			waitUntil(t, state, "the key after paste", func() bool {
+				keys := keySyms(fixture.got())
+				return len(keys) > 0 && keys[len(keys)-1] == "up 78"
+			})
+			down, up := "down "+tc.sym, "up "+tc.sym
+			want := []string{down, up, "down 61", "up 61", down, up, "down 61", "up 61", down, up, "down 78", "up 78"}
+			if got := keySyms(fixture.got()); !slices.Equal(got, want) {
+				t.Fatalf("VNC keys = %v, want %v", got, want)
+			}
+		})
 	}
 }

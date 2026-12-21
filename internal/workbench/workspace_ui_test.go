@@ -241,6 +241,72 @@ func TestWorkspacePanesPaintDistinctInteractiveViews(t *testing.T) {
 	}
 }
 
+// A split names its active pane in the pane's header alone. The rim that used
+// to be drawn round the active pane lay over the terminals, along the splitter
+// and across the window's own rounded corners.
+func TestActiveSplitPaneIsMarkedOnlyInItsHeader(t *testing.T) {
+	state := threeVisiblePaneState(t)
+	size := gfx.Size{Width: 1200, Height: 800}
+	driver := modalEventDriverSize(t, state, int(size.Width), int(size.Height))
+	accent := state.activePaneAccent()
+
+	// marked paints a frame and checks that the accent is in the header of the
+	// pane that has the keyboard, and nowhere else in the split.
+	marked := func(what string) {
+		t.Helper()
+		if err := driver.Paint(); err != nil {
+			t.Fatal(err)
+		}
+		var active []Pane
+		for _, pane := range state.Panes(nil) {
+			if pane.Active {
+				active = append(active, pane)
+			}
+		}
+		if len(active) != 1 {
+			t.Fatalf("%s: panes with the keyboard = %d, want 1", what, len(active))
+		}
+		bounds := pixelBounds(state.workspacePixelBounds(size), active[0].Bounds)
+		header := gfx.Rect{X: bounds.X, Y: bounds.Y, Width: bounds.Width, Height: infoBarHeight}
+		marks := 0
+		for _, primitive := range driver.Snapshot().Primitives {
+			if primitive.Kind != app.RectanglePrimitive || primitive.Color != accent {
+				continue
+			}
+			marks++
+			if mark := primitive.Bounds; mark.X < header.X || mark.Y < header.Y ||
+				mark.X+mark.Width > header.X+header.Width || mark.Y+mark.Height > header.Y+header.Height {
+				t.Fatalf("%s: accent mark %v lies outside the active pane's header %v", what, mark, header)
+			}
+		}
+		if marks == 0 {
+			t.Fatalf("%s: the active pane's header %v carries no accent mark", what, header)
+		}
+	}
+
+	marked("terminal")
+	// The keyboard moving to another pane moves the mark with it.
+	var next uint32
+	for _, pane := range state.Panes(nil) {
+		if !pane.Active {
+			next = pane.SessionID
+		}
+	}
+	if !state.ActivatePane(next) {
+		t.Fatal("could not move the keyboard to another pane")
+	}
+	marked("another terminal")
+
+	// A pane that shows no terminal but a connection page carries it as well.
+	for index := range state.sessions {
+		if state.sessions[index].ID == next {
+			state.sessions[index].term.live = false
+			state.sessions[index].term.shell = nil
+		}
+	}
+	marked("connection page")
+}
+
 func TestWorkspacePaintsEverySessionPageInsideItsPane(t *testing.T) {
 	state := threeVisiblePaneState(t)
 	openHostInSplit(t, state, 1, layoutcore.Horizontal)

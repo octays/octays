@@ -282,3 +282,68 @@ func TestHostPrivacyFieldChoicesPersistIndependently(t *testing.T) {
 	}
 	assertHostSecretsAbsent(t, &canvas, privacyTestAddress, privacyTestUser)
 }
+
+// The list subtitle is the account a host signs in as, or a protocol name when
+// a host signs in to nothing (RDP or VNC without a user, ADB). The privacy
+// mode's user mask covers the whole subtitle line, so no host keeps a readable
+// subtitle while its neighbours are blurred.
+func TestHostPrivacyMasksHostSubtitles(t *testing.T) {
+	state := newTestState(t, Options{})
+	// Hide the protocol column so protocol names can only come from the
+	// subtitle line this test guards.
+	state.hostFields.hideProtocol = true
+	state.systemUser = "fallbackuser"
+	addStreamHost(state, Host{Label: "Alpha", Address: "198.51.100.13", Port: 5900, Protocol: protocolVNC, ViaSSH: true, User: "tunneluser"})
+	addStreamHost(state, Host{Label: "Bravo", Address: "198.51.100.14", Port: 5900, Protocol: protocolVNC, ViaSSH: true})
+	addStreamHost(state, Host{Label: "Charlie", Address: "198.51.100.10", User: "rdpuser", Protocol: protocolRDP})
+	addStreamHost(state, Host{Label: "Delta", Address: "198.51.100.11", Protocol: protocolRDP})
+	addStreamHost(state, Host{Label: "Echo", Address: "198.51.100.15", Port: 5900, Protocol: protocolVNC})
+	protocols := []string{state.messages.Desktop.ProtocolRDP, state.messages.Desktop.ProtocolVNC}
+	accounts := []string{"tunneluser", "fallbackuser", "rdpuser"}
+	subtitles := append(append([]string{}, protocols...), accounts...)
+
+	paint := func() *gfx.Canvas {
+		var canvas gfx.Canvas
+		state.Paint(&canvas, gfx.Size{Width: 1280, Height: 800})
+		return &canvas
+	}
+
+	state.hostView = hostViewList
+	canvas := paint()
+	for _, value := range subtitles {
+		if !canvasContainsText(canvas, value) {
+			t.Errorf("privacy off: list subtitle %q is not painted", value)
+		}
+	}
+
+	// Switching the mask on repaints the same rows with the accounts hidden. A
+	// card's protocol tag is not a subtitle and stays.
+	state.hostPrivacy = hostPrivacyState{enabled: true, maskUser: true}
+	for _, view := range []hostViewMode{hostViewList, hostViewGrid} {
+		state.hostView = view
+		canvas = paint()
+		for _, account := range accounts {
+			if canvasContainsText(canvas, account) {
+				t.Errorf("view %d: masked login %q is painted as text", view, account)
+			}
+		}
+		if view != hostViewList {
+			continue
+		}
+		for _, protocol := range protocols {
+			if canvasContainsText(canvas, protocol) {
+				t.Errorf("list: masked protocol subtitle %q is painted as text", protocol)
+			}
+		}
+	}
+
+	// And switching it off brings them back.
+	state.hostPrivacy.enabled = false
+	state.hostView = hostViewList
+	canvas = paint()
+	for _, value := range subtitles {
+		if !canvasContainsText(canvas, value) {
+			t.Errorf("privacy off again: %q is not painted", value)
+		}
+	}
+}

@@ -274,9 +274,11 @@ func (state *State) declareTerminalPane(c ui.C, session *Session, bounds gfx.Rec
 	inactive := state.paneIsInactive(session.ID)
 	inSplit := state.paneInSplit(session.ID)
 	barBackground, barBorder := state.pal.workspace, state.pal.line
-	if state.workspaceManaged(state.deck.ActiveWorkspace()) && !inactive {
+	// The header names the active pane of a split: a wash and a line of the
+	// accent, clear of the splitter and of the window's own outline.
+	if inSplit && !inactive {
 		barBackground = barBackground.Mix(state.pal.accent, .045)
-		barBorder = state.activePaneRimColor()
+		barBorder = state.activePaneAccent()
 	}
 	finding := !inactive && session.term.find.open
 	showingInputNotice := !inactive && !finding && state.terminalInputNoticeVisible(session)

@@ -115,9 +115,12 @@ func TestConnectionHeaderColorPreservesTerminalPalette(t *testing.T) {
 	}
 	var canvas gfx.Canvas
 	state.Paint(&canvas, gfx.Size{Width: 1400, Height: 900})
+	// A header keeps a colour of the theme: the workspace colour, or the wash
+	// that marks the active pane of a split. A connection's color tints neither.
+	wash := state.pal.workspace.Mix(state.pal.accent, .045)
 	headers := 0
 	for _, rectangle := range canvas.Rectangles() {
-		if rectangle.Bounds.Height == infoBarHeight && rectangle.Color == state.pal.workspace {
+		if rectangle.Bounds.Height == infoBarHeight && (rectangle.Color == state.pal.workspace || rectangle.Color == wash) {
 			headers++
 		}
 	}

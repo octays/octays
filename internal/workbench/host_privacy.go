@@ -196,15 +196,6 @@ func hostPrivacyMaskedWidth(canvas *gfx.Canvas, value string, style gfx.TextStyl
 	return min(canvas.TextWidthStyle(value, style)+1+hostPrivacyBlurPadding, available)
 }
 
-func (state *State) hostPrivacySubtitleIsUser(host Host) bool {
-	switch host.Protocol {
-	case protocolVNC, protocolRDP, protocolWSL:
-		return host.User != ""
-	default:
-		return true
-	}
-}
-
 func hostPrivacyVisibleWidth(canvas *gfx.Canvas, value string, style gfx.TextStyle, available float32) float32 {
 	if available <= 0 || value == "" {
 		return 0
