@@ -28,7 +28,11 @@ type toolbarSpec struct {
 // available in a particular connection/split/local-files context.
 var toolbarCatalog = [3][]toolbarSpec{
 	toolbarWindow: {
-		{"transfers", hitTransferCenter, iconTransfer}, {"hosts", hitHostsPanel, iconDirectoryTree}, {"assistant", hitAIToggle, iconBot},
+		{"transfers", hitTransferCenter, iconTransfer},
+		// The session manager is the hosts page docked beside the terminals, so its
+		// row wears the hosts glyph as the notes and snippets rows wear their
+		// pages'. The panel it drew before is the bar's sidebar toggle's glyph.
+		{"hosts", hitHostsPanel, iconHosts}, {"assistant", hitAIToggle, iconBot},
 		{"local-terminal", hitWindowLocalTerminal, iconTerminal},
 		{"commands", hitCommandPalette, iconSearch},
 		{"theme", hitTheme, iconMoon}, {"settings", hitWindowSettings, iconSettings},

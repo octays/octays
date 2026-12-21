@@ -21,6 +21,18 @@ func terminalRailSpec(t *testing.T, id gfx.ID) toolbarSpec {
 	return toolbarSpec{}
 }
 
+// windowBarSpec is the catalog row of one window-bar tool.
+func windowBarSpec(t *testing.T, id gfx.ID) toolbarSpec {
+	t.Helper()
+	for _, spec := range toolbarCatalog[toolbarWindow] {
+		if spec.id == id {
+			return spec
+		}
+	}
+	t.Fatalf("the window-bar catalog has no row for %v", id)
+	return toolbarSpec{}
+}
+
 // sidebarPageIcon is the glyph kind the sidebar row of one page wears.
 func sidebarPageIcon(t *testing.T, page navPage) uint8 {
 	t.Helper()
@@ -174,5 +186,24 @@ func TestSnippetSidebarAndToolbarUseTheSameGlyph(t *testing.T) {
 	}
 	if got := sidebarPageIcon(t, navPageSnippets); !reflect.DeepEqual(lucideIcons[got], icons.Zap) {
 		t.Error("the snippets sidebar row does not draw the quick-command bolt")
+	}
+}
+
+// The session manager is the hosts page docked beside the terminals, so its row
+// wears the page's glyph as the snippets row does. It shares the window bar with
+// the sidebar toggle, which draws a panel: the two did draw the same one.
+func TestHostsSidebarAndSessionManagerUseTheSameGlyph(t *testing.T) {
+	hosts, manager := sidebarPageIcon(t, navPageHosts), windowBarSpec(t, hitHostsPanel).icon
+	if manager != hosts {
+		t.Errorf("the hosts sidebar row wears %v and the session manager row wears %v", hosts, manager)
+	}
+	if !reflect.DeepEqual(lucideIcons[hosts], icons.Server) {
+		t.Error("the hosts sidebar row does not draw the hosts glyph")
+	}
+	if reflect.DeepEqual(lucideIcons[manager], lucideIcons[iconHome]) {
+		t.Errorf("the session manager row draws the sidebar toggle's glyph")
+	}
+	if !reflect.DeepEqual(lucideIcons[iconHome], icons.PanelLeft) {
+		t.Error("the sidebar toggle does not draw the panel")
 	}
 }
