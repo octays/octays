@@ -67,6 +67,10 @@ type predictedInput interface {
 // scrollbackLines is how much history each terminal keeps above its screen.
 const scrollbackLines = 5000
 
+// terminalScrollbackUnlimited is the setting value for a terminal that keeps
+// every main-screen history line until it is closed.
+const terminalScrollbackUnlimited = term.UnlimitedScrollback
+
 // announcement tracks local terminal messages so each is written once however
 // often the connection reports its status.
 type announcement uint8
@@ -622,6 +626,13 @@ func (state *State) configureTerminal(session *Session) {
 	session.term.screen.SetBell(func() { state.terminalBell(sessionID) })
 	session.term.screen.SetCwdReport(func(cwd term.Cwd) {
 		state.recordTerminalDirectory(sessionID, cwd, false)
+	})
+	session.term.screen.SetPathLink(func(raw string) (string, bool) {
+		current, ok := state.sessionByIDPointer(sessionID)
+		if !ok || current.term == nil {
+			return "", false
+		}
+		return terminalPathLink(current, raw)
 	})
 	session.term.screen.SetHomeDirectory(func(home string) {
 		if current, ok := state.sessionByIDPointer(sessionID); ok && current.term != nil && current.containerCommand == "" && current.term.promptStarted {

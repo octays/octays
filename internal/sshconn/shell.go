@@ -178,6 +178,10 @@ func (conn *Conn) OpenShell(config ShellConfig) (*Shell, error) {
 		setDefault("COLORTERM", "truecolor")
 		setDefault("TERM_PROGRAM", buildinfo.TerminalProgram)
 		setDefault("TERM_PROGRAM_VERSION", buildinfo.Version)
+		// FORCE_HYPERLINK is how a program that does not know this terminal
+		// yet, such as a coding agent using supports-hyperlinks, learns that
+		// it writes OSC 8 links the terminal can open.
+		setDefault("FORCE_HYPERLINK", "1")
 	}
 	// Explicit assignments also apply to gateways. A server may decline an
 	// individual name through AcceptEnv and still offer a usable shell.

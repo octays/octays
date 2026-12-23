@@ -47,6 +47,14 @@ func (state *State) shortcutActionLabel(action shortcutAction) string {
 		return messages.PaneSplitHorizontal
 	case shortcutPaneSplitVertical:
 		return messages.PaneSplitVertical
+	case shortcutPaneResizeLeft:
+		return messages.PaneResizeLeft
+	case shortcutPaneResizeRight:
+		return messages.PaneResizeRight
+	case shortcutPaneResizeUp:
+		return messages.PaneResizeUp
+	case shortcutPaneResizeDown:
+		return messages.PaneResizeDown
 	case shortcutPaneMaximize:
 		return messages.PaneMaximizeToggle
 	case shortcutPaneClose:

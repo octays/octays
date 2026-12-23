@@ -285,7 +285,7 @@ func (state *State) toolbarDockSideReserveFor(left, includeTerminal bool) float3
 			continue
 		}
 		spec, ok := toolbarSpecFor(entry.Group, entry.Key)
-		if ok && state.toolbarVisible(entry.Group, spec.id) {
+		if ok && state.toolbarVisible(entry.Group, spec.id) && windowDockToolAvailable(spec.id, includeTerminal) {
 			return state.terminalToolbarMetrics().railExtent
 		}
 	}
@@ -498,6 +498,9 @@ func (state *State) toolbarDockBottomReserve(includeTerminal bool) float32 {
 		if !ok || !state.toolbarVisible(entry.Group, spec.id) {
 			continue
 		}
+		if entry.Group == toolbarWindow && !windowDockToolAvailable(spec.id, includeTerminal) {
+			continue
+		}
 		// A latency entry reserves its strip only while a reading exists.
 		if spec.id == hitToolbarLatency && !state.terminalToolbarOffers(session, spec.id) {
 			continue
@@ -627,9 +630,9 @@ func (state *State) toolbarDockSideReserve() float32 {
 // page. Each rail's upper and lower groups scroll in viewports of their own;
 // their heights were measured here, since they decide the split.
 func (state *State) declareToolbarDockSides(c ui.C) {
-	session, _ := state.toolbarRailSession()
+	sessionPage := state.terminalPage()
 	for _, left := range []bool{false, true} {
-		state.declareToolbarDockSide(c, left, session != nil)
+		state.declareToolbarDockSide(c, left, sessionPage)
 	}
 }
 
@@ -671,9 +674,10 @@ func (state *State) declareToolbarDockSide(c ui.C, left, terminalVisible bool) {
 func (state *State) paintToolbarDockSide(canvas *gfx.Canvas, size gfx.Size) {
 	session, _ := state.toolbarRailSession()
 	terminalVisible := session != nil
+	sessionPage := state.terminalPage()
 	for _, left := range []bool{false, true} {
 		primary := (state.terminalToolbarPosition == terminalToolbarLeft) == left
-		if state.toolbarDockSideReserveFor(left, terminalVisible) == 0 {
+		if state.toolbarDockSideReserveFor(left, sessionPage) == 0 {
 			if terminalVisible && primary && session != nil {
 				state.clearTerminalRail(session)
 			}

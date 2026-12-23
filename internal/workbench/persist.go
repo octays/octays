@@ -93,6 +93,7 @@ type savedState struct {
 	TerminalFontFallbacks      []string                `json:"terminal_font_fallbacks,omitempty"`
 	TerminalFind               terminalFindPreferences `json:"terminal_find,omitzero"`
 	TerminalScrollback         int                     `json:"terminal_scrollback,omitempty"`
+	ScrollbackUnlimited        bool                    `json:"terminal_scrollback_unlimited,omitempty"`
 	WorkspaceMaxPanes          int                     `json:"workspace_max_panes,omitempty"`
 	TerminalCursor             string                  `json:"terminal_cursor,omitempty"`
 	TerminalCursorProgram      bool                    `json:"terminal_cursor_program,omitempty"`
@@ -693,6 +694,7 @@ func (state *State) snapshot() savedState {
 		TerminalFontFallbacks:      slices.Clone(state.fonts.fallbacks),
 		TerminalFind:               state.terminalFindPrefs,
 		TerminalScrollback:         state.terminalScrollback,
+		ScrollbackUnlimited:        state.terminalScrollbackUnlimited,
 		WorkspaceMaxPanes:          state.workspaceMaxPanes,
 		TerminalCursor:             state.terminalCursorStyle.String(),
 		TerminalCursorProgram:      state.terminalCursorProgram,
@@ -1423,7 +1425,12 @@ func (state *State) restoreShared(saved savedState) {
 	state.terminalOption = terminalOptionModeFromString(saved.TerminalOption)
 	recorded, specified := recordedShortcuts(saved.Shortcuts)
 	state.shortcuts = recorded
-	state.setTerminalScrollback(normalizeTerminalScrollback(saved.TerminalScrollback))
+	previousScrollbackUnlimited := state.terminalScrollbackUnlimited
+	state.terminalScrollbackUnlimited = saved.ScrollbackUnlimited
+	scrollbackChanged := state.setTerminalScrollback(normalizeTerminalScrollback(saved.TerminalScrollback))
+	if !scrollbackChanged && previousScrollbackUnlimited != state.terminalScrollbackUnlimited {
+		state.applyTerminalScrollback()
+	}
 	state.setWorkspaceMaxPanes(saved.WorkspaceMaxPanes)
 	state.terminalCursorStyle = terminalCursorStyleFromString(saved.TerminalCursor)
 	state.terminalCursorProgram = saved.TerminalCursorProgram

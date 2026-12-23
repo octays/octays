@@ -238,16 +238,37 @@ func (state *State) startSFTPArchive(session *Session, view *sftpView, directory
 	}
 	view.archiveSequence++
 	sequence, connection := view.archiveSequence, view.fileConnection(session)
+	// The panel's sudo switch elevates its SFTP subsystem, which carries file
+	// operations but not the shell commands that extract or pack archives:
+	// without the same privileges they fail in a directory the login user
+	// cannot write. The switch is read here, on the window thread; the
+	// goroutine below does not touch the view.
+	sudo, password := view.sudo, view.sudoPassword
 	results, notify := make(chan archiveResult, 1), state.notifyForView(session, view)
 	view.archiveResults = results
 	ctx, cancel := context.WithTimeout(context.Background(), extractTimeout)
 	view.cancelExtract = cancel
 	go func() {
 		defer cancel()
-		output, err := connection.RunCommand(ctx, command, maxExtractOutput)
+		output, err := runArchiveCommand(ctx, connection, command, password, sudo)
 		results <- archiveResult{sequence: sequence, directory: directory, sources: sources, target: target, compress: compress, output: output, err: err}
 		notify()
 	}()
+}
+
+// runArchiveCommand runs an archive operation's shell command: through sudo
+// with the panel's password while the panel is elevated, plainly otherwise.
+func runArchiveCommand(ctx context.Context, connection Connection, command, password string, elevated bool) ([]byte, error) {
+	if elevated {
+		sudo, ok := connection.(interface {
+			RunSudoCommand(context.Context, string, string, int) ([]byte, error)
+		})
+		if !ok {
+			return nil, errSudoCommandUnavailable
+		}
+		return sudo.RunSudoCommand(ctx, command, password, maxExtractOutput)
+	}
+	return connection.RunCommand(ctx, command, maxExtractOutput)
 }
 
 func (state *State) finishSFTPArchive(sessionID uint32, view *sftpView, sequence uint64, directory string, sources []string, target string, compress bool, output []byte, err error) {

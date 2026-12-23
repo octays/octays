@@ -534,6 +534,7 @@ func (state *State) paintTerminalSettings(page *settingsPage) {
 			settingsChoiceRow(page, state.messages.Tools.IntenseRow, state.messages.Tools.IntenseDescription, &state.terminalIntense, settingsIntenseChoices[:], state.settingsIntenseLabel,
 				func() { state.rebuildTerminalLook(); state.save() }, nil)
 			state.paintScrollbackSetting(page)
+			state.paintScrollbackUnlimitedSetting(page)
 			settingsChoiceRow(page, messages.SettingsTerminalScrollbarSize, "", &state.terminalScrollbarSize, settingsScrollbarSizeChoices[:], state.settingsScrollbarSizeLabel,
 				func() { state.save() }, nil)
 			settingsChoiceRow(page, messages.SettingsTerminalClipboard, messages.SettingsTerminalClipboardDescription, &state.terminalClipboard, settingsClipboardChoices[:], state.settingsClipboardLabel,

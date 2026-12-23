@@ -2,6 +2,7 @@ package workbench
 
 import (
 	"errors"
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -9,6 +10,7 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
+	"octays/internal/desktop/rdp"
 	"octays/internal/i18n"
 	"octays/internal/sshconn"
 )
@@ -388,5 +390,17 @@ func TestCancelReconnectStopsTheScheduledWake(t *testing.T) {
 	state.cancelReconnect(&state.sessions[0])
 	if !stopped || state.sessions[0].reconnectStop != nil {
 		t.Fatalf("stopped=%v wake set=%v after cancelReconnect", stopped, state.sessions[0].reconnectStop != nil)
+	}
+}
+
+// A desktop session that a redirection ended on a refused or missing password
+// is not redialed: the next logon would be refused the same way.
+func TestARefusedRedirectionPartwayIsNotRedialed(t *testing.T) {
+	ended := fmt.Errorf("%w: %w", sshconn.ErrDisconnected, fmt.Errorf("%w: refused", rdp.ErrAuthFailed))
+	if !reconnectTerminalError(ended) {
+		t.Fatalf("%v is redialed", ended)
+	}
+	if dropped := fmt.Errorf("%w: reset", sshconn.ErrDisconnected); reconnectTerminalError(dropped) {
+		t.Fatalf("%v is not redialed", dropped)
 	}
 }

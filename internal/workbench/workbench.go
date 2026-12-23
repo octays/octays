@@ -250,6 +250,7 @@ var (
 	hitSettingsScrollbackValue          = tree.ID(settingsHits, "settings-scrollback-value")
 	hitSettingsSSHDefaultPort           = tree.ID(settingsHits, "ssh-default-port")
 	hitSettingsScrollbackPlus           = tree.ID(settingsHits, "settings-scrollback-plus")
+	hitSettingsScrollbackUnlimited      = tree.ID(settingsHits, "settings-scrollback-unlimited")
 	hitSettingsCursorToggle             = tree.ID(settingsHits, "settings-cursor-blink")
 	hitSettingsAppearanceFollowTerminal = tree.ID(settingsHits, "appearance-follow-terminal")
 	hitSettingsCursorProgram            = tree.ID(settingsHits, "settings-cursor-program")
@@ -904,17 +905,18 @@ type State struct {
 	// An entry whose shell this computer stops detecting simply sits unseen:
 	// lists follow detection, so an uninstalled shell is gone either way, and
 	// one that returns comes back hidden until the eye opens it again.
-	hiddenShells       []string
-	editorMenu         editorSelect
-	terminalFontSize   float32
-	terminalFontFace   gfx.MonoFace
-	terminalLineHeight ui.SliderState
-	terminalScrollback int
-	scrollbackEdit     numberStepperEdit
-	workspacePanesEdit numberStepperEdit
-	workspaceMaxPanes  int
-	terminalFindPrefs  terminalFindPreferences
-	findSettingsUI     terminalFindSettingsUI
+	hiddenShells                []string
+	editorMenu                  editorSelect
+	terminalFontSize            float32
+	terminalFontFace            gfx.MonoFace
+	terminalLineHeight          ui.SliderState
+	terminalScrollback          int
+	terminalScrollbackUnlimited bool
+	scrollbackEdit              numberStepperEdit
+	workspacePanesEdit          numberStepperEdit
+	workspaceMaxPanes           int
+	terminalFindPrefs           terminalFindPreferences
+	findSettingsUI              terminalFindSettingsUI
 	// terminalZoomSaveTimer coalesces a primary+wheel burst into one save once the
 	// gesture settles; see scheduleTerminalZoomSave.
 	terminalZoomSaveTimer *time.Timer

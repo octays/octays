@@ -231,7 +231,7 @@ func (w *sftpWindow) pump() {
 			w.owner.archiveTransfers(w.view)
 			w.view.worker = nil
 			w.view.openFiles = nil
-			w.view.sudo = false
+			w.view.setSudo("", false)
 			w.boundConn = nil
 		}
 		w.browse.enabled, w.browse.pending = false, nil
@@ -343,7 +343,7 @@ func (w *sftpWindow) reconnectBrowser(source *Session) {
 	w.view.errorText = ""
 	w.view.refreshStatus = ""
 	w.view.status = ""
-	w.view.sudo = false
+	w.view.setSudo("", false)
 	w.clearPendingSudoSFTP()
 	w.view.busy = false
 	w.browse.enabled, w.browse.pending = false, nil
@@ -510,7 +510,7 @@ func (w *sftpWindow) onClosed() {
 		w.owner.archiveTransfers(w.view)
 	}
 	w.view.openFiles = nil
-	w.view.sudo = false
+	w.view.setSudo("", false)
 	w.owner.options.Invalidate()
 	w.view.rows = nil
 	w.view.lfolder.rows = nil

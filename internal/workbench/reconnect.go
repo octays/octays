@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/vivaui/viva/gfx"
+	"octays/internal/desktop/rdp"
 	"octays/internal/sshconn"
 )
 
@@ -58,7 +59,12 @@ func reconnectTerminalError(err error) bool {
 	return errors.Is(err, sshconn.ErrCanceled) ||
 		errors.Is(err, sshconn.ErrAuthFailed) ||
 		errors.Is(err, sshconn.ErrHostKeyChanged) ||
-		errors.Is(err, sshconn.ErrHostKeyRejected)
+		errors.Is(err, sshconn.ErrHostKeyRejected) ||
+		// A redirection partway through a session ended it on the refused
+		// password the user gave the account it named: redialing repeats the
+		// refusal, each one counting toward locking the account out. A move to
+		// an account with no password sent is redialed: the redial asks for it.
+		errors.Is(err, rdp.ErrAuthFailed)
 }
 
 // Count brief connections as part of the same retry sequence. Otherwise a

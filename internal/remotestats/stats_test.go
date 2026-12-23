@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"runtime"
 	"strconv"
 	"strings"
@@ -402,6 +403,38 @@ func TestCommandPrintsReadingsOnThisHost(t *testing.T) {
 		got, ok := sample(readings[index-1], readings[index])
 		if !ok || got.MemoryTotalBytes == 0 || got.MemoryUsedBytes > got.MemoryTotalBytes {
 			t.Fatalf("sample %d = %+v ok=%v", index, got, ok)
+		}
+	}
+}
+
+// A slow WMI service can make every query in a Windows sample wait out its
+// timeout, and the first query of a fresh shell can also wait for WMI itself
+// to start. The watchdog must outlast a full loop of timed queries plus the
+// cold-start allowance, and the script's timeout must come from the same
+// constant the budget uses.
+func TestWindowsWatchdogOutlastsWMIQueries(t *testing.T) {
+	script := decodeWindowsCommand(t, WindowsCommand(2))
+	timeouts := regexp.MustCompile(`-OperationTimeoutSec ([0-9]+)`).FindAllStringSubmatch(script, -1)
+	if len(timeouts) != 1 || strings.Count(script, "Get-CimInstance") != 1 {
+		t.Fatal("the sampler must route every Get-CimInstance through Query's timeout")
+	}
+	seconds, err := strconv.Atoi(timeouts[0][1])
+	if err != nil || seconds != windowsQueryTimeoutSeconds {
+		t.Fatalf("script timeout %q does not match windowsQueryTimeoutSeconds=%d", timeouts[0][1], windowsQueryTimeoutSeconds)
+	}
+	queryCount := len(regexp.MustCompile(`Query '[^']+'`).FindAllString(script, -1))
+	if queryCount == 0 || queryCount > windowsLoopQueryCount {
+		t.Fatalf("script has %d query sites; update windowsLoopQueryCount=%d", queryCount, windowsLoopQueryCount)
+	}
+	queries := time.Duration(queryCount*seconds) * time.Second
+	for _, intervalSeconds := range []int{1, 2, 5, 10, 30, 60} {
+		interval := time.Duration(intervalSeconds) * time.Second
+		first, next := windowsWatchdog(interval)
+		if first <= firstReadingTimeout+windowsColdStartAllowance+queries {
+			t.Fatalf("interval %ds: first watchdog %v does not outlast startup and %v of queries", intervalSeconds, first, queries)
+		}
+		if next <= interval+readingTimeout+queries {
+			t.Fatalf("interval %ds: watchdog %v does not outlast %v of sleep and queries", intervalSeconds, next, interval+queries)
 		}
 	}
 }

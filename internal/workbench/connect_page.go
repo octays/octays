@@ -17,6 +17,10 @@ import (
 // suites for the host and dials again.
 var hitConnLegacyTLS = tree.ID(connHits, "conn-legacy-tls")
 
+// hitConnCompatibleAlgorithms is the failure page's action that switches the
+// host whose negotiation failed to the compatibility algorithms and dials again.
+var hitConnCompatibleAlgorithms = tree.ID(connHits, "conn-compatible-algorithms")
+
 // A connection goes through four stages. The page shown while it is made keeps
 // one row for each, so the user always sees where it is, what it is waiting
 // for, and, when it fails, which stage that was.
@@ -86,6 +90,75 @@ func (state *State) offersLegacyTLSRetry(session *Session) bool {
 	return session.failed() && session.host.Protocol == protocolRDP &&
 		!session.host.LegacyTLS && !session.host.StandardSecurity &&
 		errors.Is(session.err, rdp.ErrTLSFailed)
+}
+
+// compatibleRetryHost is where in state.hosts the host that failed to
+// negotiate and that the compatibility algorithms can reach sits. It is the
+// host itself, or the jump host that failed on the way to it. ok is false when
+// the failure is not a negotiation mismatch the compatibility offer resolves,
+// or when that host already uses its own algorithm choice: default is the only
+// mode the retry may widen, so a customized list is not silently replaced.
+func (state *State) compatibleRetryHost(session *Session) (index int, ok bool) {
+	if !session.failed() || !session.host.isSSH() || !sshconn.CompatibleWouldAgree(session.err) {
+		return -1, false
+	}
+	if session.role == sshconn.EndpointProxyJump {
+		// Octays keeps one route per target; a chain goes on through the jump's
+		// own route. The failing endpoint names which host of it to widen.
+		id := session.host.ID
+		for range 8 {
+			route, valid := state.proxyRouteForTarget(id)
+			if !valid || route.Stopped {
+				return -1, false
+			}
+			index := state.hostIndex(route.JumpID)
+			if index < 0 {
+				return -1, false
+			}
+			jump := state.hosts[index]
+			if jump.Address == session.endpoint.Host && jump.Port == session.endpoint.Port {
+				if jump.algoMode() != algoDefault {
+					return -1, false
+				}
+				return index, true
+			}
+			id = jump.ID
+		}
+		return -1, false
+	}
+	if session.host.algoMode() != algoDefault {
+		return -1, false
+	}
+	return state.hostIndex(session.HostID), true
+}
+
+// retryWithCompatibleAlgorithms allows the compatibility algorithm offer for
+// the host that failed to negotiate and dials it again. The choice is saved
+// with that host, so a later connection does not have to fail before it is
+// offered.
+func (state *State) retryWithCompatibleAlgorithms(session *Session) {
+	index, ok := state.compatibleRetryHost(session)
+	if !ok {
+		return
+	}
+	if index >= 0 {
+		previous, updated := state.hosts[index], state.hosts[index]
+		updated.Algo = &hostAlgo{mode: algoCompatible}
+		state.replaceHost(index, previous, updated)
+		state.save()
+		state.hostDataChanged()
+	} else {
+		session.host.Algo = &hostAlgo{mode: algoCompatible}
+	}
+	state.reconnect(session)
+}
+
+// offersCompatibleAlgorithmsRetry reports whether a failed SSH connection is
+// one the compatibility algorithms may reach and the host has not already
+// chosen them.
+func (state *State) offersCompatibleAlgorithmsRetry(session *Session) bool {
+	_, ok := state.compatibleRetryHost(session)
+	return ok
 }
 
 // stepOf is how row stage looks for a session.
@@ -284,6 +357,12 @@ func (state *State) failureLine(session *Session) string {
 		return m.ConnAgentNoKey
 	case errors.Is(err, sshconn.ErrAuthFailed):
 		return state.authFailureMessage(err)
+	}
+	if summary, hint := state.algorithmFailure(err, session.role, session.endpoint); summary != "" {
+		if hint != "" {
+			return summary + " " + hint
+		}
+		return summary
 	}
 	// The page and the desktop overlay both say what ended; this is only why,
 	// so it is the error as the system reported it, with no second "failed".
@@ -642,6 +721,9 @@ func (state *State) declareConnectionBody(c ui.C, session *Session, frame gfx.Re
 							if state.offersLegacyTLSRetry(session) {
 								addButton(hitConnLegacyTLS, m.ConnLegacyTLS, components.ButtonDefault)
 								addButton(hitConnRetry, m.ConnRetry, components.ButtonOutline)
+							} else if state.offersCompatibleAlgorithmsRetry(session) {
+								addButton(hitConnCompatibleAlgorithms, m.ConnCompatibleAlgorithms, components.ButtonDefault)
+								addButton(hitConnRetry, m.ConnRetry, components.ButtonOutline)
 							} else {
 								addButton(hitConnRetry, m.ConnRetry, components.ButtonDefault)
 							}
@@ -971,6 +1053,10 @@ func (state *State) clickConnection(id gfx.ID) {
 	case hitConnLegacyTLS:
 		if state.canReconnect(session) {
 			state.retryWithLegacyTLS(session)
+		}
+	case hitConnCompatibleAlgorithms:
+		if state.canReconnect(session) {
+			state.retryWithCompatibleAlgorithms(session)
 		}
 	case hitConnForget:
 		state.forgetServerIdentity(session)

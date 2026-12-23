@@ -14,6 +14,11 @@ func TestSnippetPickerDefaultShortcutIsUnclaimed(t *testing.T) {
 		t.Fatalf("snippet picker shortcut = %+v, want %+v", got, want)
 	}
 	for action := shortcutAction(1); action < shortcutActionCount; action++ {
+		if action.resizesPane() {
+			// The pane-resize actions ship without a default: every modified
+			// arrow is the terminal's to encode (TestTerminalOptionWordKeys…).
+			continue
+		}
 		chord := shortcuts.chords.Chord(action)
 		if !chord.Valid() || shortcuts.boundAction(chord) != action {
 			t.Fatalf("%s lost its default shortcut: %+v", action, chord)

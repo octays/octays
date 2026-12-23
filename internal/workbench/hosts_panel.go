@@ -106,6 +106,13 @@ func (state *State) hostsPanelVisible() bool {
 	return state.terminalPage() && state.windowDockPlan(state.viewport).docked(sidePanelHosts)
 }
 
+// hostsPanelRevealable reports whether the session manager is the host tree the
+// window can show: the terminal page is in front and the window is wide enough
+// for the panel to be docked beside it.
+func (state *State) hostsPanelRevealable() bool {
+	return state.terminalPage() && state.toolbarDockFrame(state.viewport, true).Width >= hostsPanelMinFrame
+}
+
 func (state *State) toggleHostsPanel() {
 	panel := &state.hostsPanel
 	panel.open = !panel.open
@@ -126,7 +133,9 @@ func (state *State) clickHostsPanel(id gfx.ID) bool {
 	if id != hitHostsPanel {
 		return false
 	}
-	state.toggleHostsPanel()
+	if state.hostsPanelRevealable() {
+		state.toggleHostsPanel()
+	}
 	return true
 }
 

@@ -993,7 +993,7 @@ func (state *State) finishStartingConnection(session *Session, automatic bool) {
 	}
 	if session.term == nil {
 		geometry := state.layoutForSession(session.ID)
-		session.term = newTerminalWithScrollback(geometry.cols, geometry.rows, state.terminalScrollback)
+		session.term = newTerminalWithScrollback(geometry.cols, geometry.rows, state.effectiveTerminalScrollback())
 		state.configureTerminal(session)
 	} else {
 		// A reconnect invalidates any list built from the old prompt.
@@ -1550,7 +1550,16 @@ func (state *State) tellFailure(session *Session, status sshconn.Status) {
 		}
 		t.say(sgrFail, state.authFailureMessage(status.Err))
 	default:
-		t.say(sgrFail, fmt.Sprintf(m.ConnFailedFmt, status.Err))
+		if summary, hint := state.algorithmFailure(status.Err, status.EndpointRole, status.Endpoint); summary != "" {
+			t.say(sgrFail, summary)
+			// The full offers, as the library reported them.
+			t.say("", status.Err.Error())
+			if hint != "" {
+				t.say(sgrMuted, hint)
+			}
+		} else {
+			t.say(sgrFail, fmt.Sprintf(m.ConnFailedFmt, status.Err))
+		}
 	}
 	if status.ProbeRefused && session.host.interactiveOnly() {
 		t.say(sgrWarn, m.ConnProbeRefused)

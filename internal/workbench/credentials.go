@@ -92,7 +92,9 @@ func (catalog *hostCatalog) passwordSecret(target Host, endpoint sshconn.Endpoin
 	if role != sshconn.EndpointTarget {
 		owner, _ = catalog.hostByConnection(endpoint.Host, endpoint.User, endpoint.Port)
 	}
-	if catalog.usesCredential(owner) {
+	// The shared password of the host is its own account's: an account a
+	// redirection named has a password of its own.
+	if _, redirected := rdpRedirectAccount(target, endpoint); catalog.usesCredential(owner) && !(role == sshconn.EndpointTarget && redirected) {
 		return credentialSecretName(owner.Credential)
 	}
 	return hostSecretName(catalog.secretOwner(target, endpoint, role), passwordPart(target, endpoint))

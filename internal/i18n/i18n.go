@@ -397,6 +397,8 @@ type Messages struct {
 	SettingsTerminalFontClassic            string
 	SettingsTerminalScrollback             string
 	SettingsTerminalScrollbackDescription  string
+	ScrollbackUnlimited                    string
+	ScrollbackUnlimitedDescription         string
 	SettingsWorkspaceMaxPanes              string
 	SettingsWorkspaceMaxPanesDescription   string
 	SettingsConnectionTimeout              string
@@ -852,6 +854,10 @@ type Messages struct {
 	PaneMaximizeToggle  string
 	PaneClose           string
 	PaneResize          string
+	PaneResizeLeft      string
+	PaneResizeRight     string
+	PaneResizeUp        string
+	PaneResizeDown      string
 
 	// Saved-state problems, reported once at startup or after a failed save.
 	StatusSaveFailedFmt          string
@@ -889,6 +895,12 @@ type Messages struct {
 	ConnChangedTrustedFmt   string
 	ConnChangedPresented    string
 	ConnChangedHintFmt      string
+
+	ConnAlgorithmFailedFmt   string
+	ConnAlgorithmHintFmt     string // Advanced options and SSH algorithms labels.
+	ConnJumpAlgorithmHintFmt string // Failing jump endpoint, then the two labels.
+	ConnAlgorithmCompression string
+
 	// ConnProbeRefused explains a close that the client's own optional probes
 	// caused: the server permits only an interactive session, so the host was
 	// kept to one and the retry can connect.
@@ -1497,6 +1509,7 @@ type Messages struct {
 	ConnClose                  string
 	ConnRetry                  string
 	ConnLegacyTLS              string
+	ConnCompatibleAlgorithms   string
 	ConnCancelReconnect        string
 	ConnExportLog              string
 	ConnReconnectWaitingFmt    string

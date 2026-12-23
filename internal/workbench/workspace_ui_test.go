@@ -8,6 +8,7 @@ import (
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
+	"github.com/vivaui/viva/keymap"
 	"octays/internal/sshconn"
 	layoutcore "octays/internal/workspace"
 )
@@ -1426,5 +1427,118 @@ func TestWorkspacePaneSplitterStaysOnSeamWhenCompressed(t *testing.T) {
 	center = hit.Bounds.X + hit.Bounds.Width/2
 	if center < want-0.5 || center > want+0.5 {
 		t.Fatalf("asymmetric divider centre %v detached from deck seam %v (workspace width=%v, ratio=%v)", center, want, bounds.Width, split.Ratio)
+	}
+}
+
+// A single connection page has no other pane to be told apart from, so it
+// must not paint the active-split accent line across its top edge. A split
+// whose active pane needs the connection page still marks that pane.
+func TestSinglePaneConnectionPageDoesNotPaintSplitAccent(t *testing.T) {
+	world, options := newWorld(t)
+	state := newTestState(t, options)
+	connect(t, state, world)
+	size := gfx.Size{Width: 1200, Height: 800}
+	state.Resize(size)
+	frame := state.workspacePixelBounds(size)
+	accent := state.activePaneAccent()
+	hasAccent := func(canvas *gfx.Canvas) bool {
+		for _, rect := range canvas.Rectangles() {
+			if rect.Color == accent && rect.Bounds.Height == 1 && rect.Bounds.Y == frame.Y && rect.Bounds.Width >= frame.Width/3 {
+				return true
+			}
+		}
+		return false
+	}
+	canvas, _ := paintAt(state, size)
+	if hasAccent(canvas) {
+		t.Fatalf("a single connection pane painted the active-split accent line at %+v", frame)
+	}
+	state.Click(hitPaneSplitHorizontal)
+	if len(world.conns) != 2 {
+		t.Fatalf("the split dialed %d connections, want 2", len(world.conns))
+	}
+	world.conns[1].set(func(s *sshconn.Status) { s.Phase = sshconn.PhaseHostKeyPrompt; s.HostKey = testHostKey })
+	state.Wake()
+	canvas, _ = paintAt(state, size)
+	if !hasAccent(canvas) {
+		t.Fatal("an active connection page in a split did not paint the active-pane accent line")
+	}
+}
+
+// bindPaneResizeChords gives the unbound resize actions the chords the tests
+// drive them with.
+func bindPaneResizeChords(state *State) {
+	altShift := gfx.ModifierAlt | gfx.ModifierShift
+	state.shortcuts.chords.Set(shortcutPaneResizeLeft, keymap.Chord{Modifiers: altShift, Key: gfx.KeyLeft})
+	state.shortcuts.chords.Set(shortcutPaneResizeRight, keymap.Chord{Modifiers: altShift, Key: gfx.KeyRight})
+	state.shortcuts.chords.Set(shortcutPaneResizeUp, keymap.Chord{Modifiers: altShift, Key: gfx.KeyUp})
+	state.shortcuts.chords.Set(shortcutPaneResizeDown, keymap.Chord{Modifiers: altShift, Key: gfx.KeyDown})
+}
+
+func TestPaneResizeShortcut(t *testing.T) {
+	_, options := newWorld(t)
+	state := newTestState(t, options)
+	bindPaneResizeChords(state)
+	openHost(state)
+	openHostInSplit(t, state, 2, layoutcore.Horizontal)
+	openHostInSplit(t, state, 1, layoutcore.Vertical)
+	state.viewport = gfx.Size{Width: 1600, Height: 1000}
+	focus := state.activeTerminalFocusHit()
+	for _, test := range []struct {
+		key    gfx.Key
+		repeat bool
+		x, y   float32
+	}{
+		{gfx.KeyRight, false, .55, .5},
+		{gfx.KeyRight, true, .60, .5},
+		{gfx.KeyLeft, false, .55, .5},
+		{gfx.KeyUp, false, .55, .45},
+		{gfx.KeyDown, false, .55, .5},
+	} {
+		event := gfx.KeyEvent{Target: focus, Key: test.key, Repeat: test.repeat, Modifiers: gfx.ModifierAlt | gfx.ModifierShift}
+		if !state.Key(event).Handled {
+			t.Fatalf("unhandled %v", event)
+		}
+		splits := state.PaneSplits(nil)
+		if len(splits) != 2 || splits[0].Ratio != test.x || splits[1].Ratio != test.y || focus != state.activeTerminalFocusHit() || !state.paneRatioUnsaved {
+			t.Fatalf("%v: %+v", test, splits)
+		}
+	}
+}
+
+func TestPaneResizeShortcutFallsBackToOuterDivider(t *testing.T) {
+	for _, axis := range []layoutcore.Axis{layoutcore.Horizontal, layoutcore.Vertical} {
+		_, options := newWorld(t)
+		state := newTestState(t, options)
+		bindPaneResizeChords(state)
+		openHost(state)
+		openHostInSplit(t, state, 2, axis)
+		openHostInSplit(t, state, 1, axis)
+		state.viewport = gfx.Size{Width: 2000, Height: 1600}
+		key := gfx.KeyLeft
+		if axis == layoutcore.Vertical {
+			key = gfx.KeyUp
+		}
+		event := gfx.KeyEvent{Target: state.activeTerminalFocusHit(), Key: key, Modifiers: gfx.ModifierAlt | gfx.ModifierShift}
+		state.Key(event)
+		splits := state.PaneSplits(nil)
+		if splits[0].Ratio != .5 || splits[1].Ratio != .45 {
+			t.Fatalf("expected inner divider to move first: %+v", splits)
+		}
+		event.Repeat = true
+		for range 12 {
+			before := splits[1].Ratio
+			state.Key(event)
+			splits = state.PaneSplits(nil)
+			if splits[0].Ratio != .5 {
+				if splits[0].Ratio != .45 || splits[1].Ratio != before {
+					t.Fatalf("expected only outer divider to move: %+v", splits)
+				}
+				break
+			}
+		}
+		if splits[0].Ratio == .5 {
+			t.Fatalf("outer divider never moved: %+v", splits)
+		}
 	}
 }

@@ -4,13 +4,17 @@ import (
 	"context"
 	"errors"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
 	"runtime"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
+
+	"octays/internal/sftpclient"
 )
 
 func TestParseDevicesIgnoresDaemonNoiseAndKeepsDeviceState(t *testing.T) {
@@ -123,6 +127,53 @@ func TestLaunchStartsScrcpyWithTheSelector(t *testing.T) {
 func TestLaunchRejectsAnInvalidSelectorBeforeStarting(t *testing.T) {
 	if err := (Client{Scrcpy: helperExecutable(t)}).Launch("bad selector"); !errors.Is(err, ErrInvalidSelector) {
 		t.Fatalf("Launch error = %v", err)
+	}
+}
+
+func TestDownloadWaitsForADBReadCompletion(t *testing.T) {
+	for _, test := range []struct {
+		name     string
+		exitCode int
+		want     string
+	}{
+		{name: "complete", want: "payload"},
+		{name: "failed after partial output", exitCode: 1, want: "previous contents"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			runner := Runner{ADB: helperExecutable(t), Serial: "test-device"}
+			t.Setenv("OCTAYS_ADB_READ_EXIT", strconv.Itoa(test.exitCode))
+			worker := sftpclient.NewWorker(func() (sftpclient.Remote, error) {
+				return sftpclient.OpenDevice(runner), nil
+			}, nil)
+			defer worker.Close()
+
+			target := filepath.Join(t.TempDir(), "file")
+			if err := os.WriteFile(target, []byte("previous contents"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			if !worker.Download("/file", target) {
+				t.Fatal("ADB download was not queued")
+			}
+
+			select {
+			case result := <-worker.Results():
+				var exitErr *exec.ExitError
+				if test.exitCode == 0 {
+					if result.Err != nil {
+						t.Fatal(result.Err)
+					}
+				} else if !errors.As(result.Err, &exitErr) || exitErr.ExitCode() != test.exitCode {
+					t.Fatalf("download error = %v, want exit status %d", result.Err, test.exitCode)
+				}
+			case <-time.After(10 * time.Second):
+				t.Fatal("ADB download did not finish")
+			}
+
+			got, err := os.ReadFile(target)
+			if err != nil || string(got) != test.want {
+				t.Fatalf("destination = %q, err = %v, want %q", got, err, test.want)
+			}
+		})
 	}
 }
 
@@ -349,6 +400,17 @@ func TestMain(m *testing.M) {
 	}
 	if os.Getenv("OCTAYS_ADB_HELPER") == "1" {
 		switch os.Args[1] {
+		case "-s":
+			switch os.Args[3] {
+			case "shell":
+				os.Stdout.WriteString("-rw------- 1 shell shell 7 2026-12-06 11:00 /file\n")
+			case "exec-out":
+				if os.Getenv("OCTAYS_ADB_READ_EXIT") == "1" {
+					os.Stdout.WriteString("pay")
+					os.Exit(1)
+				}
+				os.Stdout.WriteString("payload")
+			}
 		case "devices":
 			os.Stdout.WriteString("List of devices attached\nR58M123 device model:Test_Phone transport_id:1\n")
 		case "connect":
