@@ -551,6 +551,17 @@ func (t *Terminal) Cursor() Cursor {
 	return Cursor{X: t.cx, Y: row, Visible: t.modes.CursorVisible && row < t.rows, Style: t.cursor, Steady: t.cursorSteady}
 }
 
+// LiveCursorStamp returns the stable identity and content version of the row
+// the live cursor stands on, independent of the scrollback view offset.
+// Non-content sequences such as window-title OSC updates leave both unchanged.
+func (t *Terminal) LiveCursorStamp() (id, version uint64) {
+	if t.cy < 0 || t.cy >= len(t.scr.lines) {
+		return 0, 0
+	}
+	l := t.scr.lines[t.cy]
+	return l.id, uint64(l.version)
+}
+
 // Row returns view row i (0 is the top).
 func (t *Terminal) Row(i int) Row { return t.rowOf(t.lineAt(i)) }
 

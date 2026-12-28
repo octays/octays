@@ -58,6 +58,7 @@ type fileComparison struct {
 	active, loading, pending  bool
 	conflict, saving, confirm bool
 	oversized                 bool
+	limitRejected             bool // Either copy prevented opening the comparison.
 	baseline                  string
 	// format is how the server's latest copy was encoded, which an upload keeps: the file may
 	// have changed its line endings or BOM since it was opened.
@@ -330,6 +331,8 @@ func (d *fileDocument) fileProblem(err error) string {
 		return m.ImageTooLarge
 	case errors.Is(err, filecontent.ErrBinary), errors.Is(err, filecontent.ErrUnsupportedImage), errors.Is(err, sftpclient.ErrNotRegularFile):
 		return m.Unsupported
+	case errors.Is(err, filecontent.ErrControlCharacter):
+		return m.ControlCharacters
 	case errors.Is(err, filecontent.ErrChooseEncoding):
 		return m.ChooseEncoding
 	default:
@@ -337,9 +340,30 @@ func (d *fileDocument) fileProblem(err error) string {
 	}
 }
 
+// clearEditProblem empties the editor's problem paragraph, whichever text it
+// shows.
+func (d *fileDocument) clearEditProblem() {
+	d.problem = ""
+	d.comparison.limitRejected = false
+}
+
+// editProblem is what the editor's problem paragraph shows: the text of the
+// last failure, or the comparison that was refused. The refusal stays after
+// its notice is gone, so it is translated as it is shown and follows a change
+// of language.
+func (d *fileDocument) editProblem() string {
+	if d.problem != "" {
+		return d.problem
+	}
+	if d.comparison.limitRejected {
+		return d.owner.messages.FileWindow.CompareLimit
+	}
+	return ""
+}
+
 func (d *fileDocument) setText(decoded filecontent.Text, err error) {
 	d.busy = false
-	d.problem = ""
+	d.clearEditProblem()
 	d.ready = err == nil
 	if errors.Is(err, filecontent.ErrChooseEncoding) {
 		d.format = filecontent.Format{}
@@ -433,7 +457,7 @@ func (d *fileDocument) saveDirect(closeAfter bool) {
 	d.saveInFlight = true
 	d.closeAfter = closeAfter
 	d.status = d.owner.messages.FileWindow.Saving
-	d.problem = ""
+	d.clearEditProblem()
 	d.confirm = ""
 	d.confirmCloseAfter = false
 	if d.local {
@@ -505,7 +529,7 @@ func (d *fileDocument) apply(event fileDocumentEvent) {
 	}
 	d.format, d.original = decoded.Format, d.pending
 	d.status = d.owner.messages.FileWindow.Saved
-	d.problem = ""
+	d.clearEditProblem()
 	d.notices.show(d.name, d.status, components.ToastSuccess)
 	d.stopComparison()
 	if !d.local {
@@ -525,7 +549,7 @@ func (d *fileDocument) reload() {
 	d.confirm = ""
 	d.busy = true
 	d.status = d.owner.messages.FileWindow.Loading
-	d.problem = ""
+	d.clearEditProblem()
 	if d.local {
 		go func() {
 			data, err := readLocalDocument(d.location, d.previewLimitBytes())
@@ -668,7 +692,7 @@ func (d *fileDocument) beginComparison() {
 	d.comparison.confirm = false
 	d.comparison.generation++
 	d.busy = true
-	d.problem = ""
+	d.clearEditProblem()
 	d.status = d.owner.messages.FileWindow.Comparing
 	if !d.worker.ReadDocument(d.location) {
 		d.busy = false
@@ -735,7 +759,7 @@ func (d *fileDocument) applyComparisonRead(event fileDocumentEvent) {
 	c.result = components.CodeDiffResult{Left: strings.Split(c.baseline, "\n")}
 	c.computedValue = ""
 	c.computedSet = false
-	d.problem = ""
+	d.clearEditProblem()
 	d.status = d.owner.messages.FileWindow.Comparing
 	if err := d.openComparisonWindow(); err != nil {
 		d.resetComparison()
@@ -761,8 +785,15 @@ func fileDiffWithinLimit(value string) bool {
 
 func (d *fileDocument) rejectComparisonLimit() {
 	d.status = d.owner.messages.FileWindow.Ready
-	d.problem = d.owner.messages.FileWindow.CompareLimit
-	d.notices.show(d.name, d.problem, components.ToastWarning)
+	if d.comparison.active {
+		d.problem = d.owner.messages.FileWindow.CompareLimit
+		d.notices.show(d.name, d.problem, components.ToastWarning)
+	} else {
+		// Nothing was opened, so the editor's header is where the refusal is
+		// explained: see editProblem.
+		d.comparison.limitRejected = true
+		d.notices.show(d.name, d.owner.messages.FileWindow.CompareLimit, components.ToastWarning)
+	}
 	d.invalidateWindows()
 }
 
@@ -804,7 +835,7 @@ func (d *fileDocument) requestComparisonClose(allow func()) {
 	}
 	d.resetComparison()
 	d.status = d.owner.messages.FileWindow.Ready
-	d.problem = ""
+	d.clearEditProblem()
 	d.closeAfter = false
 	d.allowClose = nil
 	d.invalidateWindows()
@@ -854,7 +885,7 @@ func (d *fileDocument) scheduleDiff() {
 	if c.oversized {
 		c.oversized = false
 		if d.problem == d.owner.messages.FileWindow.CompareLimit {
-			d.problem = ""
+			d.clearEditProblem()
 		}
 	}
 	if c.computedSet && value == c.computedValue {
@@ -936,6 +967,7 @@ func (d *fileDocument) resetComparison() {
 	c.saving = false
 	c.confirm = false
 	c.oversized = false
+	c.limitRejected = false
 	c.baseline, c.format = "", filecontent.Format{}
 	c.revision = sftpclient.Revision{}
 	c.result = components.CodeDiffResult{}
@@ -964,7 +996,7 @@ func (d *fileDocument) cancelComparison() {
 		return
 	}
 	d.stopComparison()
-	d.problem = ""
+	d.clearEditProblem()
 	d.status = d.owner.messages.FileWindow.Ready
 	d.closeAfter = false
 	d.allowClose = nil
@@ -1002,7 +1034,7 @@ func (d *fileDocument) uploadComparison() {
 	d.busy = true
 	d.comparison.saving = true
 	d.status = d.owner.messages.FileWindow.Uploading
-	d.problem = ""
+	d.clearEditProblem()
 	if !d.worker.SaveDocument(d.location, data, d.comparison.revision, d.previewLimitBytes()) {
 		d.busy = false
 		d.comparison.saving = false

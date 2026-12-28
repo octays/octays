@@ -772,8 +772,10 @@ func (state *State) scrollWindow(event gfx.ScrollEvent) gfx.EventResult {
 	if state.appAccessBlocked() {
 		return gfx.EventResult{Handled: true}
 	}
-	if state.hostGroupMenu {
-		// The move picker and its backdrop own the wheel over the host list.
+	if state.hostGroupMenu || state.snippetGroupPickerOpen() {
+		// The move picker and its backdrop own the wheel over the host list,
+		// and the snippet group picker over its page: the page's scroll areas
+		// lie behind them and must not move.
 		return state.Scroll(event)
 	}
 	// 模态弹窗中的浮动下拉选择框拥有最顶层视觉层级，滚轮事件必须优先处理，

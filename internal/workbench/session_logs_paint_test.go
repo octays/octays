@@ -957,15 +957,55 @@ func TestSessionLogsLanguageFollowsTheCatalog(t *testing.T) {
 	}
 }
 
+// The columns share the surplus width instead of giving it all to the target
+// column, so a start time stays legible at every width, and they always fill
+// the table exactly.
+func TestSessionLogColumnsStayLegibleAtEveryWidth(t *testing.T) {
+	state := sessionLogsState(t, true)
+	for _, width := range []float32{700, 1037, 1162, 1600} {
+		widths, _, count := state.sessionLogColumns(width)
+		if count != 6 {
+			t.Fatalf("width %g: got %d columns, want 6", width, count)
+		}
+		var sum float32
+		for _, column := range widths[:count] {
+			sum += column
+		}
+		if math.Abs(float64(sum-width)) > 0.5 {
+			t.Fatalf("width %g: columns sum to %g", width, sum)
+		}
+		if widths[1] < 128 {
+			t.Fatalf("width %g: start time column too narrow (%g)", width, widths[1])
+		}
+		if widths[0] > width*0.40 {
+			t.Fatalf("width %g: target column too wide (%g, %.1f%%)", width, widths[0], 100*widths[0]/width)
+		}
+	}
+	compact, _, count := state.sessionLogColumns(560)
+	if count != 4 {
+		t.Fatalf("compact width 560: got %d columns, want 4", count)
+	}
+	if compact[1] < 120 {
+		t.Fatalf("compact width 560: start time column too narrow (%g)", compact[1])
+	}
+}
+
 // A short detail panel keeps its actions at the bottom and gives up its fields
-// and events instead: the old panel dropped the events before the buttons.
+// and events instead: the old panel dropped the events before the buttons. The
+// drawer is as tall as the workspace, so only a very short window is short.
 func TestShortSessionLogDetailKeepsItsActions(t *testing.T) {
 	state := sessionLogsState(t, true)
 	state.selectSessionLogRecord("log-00")
 	sessionLogsWait(t, state)
 	var canvas gfx.Canvas
-	state.Paint(&canvas, gfx.Size{Width: 900, Height: 420})
 	m := state.messages.SessionLogs
+	// A 420px window leaves the drawer the room the old panel lacked.
+	state.Paint(&canvas, gfx.Size{Width: 900, Height: 420})
+	if !hasTextValue(&canvas, m.Events) {
+		t.Fatal("a 420px window gives the drawer the whole workspace height and did not paint the events")
+	}
+	canvas.Reset()
+	state.Paint(&canvas, gfx.Size{Width: 900, Height: 240})
 	for _, label := range []string{m.CopyMetadata, m.LocateHost, m.Delete} {
 		if _, found := hitByLabelRoleLast(&canvas, label, gfx.RoleButton); !found {
 			t.Errorf("short panel lost its %q action", label)

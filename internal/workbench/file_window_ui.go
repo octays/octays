@@ -152,8 +152,8 @@ func (d *fileDocument) declareEditWindow(c ui.C) {
 				ui.Divider(c).Background(theme.Border)
 			}
 			d.declareLocationRow(c)
-			if d.problem != "" {
-				ui.Paragraph(c, d.problem, 4).FontSize(theme.Metrics.FontSizeS).Color(theme.Danger).LineHeight(18)
+			if problem := d.editProblem(); problem != "" {
+				ui.Paragraph(c, problem, 4).FontSize(theme.Metrics.FontSizeS).Color(theme.Danger).LineHeight(18)
 			}
 			ui.Column(c).FillWidth().Grow(1).MinHeight(64).Pad(1).Radius(radius.control).
 				Border(1, d.owner.pal.line).Background(d.owner.pal.surface).Children(func() {
@@ -425,8 +425,8 @@ func (d *fileDocument) declareComparisonWindow(c ui.C) {
 		ui.Column(c).Grow(1).Shrink(1).Pad(12).Gap(8).Children(func() {
 			ui.Text(c, d.name).FontSize(18).Bold().Color(theme.Foreground).Ellipsis().LineHeight(32).
 				HitWith(hitDocumentLocation, d.name, gfx.HitOptions{Role: gfx.RoleGroup, SkipFocus: true, Hint: d.source + " · " + d.location})
-			if d.problem != "" {
-				ui.Paragraph(c, d.problem, 4).FontSize(theme.Metrics.FontSizeS).Color(theme.Danger).LineHeight(18)
+			if problem := d.editProblem(); problem != "" {
+				ui.Paragraph(c, problem, 4).FontSize(theme.Metrics.FontSizeS).Color(theme.Danger).LineHeight(18)
 			}
 			ui.Row(c).Height(28).Gap(10).Items(ui.Center).Children(func() {
 				ui.Text(c, m.ServerVersion).Grow(1).FontSize(theme.Metrics.FontSizeS).Weight(gfx.WeightMedium).Color(theme.MutedForeground).Ellipsis()
@@ -700,7 +700,7 @@ func (d *fileDocument) refreshComparison() {
 	c.confirm = false
 	c.generation++
 	d.busy = true
-	d.problem = ""
+	d.clearEditProblem()
 	d.status = d.owner.messages.FileWindow.Comparing
 	if !d.worker.ReadDocument(d.location) {
 		d.busy = false

@@ -145,6 +145,84 @@ func TestDecliningTheQuestionSendsNothing(t *testing.T) {
 	}
 }
 
+// The question stays up while things change behind it. Allow answers only the
+// prompt it was asked about, with the rule as the rules stand now.
+func TestAllowRechecksTheRuleAndThePrompt(t *testing.T) {
+	for _, change := range []string{
+		"unchanged", "renamed", "disabled", "deleted", "scope", "host", "action",
+		"shell", "endpoint", "disconnected", "ended", "input", "new prompt", "pending output",
+		"full screen program", "transfer offered", "interrupted command",
+	} {
+		t.Run(change, func(t *testing.T) {
+			w := liveAutofillSession(t)
+			state := w.state
+			w.addRule(t, "token", `^Token:`, "Production", autofill.SendText, "s3cret")
+			state.Click(hitAutofillToggleList.At(0))
+			session := &state.sessions[0]
+			term := session.term
+			if change == "interrupted command" {
+				term.exec = &aiExec{}
+			}
+			w.output("Token: ")
+			if state.modal != modalAutofillConfirm || state.autofillRules.ask.rule == nil {
+				t.Fatalf("first use must ask: modal %d", state.modal)
+			}
+			key := state.autofillRules.ask.rule.ID
+			saved := state.savedAutofillRules()
+			switch change {
+			case "renamed":
+				saved[0].Name = "Renamed"
+			case "disabled":
+				saved[0].Enabled = false
+			case "deleted":
+				saved = nil
+			case "scope":
+				saved[0].Scope = []string{"Staging"}
+			case "host":
+				session.host.Label = "Staging"
+			case "action":
+				saved[0].Enter = false
+			case "shell":
+				term.shell = &fakeShell{}
+			case "endpoint":
+				session.endpoint.User = "other"
+			case "pending output":
+				term.rx = []byte("expired")
+			case "full screen program":
+				term.screen.Write([]byte("\x1b[?1049h"))
+			case "transfer offered":
+				session.transfer.phase = transferOffered
+			case "interrupted command":
+				term.exec = nil
+			case "disconnected":
+				session.disconnected = true
+			case "ended":
+				term.ended = true
+			case "input":
+				term.autofill.Typed([]byte("x"))
+			case "new prompt":
+				term.screen.Write([]byte("\r\nToken:"))
+			}
+			// Settings reloaded meanwhile rebuild every rule.
+			state.restoreAutofill(savedState{Autofill: saved})
+			state.clickAutofillConfirm(hitAutofillAllow)
+			wantApproval := change == "unchanged" || change == "renamed"
+			want := ""
+			if wantApproval {
+				want = "s3cret\r"
+			}
+			current, _ := term.shell.(*fakeShell)
+			var heard string
+			if current != nil {
+				heard = current.typed()
+			}
+			if w.shell.typed() != want || heard != want || term.autofill.Allowed(key) != wantApproval {
+				t.Fatalf("original shell heard %q, current shell heard %q, approved %v", w.shell.typed(), heard, term.autofill.Allowed(key))
+			}
+		})
+	}
+}
+
 func TestARuleDoesNotAnswerWhatTheUserTypedOrAFullScreenProgramDrew(t *testing.T) {
 	w := liveAutofillSession(t)
 	state := w.state

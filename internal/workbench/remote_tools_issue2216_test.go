@@ -390,7 +390,11 @@ func TestRemoteRowQuickActionAndContextMenuTargetClickedRowIgnoringCheckedRows(t
 		var dockerCalls []string
 		fake.mu.Lock()
 		fake.runCommand = func(_ context.Context, command string, _ int) ([]byte, error) {
+			// The refresh reads the container list and its usage at once, so
+			// two commands can arrive together.
+			fake.mu.Lock()
 			dockerCalls = append(dockerCalls, command)
+			fake.mu.Unlock()
 			switch {
 			case strings.Contains(command, "octays-container-runtime"):
 				return []byte("docker\n"), nil

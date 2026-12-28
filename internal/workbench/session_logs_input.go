@@ -266,6 +266,11 @@ func (state *State) selectSessionLogRecord(id string) {
 	if id == "" {
 		return
 	}
+	// The open drawer keeps its place: selecting the record it shows again is
+	// not a new selection.
+	if view.detailOpen && view.selected == id {
+		return
+	}
 	view.selected = id
 	view.detailOpen = true
 	view.resetEvents = true

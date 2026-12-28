@@ -5,11 +5,13 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"unicode/utf8"
 
 	"octays/internal/autofill"
 	"octays/internal/otp"
+	"octays/internal/sshconn"
 	"octays/internal/vault"
 
 	"github.com/vivaui/viva/components"
@@ -91,11 +93,26 @@ var autofillSendKinds = [...]struct {
 	send autofill.Send
 }{{hitAutofillPassword, autofill.SendPassword}, {hitAutofillOTP, autofill.SendOTP}, {hitAutofillText, autofill.SendText}}
 
-// autofillAsk is a rule waiting for the user's word before it answers.
+// autofillAsk is a rule waiting for the user's word before it answers. It
+// records the shell, the connection and the prompt it was asked about, so that
+// Allow answers that prompt and none other: a reconnect or a later prompt can
+// display exactly the same text.
 type autofillAsk struct {
-	sessionID uint32
-	rule      *autofill.Rule
-	line      string
+	sessionID    uint32
+	shell        Shell
+	endpoint     sshconn.Endpoint
+	row, version uint64
+	inputSeq     uint64
+	exec         *aiExec
+	rule         *autofill.Rule
+	line         string
+}
+
+// sameAutofillAction reports whether two copies of a rule are the same answer:
+// the pattern, what they send, the Enter after it and the hosts they are for.
+// The name is not part of it.
+func sameAutofillAction(a, b *autofill.Rule) bool {
+	return a.Pattern == b.Pattern && a.Send == b.Send && a.Enter == b.Enter && slices.Equal(a.Scope, b.Scope)
 }
 
 func autofillSecretName(rule *autofill.Rule) string { return "autofill:" + rule.ID }
@@ -148,7 +165,11 @@ func (state *State) scanAutofill(session *Session) {
 		return
 	}
 	t.autofill.Fired(rule.ID, line)
-	state.autofillRules.ask = autofillAsk{sessionID: session.ID, rule: rule, line: line}
+	row, version := screen.LiveCursorStamp()
+	state.autofillRules.ask = autofillAsk{
+		sessionID: session.ID, shell: t.shell, endpoint: session.endpoint,
+		row: row, version: version, inputSeq: t.execInputSeq, exec: t.exec, rule: rule, line: line,
+	}
 	state.modal = modalAutofillConfirm
 	state.modalSession = session.ID
 }
@@ -216,18 +237,58 @@ func (state *State) passwordAssistWantsFrame(session *Session) bool {
 		t.passwordHint != "" && session.endpoint.Host != "" && state.secrets.vault != nil && state.secrets.vault.Len() > 0)
 }
 
+// Reloading settings rebuilds the rules. Approval follows the same action,
+// including its scope, even if the display name changed.
+func (state *State) currentAutofillRule(session *Session, original *autofill.Rule) *autofill.Rule {
+	for _, rule := range state.autofillRules.rules {
+		if rule.Enabled && rule.ID == original.ID && sameAutofillAction(rule, original) &&
+			rule.AppliesTo(session.host.Label, session.host.Group) {
+			return rule
+		}
+	}
+	return nil
+}
+
+// stillAtPrompt reports whether the session is still where it was when the
+// question was asked: the same shell and connection, nothing typed, nothing
+// waiting to be shown, and the same prompt under the cursor.
+func (ask autofillAsk) stillAtPrompt(session *Session) bool {
+	t := session.term
+	if t == nil || t.screen == nil || t.shell == nil || t.shell != ask.shell || t.ended ||
+		session.disconnected || session.endpoint != ask.endpoint {
+		return false
+	}
+	if t.execInputSeq != ask.inputSeq || t.autofill.HasInput() || t.preedit.Composing || t.injection.holding() {
+		return false
+	}
+	if t.transferHoldsInput || session.transfer.ownsRead || session.transferBusy() {
+		return false
+	}
+	// An interrupt ends the watched command without advancing execInputSeq.
+	if t.exec != ask.exec || len(t.rx) != 0 || t.screen.Modes().AltScreen || t.screen.ViewOffset() != 0 {
+		return false
+	}
+	select {
+	case <-t.shell.Done():
+		return false
+	default:
+	}
+	row, version := t.screen.LiveCursorStamp()
+	y := t.screen.Cursor().Y
+	_, rows := t.screen.Size()
+	return row == ask.row && version == ask.version && y >= 0 && y < rows && t.screen.RowText(y) == ask.line
+}
+
 func (state *State) clickAutofillConfirm(id gfx.ID) {
 	ask := state.autofillRules.ask
 	switch id {
 	case hitAutofillAllow:
 		session, ok := state.sessionByIDPointer(ask.sessionID)
 		state.closeModal()
-		if ok && session.term != nil && session.term.shell != nil && session.term.screen != nil {
-			// The prompt may be gone by now: only the same line is answered.
-			cursor := session.term.screen.Cursor()
-			if cursor.Y >= 0 && session.term.screen.RowText(cursor.Y) == ask.line && !session.term.screen.Modes().AltScreen {
-				session.term.autofill.Allow(ask.rule.ID)
-				state.sendAutofill(session, ask.rule)
+		if ok && ask.rule != nil && !state.appAccessBlocked() && ask.stillAtPrompt(session) {
+			if rule := state.currentAutofillRule(session, ask.rule); rule != nil {
+				session.term.autofill.Allow(rule.ID)
+				state.sendAutofill(session, rule)
 			}
 		}
 	case hitAutofillDeny, hitAutofillConfirmClose, hitAutofillConfirmAway:

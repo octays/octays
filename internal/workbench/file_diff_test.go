@@ -3,6 +3,7 @@
 package workbench
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -15,6 +16,9 @@ import (
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/headless"
 	"github.com/vivaui/viva/text"
+
+	"octays/internal/i18n"
+	"octays/internal/sftpclient"
 )
 
 func TestFileDiffEventQueuesWithoutInvalidator(t *testing.T) {
@@ -156,9 +160,10 @@ func TestDocumentComparisonRejectsOversizedLocalTextBeforeReading(t *testing.T) 
 	if d.busy || d.comparison.active || d.comparison.loading {
 		t.Fatalf("oversized local text started a comparison: %+v", d.comparison)
 	}
-	if d.problem != d.owner.messages.FileWindow.CompareLimit || len(d.notices.items) != 1 ||
-		d.notices.items[0].kind != components.ToastWarning {
-		t.Fatalf("oversized local comparison was not explained: problem=%q notices=%+v", d.problem, d.notices.items)
+	if !d.comparison.limitRejected || d.problem != "" || d.editProblem() != d.owner.messages.FileWindow.CompareLimit ||
+		len(d.notices.items) != 1 || d.notices.items[0].kind != components.ToastWarning {
+		t.Fatalf("oversized local comparison was not explained: rejected=%v problem=%q notices=%+v",
+			d.comparison.limitRejected, d.problem, d.notices.items)
 	}
 }
 
@@ -176,9 +181,104 @@ func TestDocumentComparisonRejectsOversizedServerText(t *testing.T) {
 	if d.busy || d.comparison.active || d.comparison.loading || d.comparison.window != nil {
 		t.Fatalf("oversized server text started a comparison: %+v", d.comparison)
 	}
-	if d.problem != d.owner.messages.FileWindow.CompareLimit || len(d.notices.items) != 1 ||
-		d.notices.items[0].kind != components.ToastWarning {
-		t.Fatalf("oversized server comparison was not explained: problem=%q notices=%+v", d.problem, d.notices.items)
+	if !d.comparison.limitRejected || d.problem != "" || d.editProblem() != d.owner.messages.FileWindow.CompareLimit ||
+		len(d.notices.items) != 1 || d.notices.items[0].kind != components.ToastWarning {
+		t.Fatalf("oversized server comparison was not explained: rejected=%v problem=%q notices=%+v",
+			d.comparison.limitRejected, d.problem, d.notices.items)
+	}
+}
+
+// The limit warning outlives the moment the comparison was refused: no
+// comparison is open to keep it as state, so the document only remembers that
+// it was refused and translates the warning when it is shown.
+func TestDocumentComparisonLimitWarningFollowsTheLanguage(t *testing.T) {
+	d := documentFixture(t)
+	d.local = false
+	d.editor = text.Editor{}
+	d.editor.Insert(strings.Repeat("a", fileDiffMaxBytes+1))
+	d.beginComparison()
+	chinese := d.editProblem()
+	if chinese != d.owner.messages.FileWindow.CompareLimit || !strings.Contains(chinese, "对比上限") {
+		t.Fatalf("limit warning = %q, want the Chinese catalog text", chinese)
+	}
+	if !d.owner.setLanguage(i18n.English) {
+		t.Fatal("the fixture no longer starts in Chinese")
+	}
+	english := d.editProblem()
+	if english != d.owner.messages.FileWindow.CompareLimit || english == chinese ||
+		!strings.Contains(english, "compare limit") {
+		t.Fatalf("limit warning = %q, want the English catalog text", english)
+	}
+
+	// A problem of the document's own replaces the warning while it applies,
+	// and both go together.
+	d.problem = "write failed"
+	if d.editProblem() != "write failed" {
+		t.Fatalf("editProblem() = %q under a stored problem", d.editProblem())
+	}
+	d.clearEditProblem()
+	if d.editProblem() != "" || d.problem != "" || d.comparison.limitRejected {
+		t.Fatalf("clearEditProblem() left %q (rejected=%v)", d.editProblem(), d.comparison.limitRejected)
+	}
+}
+
+// A retry with a smaller draft replaces the refusal with the retry's own
+// error, and the refusal does not come back once that error is gone.
+func TestDocumentComparisonRetryReplacesTheLimitWarning(t *testing.T) {
+	d := documentFixture(t)
+	d.local = false
+	d.editor = text.Editor{}
+	d.editor.Insert(strings.Repeat("a", fileDiffMaxBytes+1))
+	d.beginComparison()
+	if !d.comparison.limitRejected {
+		t.Fatal("the oversized draft was not refused")
+	}
+	d.editor = text.Editor{}
+	d.editor.Insert("retry\n")
+	d.worker = sftpclient.NewWorker(func() (sftpclient.Remote, error) { return nil, errors.New("closed") }, nil)
+	d.worker.Close()
+	d.beginComparison()
+	if d.problem != d.owner.messages.SFTPUnavailable || d.editProblem() != d.problem || d.comparison.limitRejected {
+		t.Fatalf("after the failed retry: problem=%q editProblem=%q rejected=%v",
+			d.problem, d.editProblem(), d.comparison.limitRejected)
+	}
+	d.problem = ""
+	if d.editProblem() != "" {
+		t.Fatalf("the refused comparison came back: %q", d.editProblem())
+	}
+}
+
+// The document window paints the warning in the language the app shows now.
+func TestDocumentWindowPaintsTheLimitWarningInTheCurrentLanguage(t *testing.T) {
+	d := documentFixture(t)
+	d.local = false
+	d.editor = text.Editor{}
+	d.editor.Insert(strings.Repeat("a", fileDiffMaxBytes+1))
+	d.beginComparison()
+	d.notices.items = nil
+	// The notices are transient, so the line between the titlebar and the
+	// editor is what the warning has to reach.
+	lines := func(phrase string) (out []string) {
+		var canvas gfx.Canvas
+		d.paint(&canvas, gfx.Size{Width: 900, Height: 640})
+		content := d.ui.contentBox.Rect()
+		for _, painted := range canvas.Texts() {
+			if painted.Bounds.Y >= standaloneTitlebarHeight && painted.Bounds.Y < content.Y &&
+				strings.Contains(painted.Value, phrase) {
+				out = append(out, painted.Value)
+			}
+		}
+		return out
+	}
+	if got := lines("对比上限"); len(got) != 1 || got[0] != d.owner.messages.FileWindow.CompareLimit {
+		t.Fatalf("problem line = %q, want the Chinese limit warning", got)
+	}
+	d.owner.setLanguage(i18n.English)
+	if got := lines("compare limit"); len(got) != 1 || got[0] != d.owner.messages.FileWindow.CompareLimit {
+		t.Fatalf("problem line = %q, want the English limit warning", got)
+	}
+	if got := lines("对比上限"); len(got) != 0 {
+		t.Fatalf("the Chinese warning is still painted: %q", got)
 	}
 }
 

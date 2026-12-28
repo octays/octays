@@ -2847,6 +2847,12 @@ func (state *State) Scroll(event gfx.ScrollEvent) gfx.EventResult {
 			return gfx.EventResult{Handled: true, Repaint: menu.Wheel(event)}
 		}
 	}
+	if state.snippetGroupPickerOpen() {
+		// The open list is modal over its page: the wheel is its own, and the
+		// editor under it keeps still.
+		inline := &state.snippets.inline
+		return gfx.EventResult{Handled: true, Repaint: pointInRect(event.X, event.Y, inline.groupPopup) && inline.groupPicker.Wheel(event)}
+	}
 	if state.modal == modalNewHost && state.editor.groupPicker.control.Open {
 		p := &state.editor.groupPicker
 		return gfx.EventResult{Handled: true, Repaint: pointInRect(event.X, event.Y, p.popup) && p.control.Wheel(event)}

@@ -225,6 +225,7 @@ type snippetInlineEditor struct {
 	nameBound      bool
 	commandArea    dialogArea
 	groupPicker    components.SingleSelectState
+	groupPopup     gfx.Rect
 	groupSlot      ui.Box
 	capturing      bool
 	error          string

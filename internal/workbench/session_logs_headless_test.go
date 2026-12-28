@@ -235,6 +235,15 @@ func TestSessionLogsNativeLayout(t *testing.T) {
 							t.Errorf("no control is named %q", want)
 						}
 					}
+					// Where the filters leave the search row, the row below it is a
+					// toolbar gap away: a crowded page does not squeeze them together.
+					if search, ok := view.Hit(m.Search); ok {
+						if below, ok := view.Hit(m.FilterTime); ok && below.Bounds.Y != search.Bounds.Y {
+							if gap := below.Bounds.Y - (search.Bounds.Y + search.Bounds.Height); gap < sessionLogToolbarGap-0.5 {
+								t.Errorf("the filter row is %g below the search box, want at least %g", gap, sessionLogToolbarGap)
+							}
+						}
+					}
 					for _, host := range []string{"web-01", "rack-02", "db-01"} {
 						if !view.HasText(host) {
 							t.Errorf("the row for %q is not painted", host)
@@ -244,9 +253,9 @@ func TestSessionLogsNativeLayout(t *testing.T) {
 						t.Errorf("the result count is not painted")
 					}
 
-					// Selecting one row and then another switches the detail panel.
-					// A narrow card puts the panel in place of the list, so it is
-					// left again first.
+					// Selecting one row opens its details in a drawer over the right
+					// edge of the table. Closing it leaves the row selected, and
+					// selecting another row then switches the details to it.
 					if err := view.ClickLabel("web-01 · alice"); err != nil {
 						t.Fatal(err)
 					}
@@ -260,27 +269,25 @@ func TestSessionLogsNativeLayout(t *testing.T) {
 					if !view.HasText("10.0.0.1") {
 						t.Fatalf("the detail panel does not show the record's address: %v", view.Texts())
 					}
+					if !hasHitLabel(view, m.CloseDetail) {
+						t.Fatal("the detail drawer has no close button")
+					}
 					sessionLogsScreenshot(t, view, fmt.Sprintf("%gx%g-%v-%v-detail", size.Width, size.Height, language, look))
-					if hasHitLabel(view, m.BackToList) {
-						if !hasHitLabel(view, m.BackToList) {
-							t.Fatal("the narrow detail panel has no way back to the list")
-						}
-						if err := view.ClickLabel(m.BackToList); err != nil {
-							t.Fatal(err)
-						}
-						if err := view.Rest(); err != nil {
-							t.Fatal(err)
-						}
-						if state.sessionLogs.view.detailOpen {
-							t.Fatal("the way back to the list did not close the detail panel")
-						}
+					if err := view.ClickLabel(m.CloseDetail); err != nil {
+						t.Fatal(err)
+					}
+					if err := view.Rest(); err != nil {
+						t.Fatal(err)
+					}
+					if state.sessionLogs.view.detailOpen || state.sessionLogs.view.selected != "log-00" {
+						t.Fatalf("closing the drawer: open=%v selected=%q", state.sessionLogs.view.detailOpen, state.sessionLogs.view.selected)
 					}
 					if err := view.ClickLabel("db-01 · bob"); err != nil {
 						t.Fatal(err)
 					}
 					sessionLogsSettle(t, view, state)
-					if state.sessionLogs.view.selected != "log-01" {
-						t.Fatalf("clicking the second row selected %q", state.sessionLogs.view.selected)
+					if state.sessionLogs.view.selected != "log-01" || !state.sessionLogs.view.detailOpen {
+						t.Fatalf("clicking the second row selected %q, open=%v", state.sessionLogs.view.selected, state.sessionLogs.view.detailOpen)
 					}
 					detailTexts := view.Texts()
 					if !contains(detailTexts, "10.0.0.2") {
@@ -288,6 +295,12 @@ func TestSessionLogsNativeLayout(t *testing.T) {
 					}
 					if contains(detailTexts, "10.0.0.1") {
 						t.Fatalf("the previous record's address is still painted: %v", detailTexts)
+					}
+					if err := view.ClickLabel(m.CloseDetail); err != nil {
+						t.Fatal(err)
+					}
+					if err := view.Rest(); err != nil {
+						t.Fatal(err)
 					}
 
 					if dir := os.Getenv("OCTAYS_SESSION_LOGS_SCREENSHOTS"); dir != "" {
@@ -299,6 +312,92 @@ func TestSessionLogsNativeLayout(t *testing.T) {
 				})
 			}
 		}
+	}
+}
+
+// The details open in a drawer, so the table stays where it was. A click on the
+// selected row whose details were closed opens them again, and the arrows move
+// the selection without opening anything.
+func TestSessionLogsNativeReclickReopensDetail(t *testing.T) {
+	state := newTestState(t, sessionLogsTestOptions(t))
+	sessionLogsSeed(t, state)
+	state.openSessionLogs()
+	sessionLogsWait(t, state)
+	view := openSessionLogsWindow(t, state, gfx.Size{Width: 1180, Height: 807})
+	m := state.messages.SessionLogs
+	// whenX is where the table's second column starts.
+	whenX := func() float32 {
+		t.Helper()
+		for _, text := range view.Snapshot().Texts {
+			if text.Value == m.ColumnWhen {
+				return text.Bounds.X
+			}
+		}
+		t.Fatalf("the %q heading is not painted", m.ColumnWhen)
+		return 0
+	}
+	open := func() {
+		t.Helper()
+		if err := view.ClickLabel("web-01 · alice"); err != nil {
+			t.Fatal(err)
+		}
+		sessionLogsSettle(t, view, state)
+		if state.sessionLogs.view.selected != "log-00" || !state.sessionLogs.view.detailOpen {
+			t.Fatalf("clicking the row selected %q, open=%v", state.sessionLogs.view.selected, state.sessionLogs.view.detailOpen)
+		}
+	}
+	closeDetail := func() {
+		t.Helper()
+		if err := view.ClickLabel(m.CloseDetail); err != nil {
+			t.Fatal(err)
+		}
+		if err := view.Rest(); err != nil {
+			t.Fatal(err)
+		}
+		if state.sessionLogs.view.detailOpen || state.sessionLogs.view.selected != "log-00" {
+			t.Fatalf("closing the drawer: open=%v selected=%q", state.sessionLogs.view.detailOpen, state.sessionLogs.view.selected)
+		}
+	}
+
+	closedWidth, closedWhen := state.sessionLogs.view.tableWidth, whenX()
+	// Opening the drawer does not move the table or narrow its columns.
+	open()
+	if width := state.sessionLogs.view.tableWidth; width != closedWidth || whenX() != closedWhen {
+		t.Fatalf("with the drawer open the table is %g wide (was %g) and its second column starts at %g (was %g)",
+			width, closedWidth, whenX(), closedWhen)
+	}
+	closeDetail()
+
+	// The row stays selected, and a click on it opens the details again.
+	open()
+	closeDetail()
+
+	// Escape closes the drawer from the control it gave the keyboard, and the
+	// row is still selected.
+	open()
+	if err := view.Keys("Escape"); err != nil {
+		t.Fatal(err)
+	}
+	if err := view.Rest(); err != nil {
+		t.Fatal(err)
+	}
+	if state.sessionLogs.view.detailOpen || state.sessionLogs.view.selected != "log-00" {
+		t.Fatalf("Escape: open=%v selected=%q", state.sessionLogs.view.detailOpen, state.sessionLogs.view.selected)
+	}
+
+	// The arrows move the selection without opening anything.
+	before := state.sessionLogs.view.rowsList.Selected()
+	if err := view.Keys("Down"); err != nil {
+		t.Fatal(err)
+	}
+	if err := view.Rest(); err != nil {
+		t.Fatal(err)
+	}
+	if after := state.sessionLogs.view.rowsList.Selected(); after == before {
+		t.Fatalf("ArrowDown left the list on row %d", after)
+	}
+	if state.sessionLogs.view.detailOpen {
+		t.Fatal("ArrowDown opened the detail drawer")
 	}
 }
 
