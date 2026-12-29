@@ -15,6 +15,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"k8s.io/apimachinery/pkg/util/validation"
 	"k8s.io/client-go/tools/remotecommand"
@@ -68,47 +69,127 @@ func (c *Client) exec(ctx context.Context, target Target, args []string, streams
 	return executor.StreamWithContext(ctx, streams)
 }
 
-// Keep the original destination until the producer has sent its advertised
-// byte count. A disconnect can look like normal EOF to the remote cat.
+// A transfer runs one script in the container. The script does its work and
+// then waits on stdin until the client closes it, so the client learns that
+// the transfer finished while the session is still open. Nothing depends on
+// what the process writes just before it exits, nor on stderr: exec streams
+// pass through proxies, and one that closes both sides of a connection as
+// soon as one direction has ended (Rancher's proxy does) drops what was still
+// on its way. A lost final line on stderr used to make a finished transfer
+// look failed. An upload keeps its staging file until the advertised byte
+// count has arrived, because a disconnect can look like a normal end of
+// input to the remote reader. stderr carries diagnostics only.
 const uploadScript = `set -eu
 dst=$1
 [ ! -d "$dst" ] || { echo "destination is a directory" >&2; exit 1; }
 tmp=$(mktemp "${dst%/*}/.octays-upload.XXXXXXXX")
 trap 'rm -f "$tmp"' EXIT
 trap 'exit 1' HUP INT TERM
-cat > "$tmp"
+# Exactly the advertised bytes are read: the end of stdin comes later, with
+# the acknowledgement. (head rejects a count of 0 on BSD.)
+if [ "$2" -eq 0 ]; then : > "$tmp"; else head -c "$2" > "$tmp"; fi
 [ "$(wc -c < "$tmp")" -eq "$2" ] || { echo "incomplete upload" >&2; exit 1; }
 mv -f "$tmp" "$dst"
-printf 'octays-ok %s\n' "$2" >&2`
+printf 'octays-ok %s\n' "$2"
+cat > /dev/null`
 
 const downloadScript = `set -eu
 [ -f "$1" ] || { echo "expected a regular file" >&2; exit 1; }
-size=$(wc -c < "$1")
-printf 'octays-size %d\n' "$size" >&2
+printf 'octays-file %d\n' "$(wc -c < "$1")"
 cat "$1"
-printf 'octays-ok %d\n' "$size" >&2`
+cat > /dev/null`
 
-type boundedDiagnostic struct {
-	mu     sync.Mutex
-	buf    bytes.Buffer
-	onSize func(int64)
+// lineLimit bounds the stdout line that states a file's size or completes an
+// upload; diagnosticLimit is what is kept of stderr for an error message.
+const (
+	lineLimit       = 128
+	diagnosticLimit = 4096
+)
+
+// diagnostic keeps the first of what the script wrote to stderr.
+type diagnostic struct {
+	mu  sync.Mutex
+	buf bytes.Buffer
 }
 
-func (d *boundedDiagnostic) Write(b []byte) (int, error) {
+func (d *diagnostic) Write(b []byte) (int, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	d.buf.Write(b[:min(len(b), 4096-d.buf.Len())])
-	if d.onSize == nil {
-		return len(b), nil
-	}
-	if end := bytes.IndexByte(d.buf.Bytes(), '\n'); end >= 0 {
-		if size, ok := transferSize(string(d.buf.Bytes()[:end]), "octays-size "); ok {
-			d.buf.Next(end + 1)
-			d.onSize(size)
-		}
-		d.onSize = nil
-	}
+	d.buf.Write(b[:min(len(b), diagnosticLimit-d.buf.Len())])
 	return len(b), nil
+}
+
+func (d *diagnostic) text() string {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return strings.TrimSpace(d.buf.String())
+}
+
+// settleFor is how long a finished transfer waits for its session to end
+// before the client hangs up. The acknowledgement normally ends it at once.
+// A proxy can lose the acknowledgement: the script is then still waiting on
+// stdin, and its work is done.
+var settleFor = 5 * time.Second
+
+// holdOpen is the stdin of a transfer: the data of an upload, then nothing
+// until the transfer is acknowledged. The script's last command reads stdin,
+// so it returns, and the process exits, only when the client ends stdin.
+type holdOpen struct {
+	data  io.Reader
+	acked func()
+	done  chan struct{}
+	once  sync.Once
+}
+
+func newHoldOpen(data io.Reader, acked func()) *holdOpen {
+	return &holdOpen{data: data, acked: acked, done: make(chan struct{})}
+}
+
+// acknowledge ends the transfer's stdin.
+func (h *holdOpen) acknowledge() {
+	h.once.Do(func() {
+		close(h.done)
+		if h.acked != nil {
+			h.acked()
+		}
+	})
+}
+
+// Read is called by the one goroutine that copies stdin to the container.
+func (h *holdOpen) Read(p []byte) (int, error) {
+	if h.data != nil {
+		n, err := h.data.Read(p)
+		switch {
+		case n > 0:
+			if err == io.EOF {
+				h.data, err = nil, nil // the data ended with these bytes; hold from the next read
+			}
+			return n, err
+		case err == nil:
+			return 0, nil // nothing right now; the copy asks again
+		case err != io.EOF:
+			h.data = nil
+			return 0, err
+		}
+		h.data = nil
+	}
+	<-h.done
+	return 0, io.EOF
+}
+
+// runScript runs one transfer script. It returns what the script wrote to
+// stderr and the outcome of the exec itself: a nil error means the process
+// exited 0. The caller has usually settled the transfer before then, from
+// what the script wrote to stdout.
+func (c *Client) runScript(ctx context.Context, t Target, args []string, hold *holdOpen, stdout io.Writer) (string, error) {
+	var notes diagnostic
+	err := c.exec(ctx, t, args, remotecommand.StreamOptions{Stdin: hold, Stdout: stdout, Stderr: &notes})
+	hold.acknowledge() // release stdin if the script ended without waiting for that
+	text := notes.text()
+	if err != nil && text != "" {
+		return text, fmt.Errorf("%w: %s", err, text)
+	}
+	return text, err
 }
 
 func transferSize(line, prefix string) (int64, bool) {
@@ -117,23 +198,116 @@ func transferSize(line, prefix string) (int64, bool) {
 	return size, ok && err == nil && size >= 0
 }
 
-func (c *Client) fileStream(ctx context.Context, t Target, args []string, stdin io.Reader, stdout io.Writer, onSize func(int64)) (int64, error) {
-	diagnostic := boundedDiagnostic{onSize: onSize}
-	err := c.exec(ctx, t, args, remotecommand.StreamOptions{Stdin: stdin, Stdout: stdout, Stderr: &diagnostic})
-	diagnostic.mu.Lock()
-	defer diagnostic.mu.Unlock()
-	msg := strings.TrimSpace(diagnostic.buf.String())
-	if err != nil {
-		if msg != "" {
-			return 0, fmt.Errorf("%w: %s", err, msg)
+func quoted(b []byte) string {
+	return strconv.Quote(string(b[:min(len(b), lineLimit)]))
+}
+
+// fileLead reads the size line that opens a download, then passes the file's
+// bytes to the file. It acknowledges the transfer once the advertised count
+// has arrived, so the script exits then and not before.
+type fileLead struct {
+	mu     sync.Mutex
+	file   *fileSink
+	onSize func(int64)
+	hold   *holdOpen
+	line   []byte // the unfinished size line
+	size   int64  // -1 until the size line has been read
+	err    error
+}
+
+func newFileLead(file *fileSink, onSize func(int64), hold *holdOpen) *fileLead {
+	return &fileLead{file: file, onSize: onSize, hold: hold, size: -1}
+}
+
+func (l *fileLead) Write(b []byte) (int, error) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.err != nil {
+		return 0, l.err
+	}
+	written := 0
+	if l.size < 0 {
+		end := bytes.IndexByte(b, '\n')
+		if end < 0 {
+			if len(l.line)+len(b) > lineLimit {
+				return 0, l.fail("unexpected data instead of the file's size from the container: " + quoted(append(l.line, b...)))
+			}
+			l.line = append(l.line, b...)
+			return len(b), nil
 		}
-		return 0, err
+		line := append(l.line, b[:end]...)
+		l.line = nil
+		size, ok := transferSize(string(line), "octays-file ")
+		if !ok {
+			return 0, l.fail("unexpected data instead of the file's size from the container: " + quoted(line))
+		}
+		l.size = size
+		if l.onSize != nil {
+			l.onSize(size)
+		}
+		b, written = b[end+1:], end+1
 	}
-	size, ok := transferSize(msg, "octays-ok ")
-	if !ok {
-		return 0, errors.New("missing transfer completion from container")
+	n, err := l.file.Write(b)
+	if l.file.written() >= l.size {
+		l.hold.acknowledge()
 	}
-	return size, nil
+	return written + n, err
+}
+
+// fail records why the stream cannot be read and lets the script finish: the
+// file is not complete, so nothing is acknowledged.
+func (l *fileLead) fail(message string) error {
+	l.err = errors.New(message)
+	l.hold.acknowledge()
+	return l.err
+}
+
+// result is the advertised size (-1 if none arrived) and why the stream could
+// not be read, if it could not.
+func (l *fileLead) result() (int64, error) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.size, l.err
+}
+
+// uploadDone reads the line the script prints once the file is in place, and
+// acknowledges the transfer so the script can exit.
+type uploadDone struct {
+	mu   sync.Mutex
+	hold *holdOpen
+	line []byte
+	done bool
+}
+
+func (a *uploadDone) Write(b []byte) (int, error) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.done {
+		return len(b), nil
+	}
+	a.line = append(a.line, b...)
+	for {
+		end := bytes.IndexByte(a.line, '\n')
+		if end < 0 {
+			if len(a.line) > lineLimit {
+				a.line = nil // not our line; keep only what a short line could still occupy
+			}
+			return len(b), nil
+		}
+		line := a.line[:end]
+		a.line = a.line[end+1:]
+		if _, ok := transferSize(string(line), "octays-ok "); ok {
+			a.done = true
+			a.hold.acknowledge()
+			return len(b), nil
+		}
+	}
+}
+
+func (a *uploadDone) finished() bool {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return a.done
 }
 
 func validateFilePath(name string) error {
@@ -143,6 +317,9 @@ func validateFilePath(name string) error {
 	return nil
 }
 
+// Upload copies local to the container's remote path. It reports success once
+// the container's script says the file is in place; how the session ends
+// after that does not matter.
 func (c *Client) Upload(ctx context.Context, t Target, local, remote string) error {
 	if err := validateFilePath(remote); err != nil {
 		return err
@@ -166,13 +343,26 @@ func (c *Client) Upload(ctx context.Context, t Target, local, remote string) err
 	if !stat.Mode().IsRegular() {
 		return errors.New("select a regular file to upload")
 	}
-	sent, err := c.fileStream(ctx, t, []string{"/bin/sh", "-c", uploadScript, "sh", remote, strconv.FormatInt(stat.Size(), 10)}, file, nil, nil)
-	if err == nil && sent != stat.Size() {
-		return errors.New("incomplete upload")
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	hold := newHoldOpen(file, sync.OnceFunc(func() { time.AfterFunc(settleFor, cancel) }))
+	done := &uploadDone{hold: hold}
+	notes, err := c.runScript(ctx, t, []string{"/bin/sh", "-c", uploadScript, "sh", remote, strconv.FormatInt(stat.Size(), 10)}, hold, done)
+	if done.finished() {
+		return nil
+	}
+	if err == nil {
+		err = errors.New("missing transfer completion from container")
+		if notes != "" {
+			err = fmt.Errorf("%w: %s", err, notes)
+		}
 	}
 	return err
 }
 
+// Download copies the container's remote file to local. It reports success once
+// the advertised number of bytes has arrived; how the session ends after that
+// does not matter.
 func (c *Client) Download(ctx context.Context, t Target, remote, local string, progress *DownloadProgress) error {
 	if err := validateFilePath(remote); err != nil {
 		return err
@@ -183,18 +373,41 @@ func (c *Client) Download(ctx context.Context, t Target, remote, local string, p
 	}
 	defer os.Remove(file.Name())
 	// client-go's remotecommand can log an output writer error without
-	// returning it. Record it before committing the staged file.
+	// returning it, and can return before the copy ends when the context is
+	// canceled. Record both under a lock, before committing the staged file.
 	out := &fileSink{file: file, progress: progress}
-	size, err := c.fileStream(ctx, t, []string{"/bin/sh", "-c", downloadScript, "sh", remote}, nil, out, progress.setSize)
-	out.mu.Lock()
-	defer out.mu.Unlock()
-	if err := errors.Join(err, out.err, file.Close(), ctx.Err()); err != nil {
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	hold := newHoldOpen(nil, sync.OnceFunc(func() { time.AfterFunc(settleFor, cancel) }))
+	lead := newFileLead(out, progress.setSize, hold)
+	notes, err := c.runScript(ctx, t, []string{"/bin/sh", "-c", downloadScript, "sh", remote}, hold, lead)
+	size, leadErr := lead.result()
+	if leadErr != nil {
+		return leadErr
+	}
+	if size < 0 {
+		// The script states the size before anything else, so it did not get
+		// that far, or nothing of the stream arrived.
+		if err == nil {
+			err = errors.New("missing file size from container")
+			if notes != "" {
+				err = fmt.Errorf("%w: %s", err, notes)
+			}
+		}
 		return err
 	}
-	if size != out.n {
-		return errors.New("incomplete download")
+	if out.written() < size {
+		if err == nil {
+			if err = out.failure(); err == nil {
+				err = ctx.Err()
+			}
+		}
+		if err == nil {
+			err = fmt.Errorf("incomplete download: %d of %d bytes", out.written(), size)
+		}
+		return err
 	}
-	return os.Rename(file.Name(), local)
+	return errors.Join(file.Close(), os.Rename(file.Name(), local))
 }
 
 type fileSink struct {
@@ -218,4 +431,16 @@ func (s *fileSink) Write(b []byte) (int, error) {
 		s.err = err
 	}
 	return n, err
+}
+
+func (s *fileSink) written() int64 {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.n
+}
+
+func (s *fileSink) failure() error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.err
 }

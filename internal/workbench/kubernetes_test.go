@@ -441,13 +441,22 @@ func TestKubernetesExecOnlyAcrossClusters(t *testing.T) {
 					if cluster != "west" || q.Get("stdout") != "true" {
 						t.Error("wrong download destination")
 					}
-					ws.WriteMessage(websocket.BinaryMessage, append([]byte{2}, []byte("octays-si")...))
-					ws.WriteMessage(websocket.BinaryMessage, append([]byte{2}, []byte("ze 3\n")...))
+					// The size line opens the stream on stdout, then the bytes.
+					ws.WriteMessage(websocket.BinaryMessage, append([]byte{1}, []byte("octays-fi")...))
+					ws.WriteMessage(websocket.BinaryMessage, append([]byte{1}, []byte("le 3\n")...))
 					ws.WriteMessage(websocket.BinaryMessage, []byte{1, 0})
 					close(started)
 					<-release
 					ws.WriteMessage(websocket.BinaryMessage, []byte{1, 1, 255})
-					ws.WriteMessage(websocket.BinaryMessage, append([]byte{2}, []byte("octays-ok 3\n")...))
+					// Once the client has the last byte it ends stdin; the
+					// session then ends without anything further on stderr.
+					ws.SetReadDeadline(time.Now().Add(4 * time.Second))
+					for {
+						_, b, err := ws.ReadMessage()
+						if err != nil || len(b) == 2 && b[0] == 255 {
+							break
+						}
+					}
 				}
 				ws.WriteMessage(websocket.BinaryMessage, append([]byte{3}, []byte(`{"status":"Success"}`)...))
 				ws.WriteMessage(websocket.CloseMessage, websocket.FormatCloseMessage(websocket.CloseNormalClosure, ""))
