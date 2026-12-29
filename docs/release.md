@@ -14,8 +14,10 @@ git push origin "refs/tags/$tag"
 The **Release** workflow creates a draft, builds macOS, Linux and Windows for
 arm64 and amd64, verifies the complete set of 16 package files, and publishes
 the draft with `SHA256SUMS`. The workflow uses the repository's `GITHUB_TOKEN`
-with `contents: write`. Re-run failed jobs against the same draft. You can also
-run `gh workflow run release.yml --ref "$tag"` for an existing, unpublished tag.
+with `contents: write`. Re-run failed jobs against the same draft. A job that
+no hosted runner took is started again by the **Retry release** workflow, up to
+five attempts in all; a job that ran and failed stays red. You can also run
+`gh workflow run release.yml --ref "$tag"` for an existing, unpublished tag.
 
 Windows packages are unsigned until VSign is configured in the
 `release-signing` environment. Set

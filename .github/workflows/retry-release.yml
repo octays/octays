@@ -1,0 +1,82 @@
+# Starts the failed jobs of a Release run again when no hosted runner took
+# them. When GitHub is short of macOS arm64 runners, the macOS job queues for a
+# quarter of an hour and is then cancelled with "The job was not acquired by
+# Runner of type hosted even after multiple attempts": it never ran, the draft
+# keeps what Linux and Windows uploaded, and Checksums and Publish are skipped.
+# v0.5.16 needed three attempts for this reason. A job that ran and failed is
+# left red: that is a failure to look at, and a re-run would only repeat it.
+#
+# This cannot live in release.yml: a job that never started cannot retry itself,
+# and the workflow file of a tag cannot be edited. `workflow_run` takes this
+# file from the default branch, so it covers every Release run that ends after
+# it lands, and it fires again when the run it started ends. Nothing is checked
+# out here: the only thing it does is ask for the same run again.
+name: Retry release
+
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+
+permissions:
+  actions: write # the re-run, and the read of what failed
+
+env:
+  GH_REPO: ${{ github.repository }}
+  # Every attempt that gets no runner costs a quarter of an hour.
+  MAX_ATTEMPTS: "5"
+
+jobs:
+  retry:
+    name: Re-run the jobs no runner took
+    # A Release runs from a version tag. A run that a person cancelled is not
+    # a failure, so it is never started again from here.
+    if: >-
+      github.event.workflow_run.conclusion == 'failure' &&
+      startsWith(github.event.workflow_run.head_branch, 'v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check what failed
+        id: failed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          set -euo pipefail
+          if (( ATTEMPT >= MAX_ATTEMPTS )); then
+            echo "::warning::attempt $ATTEMPT of release run $RUN still got no runner: re-run its failed jobs by hand"
+            exit 0
+          fi
+          # GitHub cancels a job it could not give a runner before its first
+          # step, so the step count tells a job that never ran from one that did.
+          jobs=$(gh api "repos/$GH_REPO/actions/runs/$RUN/attempts/$ATTEMPT/jobs" --jq '
+            .jobs[]
+            | select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out")
+            | "\(.name)\t\(.steps | length)"')
+          if [[ -z "$jobs" ]]; then
+            echo "::notice::no job of attempt $ATTEMPT failed, so there is nothing to re-run"
+            exit 0
+          fi
+          if grep -q -v $'\t0$' <<< "$jobs"; then
+            echo "::notice::a job of attempt $ATTEMPT ran and failed: a re-run would only repeat it"
+            exit 0
+          fi
+          # Someone may have re-run the release by hand in the meantime.
+          state=$(gh api "repos/$GH_REPO/actions/runs/$RUN" --jq '"\(.status) \(.run_attempt)"')
+          if [[ "$state" != "completed $ATTEMPT" ]]; then
+            echo "::notice::release run $RUN is no longer on attempt $ATTEMPT ($state), so it was already re-run"
+            exit 0
+          fi
+          echo "no runner took: $(cut -f1 <<< "$jobs" | tr '\n' ' ')"
+          echo "again=true" >> "$GITHUB_OUTPUT"
+
+      - name: Re-run the failed jobs
+        if: steps.failed.outputs.again == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          echo "::notice::no runner took a job of attempt $ATTEMPT: re-running the failed jobs as attempt $((ATTEMPT + 1)) of $MAX_ATTEMPTS"
+          gh run rerun "$RUN" --failed
