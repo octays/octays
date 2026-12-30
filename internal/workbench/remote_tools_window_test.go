@@ -1386,3 +1386,44 @@ func (h *remoteWindowHost) drain() {
 		fn()
 	}
 }
+
+// The native tools window takes its system border from the same callback as the
+// main window, so the border follows a theme switch and keeps the opaque
+// Windows edge, while the window still clears to its workspace color.
+func TestRemoteNativeWindowBorderFollowsTheMainWindow(t *testing.T) {
+	withRemoteWindowApplication(t, func(application *app.Application, host *remoteWindowHost) {
+		state, _, fake, _ := liveSession(t)
+		server := &remoteServer{}
+		fake.mu.Lock()
+		fake.runCommand = server.run
+		fake.mu.Unlock()
+		state.options.OpenContentWindow = application.OpenContentWindow
+		state.remote.tab = remoteProcesses
+		state.Click(hitRemoteToolsOpen)
+		if len(state.remoteWindows) != 1 || len(host.windows) != 1 {
+			t.Fatal("native tools window did not open")
+		}
+		for _, look := range []appearance{appearanceDark, appearanceLight} {
+			state.setAppearance(look)
+			window := state.remoteWindows[0]
+			cfg := window.config()
+			if cfg.WindowBorderColor == nil || host.windows[0].config.WindowBorderColor == nil {
+				t.Fatalf("the tools window has no window border callback in %v mode", look)
+			}
+			// A paint brings the window's state in step with its owner; the
+			// config it would reopen with follows.
+			var canvas gfx.Canvas
+			cfg.Paint(&canvas, gfx.Size{Width: float32(cfg.Width), Height: float32(cfg.Height)})
+			cfg = window.config()
+			if got, want := cfg.WindowBorderColor(), state.WindowBorderColor(); got != want {
+				t.Fatalf("tools window border in %v mode: %v, want the main window's %v", look, got, want)
+			}
+			if got, want := host.windows[0].config.WindowBorderColor(), state.WindowBorderColor(); got != want {
+				t.Fatalf("opened tools window border in %v mode: %v, want the main window's %v", look, got, want)
+			}
+			if got, want := cfg.ClearColor, windowClearColor(window.ui.pal.workspace); got != want {
+				t.Fatalf("tools window clears to %v in %v mode, want its workspace %v", got, look, want)
+			}
+		}
+	})
+}

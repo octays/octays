@@ -174,7 +174,7 @@ func (w *sftpWindow) startBrowser() {
 }
 
 func (w *sftpWindow) config() app.Config {
-	base := app.Config{Title: w.owner.messages.SFTPWindow.Title + " — " + w.session.Title + " · " + w.session.Address, Icon: AppIcon(), Width: 1200, Height: 800, MinWidth: sftpWindowMinWidth, MinHeight: sftpWindowMinHeight, WindowMode: app.WindowCustomTitlebar, TitlebarHeight: standaloneTitlebarHeight, ClearColor: windowClearColor(w.pal.workspace), WindowBorderColor: func() app.Color { return windowClearColor(w.pal.windowStroke) }, Tree: Tree(), Paint: w.paint, OnWake: w.wake, OnPointer: w.pointer, OnKey: w.key, OnShortcut: w.shortcut, OnScroll: w.scroll, OnFileDrop: w.fileDrop, TextInput: w.textInput, OnCloseRequest: w.requestClose, OnClosed: w.onClosed}
+	base := app.Config{Title: w.owner.messages.SFTPWindow.Title + " — " + w.session.Title + " · " + w.session.Address, Icon: AppIcon(), Width: 1200, Height: 800, MinWidth: sftpWindowMinWidth, MinHeight: sftpWindowMinHeight, WindowMode: app.WindowCustomTitlebar, TitlebarHeight: standaloneTitlebarHeight, ClearColor: windowClearColor(w.pal.workspace), WindowBorderColor: w.owner.WindowBorderColor, Tree: Tree(), Paint: w.paint, OnWake: w.wake, OnPointer: w.pointer, OnKey: w.key, OnShortcut: w.shortcut, OnScroll: w.scroll, OnFileDrop: w.fileDrop, TextInput: w.textInput, OnCloseRequest: w.requestClose, OnClosed: w.onClosed}
 	// The window's page routes its chrome, its panes' Lists and its connecting
 	// state. The window keeps Paint (it also paints the toolbar controls, dialogs
 	// and transfer queue the page only lays out) and OnScroll (a wheel notch moves
@@ -259,8 +259,11 @@ func (w *sftpWindow) pump() {
 	}
 }
 
+// invalidateDetached repaints a listing shown in a window of its own. A
+// listing that was already collected drops out here: an icon reply that
+// arrives late holds it weakly.
 func (view *sftpView) invalidateDetached() {
-	if view.detached != nil {
+	if view != nil && view.detached != nil {
 		view.detached.invalidate()
 	}
 }

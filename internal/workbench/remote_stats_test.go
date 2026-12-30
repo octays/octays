@@ -401,6 +401,35 @@ func TestHardwareKeepsNameOnlyGPUProcessesAndUnknownMemoryUnavailable(t *testing
 	}
 }
 
+// An Iluvatar card has no UUID and its processes count only when ixsmi's
+// table was read to its end.
+func TestMonitorShowsIluvatarProcessesOnlyWhenIxsmiAnswered(t *testing.T) {
+	state, session := monitorFixture(t)
+	session.stats.panel.sample.GPUs = []remotestats.GPU{{
+		Vendor: "Iluvatar", Index: 0, Name: "TY1200", UtilPercent: 7, MemoryUsedBytes: 28364 << 20, MemoryTotalBytes: 32768 << 20,
+		TemperatureC: 31, PowerWatts: 23, PowerLimitWatts: -1, FanPercent: -1,
+		ProcessesKnown: true,
+		Processes:      []remotestats.GPUProcess{{PID: 9983, Name: "VLLM::EngineCore", MemoryUsedBytes: 28276 << 20, MemoryKnown: true}},
+	}}
+	state.formatMonitor(session.stats)
+	row := session.stats.panel.gpuRows[0]
+	if row.name != "TY1200" || row.power != "23 W" || row.temperature != "31°C" || row.memory == "—" {
+		t.Fatalf("Iluvatar figures were dropped: %+v", row)
+	}
+	if !row.processesKnown || len(row.processes) != 1 || row.processes[0].label != "VLLM::EngineCore · PID 9983" || row.processes[0].memory == "—" {
+		t.Fatalf("answered process table = %+v", row)
+	}
+	// The worker drops the rows it saw when the table was not read to its end.
+	session.stats.panel.sample.GPUs[0].Processes, session.stats.panel.sample.GPUs[0].ProcessesKnown = nil, false
+	state.formatMonitor(session.stats)
+	if row := session.stats.panel.gpuRows[0]; row.processesKnown || len(row.processes) != 0 {
+		t.Fatalf("a failed process table was shown as the card's list: %+v", row)
+	}
+	if monitorGPUHeight(&session.stats.panel) != 94 {
+		t.Fatalf("a card with no known processes still reserved the process section: %v", monitorGPUHeight(&session.stats.panel))
+	}
+}
+
 func TestGPUReadoutKeepsUsedOnlyMemory(t *testing.T) {
 	gpu := remotestats.GPU{UtilPercent: 9, MemoryUsedBytes: 3 << 30, MemoryKnown: true, TemperatureC: -1, PowerWatts: -1}
 	if got := formatGPU(&gpu, false); got != "GPU 9% 3.0G" {

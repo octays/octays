@@ -1,6 +1,8 @@
 package workbench
 
 import (
+	"strings"
+
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/ui"
@@ -27,11 +29,13 @@ var (
 )
 
 const (
-	hostCardMinWidth      = float32(280)
-	hostCardHeight        = float32(64)
-	hostCardGap           = float32(12)
-	hostGridHeader        = float32(42)
-	hostGridSectionHeader = float32(30)
+	hostCardMinWidth         = float32(280)
+	hostCardHeight           = float32(64)
+	hostCardGap              = float32(12)
+	hostCardTagPad           = float32(5)
+	hostCardMinSubtitleWidth = float32(60)
+	hostGridHeader           = float32(42)
+	hostGridSectionHeader    = float32(30)
 )
 
 // hostGridDrag is the card grid's drag of a group header onto another group
@@ -572,71 +576,74 @@ func (state *State) paintHostCard(canvas *gfx.Canvas, card gfx.Rect, host Host) 
 		canvas.RoundedBorder(card, radius.surface, 1.5, pal.focus, gfx.Color{})
 	}
 
-	// The avatar and the two lines of text share the card's vertical center with
-	// the checkbox. The connection's state is a light on the avatar's corner.
+	// The avatar sits beside the two text rows, with the status light on its corner.
 	_, dot := state.hostStatus(host)
 	kind, _ := state.hostLight(host)
-	// Keep the account and the destination on one line, each named once, then
-	// show as many whole tag pills as fit before the checkbox's full interaction
-	// region.
-	subtitle := state.hostCardConnection(host)
 	checkWidth, checkHeight := components.CheckboxHitExtent(state.Theme())
 	left := card.X + 14
-	right := card.X + card.Width - 12
+	right := card.Right() - 12
 	avatar := gfx.Rect{X: left, Y: card.Y + (card.Height-36)/2, Width: 36, Height: 36}
-	check := gfx.Rect{X: right - checkWidth, Y: card.Y + (card.Height-checkHeight)/2, Width: checkWidth, Height: checkHeight}
+	check := gfx.Rect{X: right - checkWidth, Y: card.Bottom() - checkHeight, Width: checkWidth, Height: checkHeight}
 	textX := left + 36 + 12
 	textWidth := max(check.X-12-textX, 0)
-	tagCount := 0
-	var tagList [maxHostTags]string
+	// The protocol badge ends the title row, in the column the checkbox is in,
+	// so the connection line keeps the account and the whole destination.
 	protocolLabel := state.hostProtocolTagLabel(host)
-	protocolWidth := canvas.TextWidthWeight(protocolLabel, metrics.FontSizeS, gfx.WeightMedium) + 15
-	subtitleLimit := textWidth
-	if protocolWidth+8 <= textWidth {
-		// Reserve the protocol tag first: the connection line gives way to it
-		// rather than hiding the tag on a long account and destination.
-		subtitleLimit = textWidth - protocolWidth - 8
-	}
-	subtitleWidth := min(canvas.TextWidth(subtitle, metrics.FontSizeS)+1, subtitleLimit)
-	if state.hostPrivacy.enabled {
-		subtitleWidth = state.hostPrivacyConnectionWidth(canvas, host, subtitleLimit)
-	}
-	room := textWidth - subtitleWidth - 8
-	showProtocol := room >= protocolWidth
+	protocolWidth := max(canvas.TextWidthWeight(protocolLabel, metrics.FontSizeS, gfx.WeightMedium)+15, 46)
+	nameWidth := textWidth
+	showProtocol := protocolWidth+8 <= right-textX
 	if showProtocol {
-		tagCount = state.fitHostTags(canvas, host, max(room-protocolWidth-5, 0), &tagList)
-	} else if room >= 40 {
-		tagCount = state.fitHostTags(canvas, host, room, &tagList)
+		nameWidth = max(right-protocolWidth-8-textX, 0)
+		host.target = hostCardTarget(host)
+	}
+	subtitle := state.hostCardConnection(host)
+	subtitleWidth := textWidth
+	// Tags end the connection line. They take the room a long account or
+	// address leaves, and never the least a destination needs to stay readable.
+	var tagList [maxHostTags]string
+	tagCount := 0
+	var tagWidth float32
+	if host.Tags != "" {
+		fullWidth := canvas.TextWidth(subtitle, metrics.FontSizeS) + 1
+		if state.hostPrivacy.enabled {
+			fullWidth = state.hostPrivacyConnectionWidth(canvas, host, textWidth)
+		}
+		budget := max(textWidth-min(fullWidth, hostCardMinSubtitleWidth)-8, 0)
+		tagCount, tagWidth = fitHostCardTags(canvas, host.Tags, budget, &tagList)
+		if tagCount > 0 {
+			subtitleWidth = min(fullWidth, textWidth-tagWidth-8)
+		}
 	}
 	// The title and the connection line are 22 and 1+19 tall, centered as the
 	// column was in the card's row.
 	columnTop := card.Y + (card.Height-42)/2
-	nameBounds := gfx.Rect{X: textX, Y: columnTop, Width: textWidth, Height: 22}
+	nameBounds := gfx.Rect{X: textX, Y: columnTop, Width: nameWidth, Height: 22}
 	connectionBounds := gfx.Rect{X: textX, Y: columnTop + 23, Width: subtitleWidth, Height: 19}
+	nameStyle := gfx.TextStyle{Size: metrics.FontSizeM, Weight: gfx.WeightSemibold, Color: pal.text}
 	if state.hostPrivacy.enabled {
 		if state.hostPrivacy.nameHidden() {
-			state.paintHostPrivacyMask(canvas, nameBounds, host.Label, gfx.TextStyle{Size: metrics.FontSizeM, Weight: gfx.WeightSemibold, Color: pal.text})
+			state.paintHostPrivacyMask(canvas, nameBounds, host.Label, nameStyle)
 		} else {
-			paintHostGridLine(canvas, host.Label, nameBounds, 22, gfx.TextStyle{Size: metrics.FontSizeM, Weight: gfx.WeightSemibold, Color: pal.text})
+			paintHostGridLine(canvas, host.Label, nameBounds, 22, nameStyle)
 		}
 		state.paintHostPrivacyConnection(canvas, connectionBounds, host)
 	} else {
-		paintHostGridLine(canvas, host.Label, nameBounds, 22, gfx.TextStyle{Size: metrics.FontSizeM, Weight: gfx.WeightSemibold, Color: pal.text})
-		paintHostGridLine(canvas, subtitle, connectionBounds, 19, gfx.TextStyle{Size: metrics.FontSizeS, Color: pal.muted})
+		paintHostGridLine(canvas, host.Label, nameBounds, 22, nameStyle)
+		style := gfx.TextStyle{Size: metrics.FontSizeS, Color: pal.muted}
+		canvas.Label(fitHostCardConnection(canvas, host, subtitle, subtitleWidth, style), connectionBounds, style)
 	}
-	if showProtocol || tagCount > 0 {
-		pillX := textX + subtitleWidth + 8
+	if showProtocol {
+		pill := gfx.Rect{X: right - protocolWidth, Y: columnTop + 2, Width: protocolWidth, Height: 18}
+		paintHostProtocolTag(canvas, pill, protocolLabel, hostProtocolTagColor(pal, host.Protocol))
+	}
+	if tagCount > 0 {
+		pillX := textX + textWidth - tagWidth
 		pillY := columnTop + 23 + (19-18)/2
-		if showProtocol {
-			pill := gfx.Rect{X: pillX, Y: pillY, Width: protocolWidth, Height: 18}
-			paintHostProtocolTag(canvas, pill, protocolLabel, hostProtocolTagColor(pal, host.Protocol))
-			pillX += pill.Width + 5
-		}
 		for _, tag := range tagList[:tagCount] {
 			width := canvas.TextWidthWeight(tag, metrics.FontSizeS, gfx.WeightMedium)
-			pill := gfx.Rect{X: pillX, Y: pillY, Width: width + 15, Height: 18}
+			pill := gfx.Rect{X: pillX, Y: pillY, Width: width + 2*hostCardTagPad + 1, Height: 18}
 			canvas.Rounded(pill, 9, pal.surfaceSoft)
-			canvas.Label(tag, gfx.Rect{X: pill.X + 7, Y: pill.Y, Width: width + 1, Height: 18},
+			canvas.Label(tag, gfx.Rect{X: pill.X + hostCardTagPad, Y: pill.Y, Width: width + 1, Height: 18},
 				gfx.TextStyle{Size: metrics.FontSizeS, Weight: gfx.WeightMedium, Color: pal.muted})
 			pillX += pill.Width + 5
 		}
@@ -657,12 +664,48 @@ func (state *State) paintHostCard(canvas *gfx.Canvas, card gfx.Rect, host Host) 
 	}
 }
 
+// hostCardTarget omits only the scheme the card's protocol badge already names.
+// A tunnel over SSH still says so, since that is what tells it apart from the
+// same desktop reached directly.
+func hostCardTarget(host Host) string {
+	switch host.Protocol {
+	case protocolRDP, protocolVNC, protocolTelnet:
+		if !host.ViaSSH {
+			// A host that has not taken its default port yet has none to show.
+			if host.Port == 0 || host.Port == host.defaultPort() {
+				return host.Address
+			}
+			return connectionAddressAndPort(host)
+		}
+	}
+	return host.target
+}
+
+// fitHostCardConnection cuts a connection line to the card's width and keeps
+// the port at its end: a destination with a port is told apart by that port, so
+// the account and the address give way first.
+func fitHostCardConnection(canvas *gfx.Canvas, host Host, text string, width float32, style gfx.TextStyle) string {
+	if host.Port == 0 || host.Port == host.defaultPort() {
+		return canvas.FitLine(text, style.Size, style.Weight, width)
+	}
+	if canvas.TextWidthWeight(text, style.Size, style.Weight) <= width {
+		return text
+	}
+	if colon := strings.LastIndexByte(text, ':'); colon >= 0 {
+		port := text[colon:]
+		room := width - canvas.TextWidthWeight(port, style.Size, style.Weight)
+		if room > 0 {
+			return canvas.FitLine(text[:colon], style.Size, style.Weight, room) + port
+		}
+	}
+	return canvas.FitLine(text, style.Size, style.Weight, width)
+}
+
 // hostCardConnection is the card's second line: the account and the destination,
-// each named once. A desktop target already spells its protocol, and a VNC host
-// reached over SSH already carries its account, so those take the target as it
-// is; a serial line has no account at all and its target holds the device and
-// its settings. Only a bare destination, an SSH or telnet address, takes the
-// login in front of it.
+// each named once. A VNC host reached over SSH already carries its account in
+// its target, and a serial line has no account at all: those take the target as
+// it is. An RDP host and a bare destination take the login in front of a target
+// that does not name it.
 func (state *State) hostCardConnection(host Host) string {
 	switch {
 	case host.target == "":
@@ -676,4 +719,29 @@ func (state *State) hostCardConnection(host Host) string {
 		return host.User + " · " + host.target
 	}
 	return state.hostSubtitle(host) + " · " + host.target
+}
+
+// fitHostCardTags picks the host tags whose card pills fit whole in width, in
+// order, returning both the count and the exact horizontal span they occupy.
+func fitHostCardTags(canvas *gfx.Canvas, tags string, width float32, shown *[maxHostTags]string) (int, float32) {
+	count, used := 0, float32(0)
+	for remaining := tags; remaining != "" && count < len(shown); {
+		tag, tail, found := strings.Cut(remaining, ", ")
+		pill := canvas.TextWidthWeight(tag, metrics.FontSizeS, gfx.WeightMedium) + 2*hostCardTagPad + 1
+		gap := float32(0)
+		if count > 0 {
+			gap = 5
+		}
+		if used+gap+pill > width {
+			break
+		}
+		shown[count] = tag
+		count++
+		used += gap + pill
+		if !found {
+			break
+		}
+		remaining = tail
+	}
+	return count, used
 }

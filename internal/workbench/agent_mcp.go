@@ -208,14 +208,15 @@ func mergeTransferRoots(first, extra []agentTransferRoot) []agentTransferRoot {
 // readAgentCatalog reads the saved state without changing it and builds the
 // catalog of the hosts in it.
 func readAgentCatalog(statePath string) (hostCatalog, error) {
-	return readAgentCatalogKeeping(statePath, nil)
+	return readAgentCatalogKeeping(context.Background(), statePath, nil)
 }
 
 // readAgentCatalogKeeping is readAgentCatalog for a server that is already
 // running: a host of previous keeps the run-local number it has, and a host new
-// to the state is numbered after the highest one in use.
-func readAgentCatalogKeeping(statePath string, previous []Host) (hostCatalog, error) {
-	entries, local, err := configstore.ReadOnly(statePath, configFormat)
+// to the state is numbered after the highest one in use. A ctx that ends stops
+// the read, so a call that timed out lets go of the store at once.
+func readAgentCatalogKeeping(ctx context.Context, statePath string, previous []Host) (hostCatalog, error) {
+	entries, local, err := configstore.ReadOnlyContext(ctx, statePath, configFormat)
 	var tooNew *configstore.TooNewError
 	switch {
 	case errors.Is(err, os.ErrNotExist):
@@ -398,7 +399,26 @@ func (b *agentBackend) RefreshPermissions(ctx context.Context) error {
 		return ctx.Err()
 	}
 	permitted, err := readAgentPermissions(ctx, b.options.StatePath)
+	dropped, err := b.applyPermissionsLocked(ctx, permitted, err)
+	// Closing a connection can wait on a dial that holds entry.mu, so do it
+	// after releasing refreshMu: otherwise a call with no host work at all waits
+	// behind that dial.
+	b.refreshMu.Unlock()
+	b.finishClosing(dropped)
+	return err
+}
+
+// applyPermissionsLocked reconciles one permission read with the host catalog
+// and enforces the set it ends with. The caller holds refreshMu across the
+// reads and the publication, and closes what it returns after releasing it.
+func (b *agentBackend) applyPermissionsLocked(ctx context.Context, permitted map[string]bool, err error) ([]*agentEntry, error) {
 	if err != nil {
+		if agentReadCanceled(err) {
+			// The caller's deadline says nothing about what the user allows: the
+			// set read before stays. To read this as a corrupt store would close
+			// every host and stop work other calls own.
+			return nil, err
+		}
 		// Only a passing failure keeps the last set. Everything else — a store
 		// that is not this store, a malformed page, a parse error, a file that
 		// is gone when it existed at startup, a newer format — is a definite
@@ -409,8 +429,7 @@ func (b *agentBackend) RefreshPermissions(ctx context.Context) error {
 			// catalog) keeps its startup set: it never had a file to lose, and
 			// a missing file is not a failure to report.
 			if !b.stateKnown {
-				b.refreshMu.Unlock()
-				return nil
+				return nil, nil
 			}
 			transient = false
 		}
@@ -421,10 +440,9 @@ func (b *agentBackend) RefreshPermissions(ctx context.Context) error {
 			if b.options.Log != nil {
 				fmt.Fprintf(b.options.Log, "octays mcp-serve: keeping the hosts open to agents: %v\n", err)
 			}
-			b.refreshMu.Unlock()
 			// The caller must be able to refuse the call: a permission set that
 			// could not be read is not a permission set that allows anything.
-			return err
+			return nil, err
 		}
 		permitted = map[string]bool{}
 	}
@@ -432,35 +450,40 @@ func (b *agentBackend) RefreshPermissions(ctx context.Context) error {
 		maps.DeleteFunc(permitted, func(id string, _ bool) bool { return !b.hostScope[id] })
 	}
 	b.permitted.Store(&permitted)
-	b.refreshCatalog()
+	catalogErr := b.refreshCatalog(ctx)
 	// Enforce the new set right away: a poll or stop call that never lists hosts
-	// must not leave a closed host's command running.
-	dropped := b.closeUnpermitted(permitted)
-	// Closing a connection can wait on a dial that holds entry.mu, so do it
-	// after releasing refreshMu: otherwise a call with no host work at all waits
-	// behind that dial.
-	b.refreshMu.Unlock()
-	b.finishClosing(dropped)
-	return nil
+	// must not leave a closed host's command running. The permissions were read
+	// whole, so a host the user closed is closed here even if the catalog read
+	// after it was cut short.
+	return b.closeUnpermitted(permitted), catalogErr
+}
+
+// agentReadCanceled reports a read that stopped because its caller's context
+// ended. It is neither a failure of the saved state nor an answer from it.
+func agentReadCanceled(err error) bool {
+	return errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded)
 }
 
 // refreshCatalog re-reads the hosts themselves, so a host created or edited in
 // Octays after this server started is seen by an agent client that keeps the
 // server running for days. It holds refreshMu. A read that fails keeps the last
 // catalog: the permission set above is what decides who may be used, and a
-// host this server cannot describe is simply not listed.
-func (b *agentBackend) refreshCatalog() {
+// host this server cannot describe is simply not listed. A read that was
+// canceled keeps it too, and is returned: a host newly opened to agents is not
+// granted until a later call reads the catalog whole.
+func (b *agentBackend) refreshCatalog(ctx context.Context) error {
 	if !b.stateKnown {
-		return
+		return nil
 	}
-	catalog, err := readAgentCatalogKeeping(b.options.StatePath, b.snapshot().hosts)
+	catalog, err := readAgentCatalogKeeping(ctx, b.options.StatePath, b.snapshot().hosts)
 	if err != nil {
-		if b.options.Log != nil {
+		if b.options.Log != nil && !agentReadCanceled(err) {
 			fmt.Fprintf(b.options.Log, "octays mcp-serve: keeping the hosts read earlier: %v\n", err)
 		}
-		return
+		return err
 	}
 	b.view.Store(&catalog)
+	return nil
 }
 
 // closeUnpermitted closes a host that is no longer open to agents: its jobs and

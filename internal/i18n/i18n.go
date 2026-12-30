@@ -244,6 +244,9 @@ type Messages struct {
 	StateTooNewBodyFmt                   string
 	StateUnreadableTitle                 string
 	StateUnreadableBodyFmt               string
+	StateBusyTitle                       string
+	StateBusyBodyFmt                     string
+	StateBusyRetry                       string
 	StateNoticeOK                        string
 	DevelopmentWorkspaceRestoreTitle     string
 	DevelopmentWorkspaceRestoreFailedFmt string
@@ -492,6 +495,7 @@ type Messages struct {
 	CopyHostAddress                        string
 	CopyAddressAndPort                     string
 	CopyConnectionName                     string
+	CopySSHConnectionInfo                  string
 	CopyConnectionInfoWithPassword         string
 	CopyInfoFieldName                      string
 	CopyInfoFieldProtocol                  string
@@ -927,6 +931,7 @@ type Messages struct {
 	PasswordHint                   string
 	PasswordHintUnsaved            string
 	PasswordRetry                  string
+	PasswordRetryAutofill          string
 	PasswordRetryFactor            string
 	StatusConnectedFmt             string
 	StatusConnectFailed            string

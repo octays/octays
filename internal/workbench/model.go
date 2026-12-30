@@ -418,9 +418,8 @@ type Session struct {
 	// belled is when this terminal last rang the bell.
 	belled  time.Duration
 	didBell bool
-	// filledSecret is the saved secret the last question was answered with, to be
-	// forgotten if the server refuses it. pendingSecret* is what the user asked
-	// to save, kept until the server accepts it.
+	// filledSecret names the autofilled secret for the next retry. pendingSecret*
+	// is what the user asked to save, kept until the server accepts it.
 	filledSecret            string
 	pendingSecretName       string
 	pendingSecretValue      string

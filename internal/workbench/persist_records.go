@@ -591,6 +591,13 @@ func splitState(saved savedState, base *configBase, defaults configDefaults) (en
 	}
 
 	for _, entity := range entityFields {
+		if entity.kind == "forward" {
+			entries, base.maxOrd, err = appendEntityEntries(entries, base, defaults, entity, saved.Forwards, base.maxOrd)
+			if err != nil {
+				return nil, nil, nil, err
+			}
+			continue
+		}
 		if entity.kind == kindHost && uniqueHostIDs(saved.Hosts) {
 			entries, base.maxOrd, err = appendHostEntries(entries, base, defaults, saved.Hosts, base.maxOrd)
 			if err != nil {
@@ -1377,7 +1384,8 @@ func writeEntries(store *configstore.Store, base *configBase, entries []configst
 
 // openConfig opens the store at path and reads the state in it, including the
 // record of window id. A file that is not a store is set aside and a new one is
-// started; one from a newer build is left alone and reported, with no store.
+// started; one from a newer build is left alone and reported, with no store; one
+// that another process holds locked is left alone too, and reported as busy.
 func openConfig(path string, id int) (store *configstore.Store, saved savedState, base *configBase, report loadReport, err error) {
 	fresh := savedState{Version: stateFileVersion, HostCatalogVersion: hostCatalogSchemaVersion, ShortcutVersion: shortcutSchemaVersion}
 	store, err = configstore.OpenShared(path, configFormat)
@@ -1395,6 +1403,10 @@ func openConfig(path string, id int) (store *configstore.Store, saved savedState
 			return nil, fresh, newConfigBase(), loadReport{outcome: loadUnreadable, kept: kept}, fmt.Errorf("open %s: %w", path, err)
 		}
 		return store, fresh, newConfigBase(), loadReport{outcome: loadUnreadable, kept: kept}, nil
+	case errors.Is(err, configstore.ErrBusy):
+		// A lock held by another process is not a damaged file: nothing is set
+		// aside, nothing is saved over it, and the user can retry.
+		return nil, fresh, newConfigBase(), loadReport{outcome: loadBusy, err: err}, fmt.Errorf("open %s: %w", path, err)
 	case err != nil:
 		return nil, fresh, newConfigBase(), loadReport{}, fmt.Errorf("open %s: %w", path, err)
 	}
@@ -1403,13 +1415,13 @@ func openConfig(path string, id int) (store *configstore.Store, saved savedState
 		migrated, migrationErr := migrateLocalToolbars(store, entries, local[localKey])
 		if migrationErr != nil {
 			store.Close()
-			return nil, fresh, newConfigBase(), loadReport{}, fmt.Errorf("migrate toolbar preferences: %w", migrationErr)
+			return nil, fresh, newConfigBase(), busyReport(migrationErr), fmt.Errorf("migrate toolbar preferences: %w", migrationErr)
 		}
 		if migrated {
 			entries, local, err = store.Load()
 			if err != nil {
 				store.Close()
-				return nil, fresh, newConfigBase(), loadReport{}, fmt.Errorf("read migrated toolbar preferences: %w", err)
+				return nil, fresh, newConfigBase(), busyReport(err), fmt.Errorf("read migrated toolbar preferences: %w", err)
 			}
 		}
 	}
@@ -1444,6 +1456,12 @@ func openConfig(path string, id int) (store *configstore.Store, saved savedState
 		}
 	}
 	if err != nil {
+		// A read the store refused because another process holds it locked says
+		// nothing about the records: the file stays where it is.
+		if errors.Is(err, configstore.ErrBusy) {
+			store.Close()
+			return nil, fresh, newConfigBase(), loadReport{outcome: loadBusy, err: err}, fmt.Errorf("read %s: %w", path, err)
+		}
 		// The records were read but make no state: as damaged as an unreadable file.
 		store.Close()
 		kept, renameErr := setAside(path)
@@ -1456,4 +1474,13 @@ func openConfig(path string, id int) (store *configstore.Store, saved savedState
 		return store, fresh, newConfigBase(), loadReport{outcome: loadUnreadable, kept: kept}, nil
 	}
 	return store, saved, base, report, nil
+}
+
+// busyReport is the report of a read the store refused because another process
+// holds it locked, and the empty report for every other error.
+func busyReport(err error) loadReport {
+	if errors.Is(err, configstore.ErrBusy) {
+		return loadReport{outcome: loadBusy, err: err}
+	}
+	return loadReport{}
 }

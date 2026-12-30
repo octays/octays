@@ -17,6 +17,10 @@ const (
 	termPadBottom = float32(8)
 )
 
+// Keep output in neighboring panes readable. The header and cursor
+// already distinguish the active pane, so text needs only a slight fade.
+const inactivePaneTextAlpha = 0.85
+
 // bgSpan is a stretch of cells painted with a background color.
 type bgSpan struct {
 	from, to int // cell columns, to exclusive
@@ -301,7 +305,7 @@ func resolveCell(cell term.Cell, pal *palette, inactive bool) cellStyle {
 		style.fg.Alpha *= 0.6
 	}
 	if inactive {
-		style.fg.Alpha *= 0.55
+		style.fg.Alpha *= inactivePaneTextAlpha
 	}
 	if bold && pal.intense.embolden() {
 		style.weight = gfx.WeightBold
@@ -562,7 +566,7 @@ func (pal *palette) highlightColor(ink highlight.Color, inactive bool) gfx.Color
 		color = gfx.RGB(ansi[0], ansi[1], ansi[2])
 	}
 	if inactive {
-		color.Alpha *= 0.55
+		color.Alpha *= inactivePaneTextAlpha
 	}
 	return color
 }

@@ -1294,7 +1294,8 @@ func (state *State) declareSessionLogItem(row ui.ListRow) {
 	}
 	item := view.items[row.Index]
 	if item.row < 0 {
-		row.Element.Height(sessionLogGroupHeight).Shrink(0).FillWidth().PadX(8).Items(ui.Center).Children(func() {
+		// The heading pins over rows as they scroll beneath it, so it stays opaque.
+		row.Element.Height(sessionLogGroupHeight).Shrink(0).FillWidth().PadX(8).Items(ui.Center).Background(pal.workspace).Children(func() {
 			ui.Text(row.C, item.heading).FontSize(metrics.FontSizeS).Weight(gfx.WeightSemibold).Color(pal.muted).Ellipsis()
 		})
 		return

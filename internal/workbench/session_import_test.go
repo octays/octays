@@ -126,12 +126,18 @@ func TestImportingMobaXtermSessionsAddsGroupedHostsOnceAndSaysWhatItLeftOut(t *t
 	if !request.AllowMultiple || !strings.Contains(request.Title, "MobaXterm") {
 		t.Fatalf("OpenFiles request = %+v", request)
 	}
-	if state.modal != modalHostImportResult || len(state.hosts) != len(sampleHosts)+1 {
+	// The SSH session and the RDP desktop are added; the session a saved host
+	// already repeats is not.
+	if state.modal != modalHostImportResult || len(state.hosts) != len(sampleHosts)+2 {
 		t.Fatalf("modal %d, hosts %d", state.modal, len(state.hosts))
 	}
-	host := state.hosts[len(state.hosts)-1]
+	host := state.hosts[len(state.hosts)-2]
 	if host.Label != "Web" || host.Group != "Clients/Acme" || host.Address != "web.acme.test" || host.User != "root" || host.Port != 2222 {
 		t.Fatalf("host = %+v", host)
+	}
+	if desktop := state.hosts[len(state.hosts)-1]; desktop.Label != "Desktop" || desktop.Group != "Clients/Acme" ||
+		desktop.Address != "10.1.1.1" || desktop.User != "Administrator" || desktop.Port != 3389 || desktop.Protocol != protocolRDP {
+		t.Fatalf("desktop = %+v", desktop)
 	}
 	result := state.hostImportResult
 	if !strings.Contains(result.summary, "MobaXterm") || !strings.Contains(result.summary, "1 already saved") {
@@ -146,7 +152,7 @@ func TestImportingMobaXtermSessionsAddsGroupedHostsOnceAndSaysWhatItLeftOut(t *t
 	}
 
 	// It is kept.
-	if restarted := newTestState(t, options); len(restarted.hosts) != len(sampleHosts)+1 {
+	if restarted := newTestState(t, options); len(restarted.hosts) != len(sampleHosts)+2 {
 		t.Fatalf("restored %d hosts", len(restarted.hosts))
 	}
 }

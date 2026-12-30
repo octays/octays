@@ -993,7 +993,11 @@ func (t *terminal) sendLogicalInput(p, logical []byte, drain, typing, unknown bo
 	if t.shell == nil || len(p) == 0 {
 		return false
 	}
-	t.pauseInitialization()
+	if typing {
+		t.takeOverInitialization()
+	} else {
+		t.pauseInitialization()
+	}
 	if drain && t.takeOutput != nil {
 		t.takeOutput()
 		if t.shell == nil {
@@ -1087,7 +1091,7 @@ func (t *terminal) sendRawInput(p []byte) bool {
 	if t.shell == nil || len(p) == 0 || t.transferHoldsInput || t.injection.holding() {
 		return false
 	}
-	t.pauseInitialization()
+	t.takeOverInitialization()
 	t.selection.clear()
 	t.screen.ScrollToBottom()
 	accepted := t.writeShellInput(p)
@@ -1743,7 +1747,11 @@ func (state *State) applyOutput(session *Session, data []byte, wasExec bool) {
 	if !hidden {
 		state.notePasswordPrompt(session)
 	}
-	t.login.output(state.now())
+	// A Mosh shell's first output can be its local waiting notice, which says
+	// nothing about the remote shell.
+	if mosh, ok := t.shell.(*moshShell); !ok || mosh.hasRemoteOutput() {
+		t.login.output(state.now())
+	}
 	if t.injection.phase == injectionWaiting {
 		t.injection.lastOutput, t.injection.outputSeen = state.now(), true
 	}
@@ -2378,7 +2386,7 @@ func (state *State) terminalText(sessionID uint32, event app.TextEvent) app.Text
 		state.closeAutofillPick()
 	}
 	if event.Kind == app.TextInsert || event.Kind == app.TextPaste || (event.Kind == app.TextSetMarked && event.Text != "") {
-		t.pauseInitialization()
+		t.takeOverInitialization()
 	}
 	redraw := false
 	switch event.Kind {

@@ -770,6 +770,9 @@ func (state *State) runLoginCommand(session *Session) {
 	if t == nil || (t.login.line == "" && !t.login.running) || t.shell == nil || t.ended {
 		return
 	}
+	if mosh, ok := t.shell.(*moshShell); ok && !mosh.hasRemoteOutput() {
+		return
+	}
 	now := state.now()
 	if t.login.armedAt == 0 {
 		t.login.armedAt = now
@@ -965,11 +968,16 @@ func (t *terminal) armInitialization(state *State, session *Session) {
 		}
 		return
 	}
-	if !workspaceCommandHost(session.host) || session.containerCommand != "" {
+	if session.host.ID == localHostID || !session.host.isSSH() || session.containerCommand != "" {
 		return
 	}
+	// LoginCommand applies to all non-local SSH hosts (including mosh and ET);
+	// the workspace command remains gated by workspaceCommandHost.
+	var command WorkspaceCommand
+	if workspaceCommandHost(session.host) {
+		command = session.workspaceCommand
+	}
 	lines := parseLoginCommands(session.host.LoginCommand)
-	command := session.workspaceCommand
 	switch {
 	case len(lines) > 0 && command.Command != "":
 		t.login.armLines(lines, session.host.LoginCommandPolicy)
@@ -984,6 +992,17 @@ func (t *terminal) armInitialization(state *State, session *Session) {
 		t.login.workspace = command.Command
 		t.login.isWorkspaceStep = true
 	}
+}
+
+// takeOverInitialization handles input that can start a command line.
+// Autofill answers and key-state reports must leave a pending host command
+// intact. Once a sequence has started, its own prompt handling takes over.
+func (t *terminal) takeOverInitialization() {
+	if t.login.next == 0 && !t.login.running && t.login.line != "" && !t.login.isWorkspaceStep {
+		t.login = loginCommand{results: t.login.results}
+		return
+	}
+	t.pauseInitialization()
 }
 
 func (t *terminal) pauseInitialization() {

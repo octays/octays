@@ -153,15 +153,34 @@ func TestHostSortCardHandleUsesCheckboxFootprint(t *testing.T) {
 		t.Fatal("card sort handle is not painted")
 	}
 
-	checkCenterX := check.Bounds.X + check.Bounds.Width/2
-	handleCenterX := handle.Bounds.X + handle.Bounds.Width/2
-	checkCenterY := check.Bounds.Y + check.Bounds.Height/2
-	handleCenterY := handle.Bounds.Y + handle.Bounds.Height/2
-	if dx := checkCenterX - handleCenterX; dx < -0.01 || dx > 0.01 {
-		t.Fatalf("card leading control moved horizontally by %v: checkbox=%+v handle=%+v", dx, check.Bounds, handle.Bounds)
+	// The handle takes the checkbox's footprint. The grid grows its hit area
+	// by a slop on each side and cuts it at the card's edge, where the
+	// checkbox ends now that the protocol badge sits above it.
+	slop := check.Bounds.X - handle.Bounds.X
+	if slop <= 0 {
+		t.Fatalf("card sort handle is no larger than the checkbox: checkbox=%+v handle=%+v", check.Bounds, handle.Bounds)
 	}
-	if dy := checkCenterY - handleCenterY; dy < -0.01 || dy > 0.01 {
-		t.Fatalf("card leading control moved vertically by %v: checkbox=%+v handle=%+v", dy, check.Bounds, handle.Bounds)
+	card := state.hostSort.geo[state.hosts[0].ID]
+	want := gfx.Rect{
+		X: check.Bounds.X - slop, Y: check.Bounds.Y - slop,
+		Width: check.Bounds.Width + 2*slop, Height: check.Bounds.Height + 2*slop,
+	}
+	if want.Bottom() > card.Bottom() {
+		want.Height = card.Bottom() - want.Y
+	}
+	for _, edge := range []struct {
+		name      string
+		got, want float32
+	}{
+		{"left", handle.Bounds.X, want.X},
+		{"top", handle.Bounds.Y, want.Y},
+		{"right", handle.Bounds.Right(), want.Right()},
+		{"bottom", handle.Bounds.Bottom(), want.Bottom()},
+	} {
+		if d := edge.got - edge.want; d < -0.01 || d > 0.01 {
+			t.Fatalf("card sort handle %s edge is off by %v: checkbox=%+v handle=%+v card=%+v",
+				edge.name, d, check.Bounds, handle.Bounds, card)
+		}
 	}
 }
 

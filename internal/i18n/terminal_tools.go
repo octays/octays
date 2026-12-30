@@ -443,6 +443,9 @@ type ToolsMessages struct {
 	ImportWarningSkippedHostFmt  string // a skipped repeat: its label and address
 	ImportWarningPasswords       string
 	ImportWarningCleartextFmt    string // sessions whose file held readable passwords or keys
+	ImportWarningXshellLoopback  string
+	ImportXftpMissingHostFmt     string
+	ImportXftpInvalidPortFmt     string
 	ImportWarningLoopback        string // a session aimed at 127.0.0.1 / localhost
 	ImportPasswordPreviewTitle   string
 	ImportPasswordPreviewBodyFmt string

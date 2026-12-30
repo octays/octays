@@ -993,6 +993,10 @@ func (state *State) hostEndpointHeight() float32 {
 	}
 	if state.hasPasswordTOTPControl() && state.editor.appendTOTP {
 		height += otpFieldHeight + otpButtonsRow
+		if state.editor.otpSaved {
+			// The remove/keep action may wrap below scan and paste.
+			height += otpButtonsRow
+		}
 	}
 	return height
 }
@@ -1170,17 +1174,21 @@ func (state *State) declareHostOTPRows(c ui.C) {
 		}
 		state.declareHostTextField(c, field, &form.fieldOTP, hitDialogOTP, &editor.otp, m.OTPField, placeholder, false, otpFieldHeight)
 	})
-	ui.Row(c).Height(otpButtonsRow).Gap(8).Children(func() {
-		b.scan = ui.Button(c, m.OTPScan).Small().Outline().Hit(hitDialogOTPScan, m.OTPScan).Size(algoScanWidth, 30).Self(ui.Start)
-		b.paste = ui.Button(c, m.OTPPaste).Small().Outline().Hit(hitDialogOTPPaste, m.OTPPaste).Size(algoPasteWidth, 30).Self(ui.Start)
+	// Each button takes the width of its label: at the largest interface text
+	// the three no longer fit one row of fixed-width buttons, and the last
+	// wraps below in reading order instead of being cut.
+	ui.Flow(c).FillWidth().Shrink(0).Gap(8).LineGap(8).Children(func() {
+		b.scan = ui.Button(c, m.OTPScan).Small().Outline().Hit(hitDialogOTPScan, m.OTPScan).MinWidth(algoScanWidth).Height(30).Shrink(0).Self(ui.Start)
+		b.paste = ui.Button(c, m.OTPPaste).Small().Outline().Hit(hitDialogOTPPaste, m.OTPPaste).MinWidth(algoPasteWidth).Height(30).Shrink(0).Self(ui.Start)
 		if editor.otpSaved {
 			label := m.OTPRemove
 			if editor.otpRemove {
 				label = m.OTPKeep
 			}
-			b.remove = ui.Button(c, label).Small().Outline().Hit(hitDialogOTPRemove, label).Size(algoRemoveWidth, 30).Self(ui.Start)
+			b.remove = ui.Button(c, label).Small().Outline().Hit(hitDialogOTPRemove, label).MinWidth(algoRemoveWidth).Height(30).Shrink(0).Self(ui.Start)
 		}
 	})
+	ui.Slot(c).Height(8)
 }
 
 func (state *State) paintOTPRows() {

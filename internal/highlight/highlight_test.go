@@ -97,7 +97,11 @@ func TestBuiltinRulesFindFailuresWarningsSuccessesAndAddresses(t *testing.T) {
 func TestBuiltinRulesColorWholeLogLevels(t *testing.T) {
 	set := Compile(Builtin())
 	for line, want := range map[string]string{
-		"[debug] [INFO] [TrAcE]": ".BBBBB...GGGG...MMMMM.",
+		"[debug] [INFO] [TrAcE]": "BBBBBBB.GGGGGG.MMMMMMM",
+		"[WARN][ERROR][FATAL]":   "YYYYYYRRRRRRRRRRRRRR",
+		"日志 [INFO]":              ".......GGGGGG",
+		"[INFO INFO] [INFO: ok]": ".GGGG.GGGG...GGGG..GG.",
+		"[failed] [timeout]":     ".RRRRRR...YYYYYYY.",
 		"日志 DEBUG info trace":    ".......BBBBB.GGGG.MMMMM",
 		"TRACE traceback":        "MMMMM.RRRRRRRRR",
 		"WARN ERROR":             "YYYY.RRRRR",
@@ -151,6 +155,8 @@ func TestBuiltinFastPathMatchesTheExpressions(t *testing.T) {
 		"ＡＢＣ ok",
 		"segmentation fault: WARNING",
 		"DEBUG Info trace",
+		"prefix[INFO][Debug][TRACE]suffix [WARN] [warning] [ERROR] [err] [fatal]",
+		"[success] [critical] [panic] [failed] [timeout] [INFO: detail] INFO] [INFO",
 		"日志 [debug] INFO TRACE traceback",
 	}
 	for _, line := range lines {
@@ -207,7 +213,7 @@ func markedBy(set *Set, line string) string {
 // slice, the literal matcher does not.
 func TestBuiltinMarkDoesNotAllocateOnASCIILines(t *testing.T) {
 	set := Compile(Builtin())
-	line := []byte("2026-10-17T10:11:12 DEBUG info trace: Failed password for root from 192.168.1.20 port 22 https://example.com/x 52:54:00:12:34:56 123e4567-e89b-12d3-a456-426614174000")
+	line := []byte("2026-10-17T10:11:12 [DEBUG] [info] trace: Failed password for root from 192.168.1.20 port 22 https://example.com/x 52:54:00:12:34:56 123e4567-e89b-12d3-a456-426614174000")
 	marks := make([]Color, len(line))
 	if allocs := testing.AllocsPerRun(100, func() {
 		clear(marks)
@@ -276,6 +282,13 @@ func TestPresetShapesFindAddressesIdentifiersAndTimes(t *testing.T) {
 		if got := marked(set, line); got != want {
 			t.Errorf("%q:\n got %s\nwant %s", line, got, want)
 		}
+	}
+}
+
+func TestLogLevelTagsRespectEarlierRules(t *testing.T) {
+	set := Compile(append([]Rule{{Pattern: "INFO", Color: Blue}}, Builtin()...))
+	if got := marked(set, "[INFO]"); got != "GBBBBG" {
+		t.Fatalf("custom color inside a log level tag: %s", got)
 	}
 }
 
@@ -354,7 +367,7 @@ func FuzzBuiltinFastPathMatchesTheExpressions(f *testing.F) {
 	for _, seed := range []string{
 		"", "error", "errorless", "active (running) ", "active (running)x",
 		"10.0.0.12", "1.2.3.4.5", "a1.2.3.4b", "中文 error 10.0.0.12",
-		"segmentation fault", "timed out", "WARNING ok passed",
+		"segmentation fault", "timed out", "WARNING ok passed", "[INFO][WARN] [DEBUG] [error]",
 		"https://example.com/a?b=1.", "(http://x)", "52:54:00:12:34:56", "52-54-00-12-34-5",
 		"123e4567-e89b-12d3-a456-426614174000", "2026-11-29T10:11:12.345+08:00", "2026/11/29 10:11:12,5Z",
 		"10:11:12.1x", "2026-11-29 10:11:12+0800x",

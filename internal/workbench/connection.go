@@ -1039,6 +1039,7 @@ func (state *State) Wake() {
 		}
 		return
 	}
+	state.receiveProfileRetry()
 	defer state.syncDesktopFullscreen()
 	defer state.syncMenuBar()
 	defer state.syncDesktopSleep()
@@ -1662,7 +1663,9 @@ func (state *State) showNextPrompt() {
 			state.offerToSave()
 			if session.attempt > 1 {
 				state.keyPassphraseError = state.messages.KeyPassphraseRetry
-				if state.forgetRefusedSecret(session, passphraseSecretName(session.identity)) {
+				name := passphraseSecretName(session.identity)
+				if state.secrets.vault != nil && session.takeFilledSecret(name) {
+					_ = state.secrets.vault.Delete(name)
 					state.keyPassphraseError = state.messages.PasswordSavedRefused
 				}
 			}
@@ -1693,6 +1696,9 @@ func (state *State) showNextPrompt() {
 }
 
 func (state *State) closeModal() {
+	if state.modal == modalStateNotice {
+		state.abandonProfileRetry()
+	}
 	if state.modal == modalKubeManifest && state.kubernetes.editor != nil {
 		if state.kubernetes.editor.writing {
 			return

@@ -148,6 +148,14 @@ func (state *State) shellsListed() {
 	}
 }
 
+// connectPickerRowControl reports whether an identity is a control inside a
+// row of the new-tab picker: it owns its clicks, and hovering it selects the
+// row it sits in.
+func connectPickerRowControl(id gfx.ID) bool {
+	return id.Scope() == hitConnectPickEdit || id == hitConnectPickShellPicker ||
+		id == hitConnectPickLocalElevated || id.Scope() == hitConnectPickShellElevated
+}
+
 // connectPickEdit is the pencil of a host row, named by the host: zero for the
 // rows that are not a saved host.
 func connectPickEdit(target gfx.ID) gfx.ID {

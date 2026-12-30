@@ -1084,3 +1084,49 @@ func (b *agentBackend) grantForTest(mode gate.Mode) {
 	defer b.accessMu.Unlock()
 	b.applyAccessLocked(&agentAccess{mode: mode, roots: b.commandRoots})
 }
+
+// TestAgentCanceledPermissionRefresh checks a read cut short by the caller's
+// deadline. A canceled grant read says nothing about what the user allows, so
+// the set read before stays and work owned by other calls goes on. A grant
+// read that finished is applied even when the catalog read after it was
+// canceled: a host the user closed is still closed. Either way the caller
+// gets its own error back.
+func TestAgentCanceledPermissionRefresh(t *testing.T) {
+	world := newAgentWorld(t)
+	saveAgentState(t, world, true)
+	catalog, err := readAgentCatalog(world.options.StatePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	backend := newAgentBackend(catalog, world.options.withDefaults())
+	t.Cleanup(backend.Close)
+	canceled := false
+	backend.transfers = []*agentTransfer{{value: gate.Transfer{Session: "host_web"}, cancel: func() { canceled = true }}}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	backend.refreshMu.Lock()
+	defer backend.refreshMu.Unlock()
+	apply := func(permitted map[string]bool, readErr error) {
+		t.Helper()
+		dropped, err := backend.applyPermissionsLocked(ctx, permitted, readErr)
+		backend.finishClosing(dropped)
+		if !errors.Is(err, context.Canceled) {
+			t.Errorf("refresh returned %v, want context.Canceled", err)
+		}
+	}
+
+	apply(nil, fmt.Errorf("cannot read the saved hosts: %w", ctx.Err()))
+	if canceled || len(*backend.permitted.Load()) != 1 {
+		t.Fatalf("a canceled grant read changed the permissions: canceled=%t permitted=%v", canceled, *backend.permitted.Load())
+	}
+
+	apply(map[string]bool{"host_web": true}, nil)
+	if canceled || len(*backend.permitted.Load()) != 1 {
+		t.Fatalf("a canceled catalog read stopped permitted work: canceled=%t permitted=%v", canceled, *backend.permitted.Load())
+	}
+
+	apply(map[string]bool{}, nil)
+	if !canceled || len(*backend.permitted.Load()) != 0 {
+		t.Fatalf("a revocation read before a canceled catalog read was not enforced: canceled=%t permitted=%v", canceled, *backend.permitted.Load())
+	}
+}

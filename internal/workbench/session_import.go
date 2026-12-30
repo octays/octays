@@ -17,8 +17,8 @@ import (
 	"octays/internal/workbench/icons"
 )
 
-// Importing the saved sessions of PuTTY, Xshell, MobaXterm, WindTerm, Electerm,
-// Netcatty, SecureCRT, FinalShell, Xterminal, XPipe and Tabby. The files are read by
+// Importing the saved sessions of PuTTY, Xshell, Xftp, MobaXterm, WindTerm,
+// Electerm, Netcatty, SecureCRT, FinalShell, Xterminal, XPipe and Tabby. The files are read by
 // internal/sessionimport; this file picks them, turns their sessions into hosts
 // and shows what came of it in the same result dialog as an OpenSSH config.
 // SecureCRT keeps its sessions as a tree of .ini files, and FinalShell,
@@ -32,6 +32,7 @@ var (
 	hitImportSessions        = tree.ID(sessionImportHits, "import-sessions")
 	hitImportPuTTY           = tree.ID(sessionImportHits, "import-pu-tty")
 	hitImportXshell          = tree.ID(sessionImportHits, "import-xshell")
+	hitImportXftp            = tree.ID(sessionImportHits, "import-xftp")
 	hitImportMobaXterm       = tree.ID(sessionImportHits, "import-moba-xterm")
 	hitMobaChooseUTF8        = tree.ID(sessionImportHits, "moba-choose-utf8")
 	hitMobaChooseGB18030     = tree.ID(sessionImportHits, "moba-choose-gb18030")
@@ -89,6 +90,8 @@ func importClientName(client sessionimport.Client) string {
 		return "PuTTY"
 	case sessionimport.Xshell:
 		return "Xshell"
+	case sessionimport.Xftp:
+		return "Xftp"
 	case sessionimport.WindTerm:
 		return "WindTerm"
 	case sessionimport.Electerm:
@@ -125,6 +128,8 @@ func (state *State) clickImportSessions(id gfx.ID) {
 		state.importSessions(sessionimport.PuTTY)
 	case hitImportXshell:
 		state.importSessions(sessionimport.Xshell)
+	case hitImportXftp:
+		state.importSessions(sessionimport.Xftp)
 	case hitImportMobaXterm:
 		state.importSessions(sessionimport.MobaXterm)
 	case hitImportWindTerm:
@@ -167,11 +172,11 @@ func (state *State) importSessions(client sessionimport.Client) {
 
 func (state *State) importSessionsWithOptions(client sessionimport.Client, options sessionimport.ParseOptions) {
 	m := state.messages.Tools
-	state.modal = modalNone
 	if importClientUsesFolder(client) {
 		state.importSessionFolder(client, options)
 		return
 	}
+	state.modal = modalNone
 	name := importClientName(client)
 	picker := app.OpenFileOptions{Title: fmt.Sprintf(m.ImportPickerFmt, name), AllowMultiple: true, ShowHiddenFiles: true}
 	switch client {
@@ -207,6 +212,7 @@ func importClientUsesFolder(client sessionimport.Client) bool {
 // importSessionFolder asks for the folder that holds a client's sessions. Each
 // folder inside becomes a group, which picking individual files would lose.
 func (state *State) importSessionFolder(client sessionimport.Client, options sessionimport.ParseOptions) {
+	state.modal = modalNone
 	m := state.messages.Tools
 	name := importClientName(client)
 	title := fmt.Sprintf(m.ImportFolderPickerFmt, name)
@@ -273,9 +279,23 @@ func (state *State) prepareSessionImport(client sessionimport.Client, result ses
 		plan.warnings = append(plan.warnings, fmt.Sprintf(m.ImportWarningSkippedFmt, result.Skipped))
 	}
 	if sessionImportHasLoopback(result) {
-		plan.warnings = append(plan.warnings, m.ImportWarningLoopback)
+		warning := m.ImportWarningLoopback
+		if client == sessionimport.Xshell {
+			warning = m.ImportWarningXshellLoopback
+		}
+		plan.warnings = append(plan.warnings, warning)
 	}
-	plan.warnings = append(plan.warnings, result.Warnings...)
+	for index, warning := range result.Warnings {
+		if detail, ok := result.XftpWarningAt(index); ok {
+			switch detail.Reason {
+			case sessionimport.XftpMissingHost:
+				warning = fmt.Sprintf(m.ImportXftpMissingHostFmt, detail.Source)
+			case sessionimport.XftpInvalidPort:
+				warning = fmt.Sprintf(m.ImportXftpInvalidPortFmt, detail.Source)
+			}
+		}
+		plan.warnings = append(plan.warnings, warning)
+	}
 	if result.PlainSecrets > 0 {
 		plan.warnings = append(plan.warnings, fmt.Sprintf(m.ImportWarningCleartextFmt, result.PlainSecrets))
 	} else if client != sessionimport.Tabby {
@@ -362,6 +382,7 @@ func (state *State) completeSessionImport(plan hostImportPlan, summary string, p
 	state.refreshIdentityCount()
 	state.refreshProxies()
 	state.hostImportResult.set(state.messages, summary, plan.warnings)
+	state.hostImportResult.title = state.messages.Tools.ImportChooserTitle
 	state.status = summary
 	state.modal = modalHostImportResult
 	state.sshSyncFlush()
@@ -402,6 +423,7 @@ func (state *State) declareImportSessions(c ui.C) {
 	}{
 		{hitImportPuTTY, "PuTTY"},
 		{hitImportXshell, "Xshell"},
+		{hitImportXftp, "Xftp"},
 		{hitImportMobaXterm, "MobaXterm"},
 		{hitImportWindTerm, "WindTerm"},
 		{hitImportElecterm, "Electerm"},
@@ -787,10 +809,13 @@ func (state *State) sessionImportPlan(result sessionimport.Result) hostImportPla
 		if settings := entry.SSHSettings; settings != nil {
 			if proxy := settings.Proxy; proxy != nil {
 				kind := sshconn.ProxySOCKS5
-				if proxy.Kind == sessionimport.ProxyHTTPConnect {
+				switch proxy.Kind {
+				case sessionimport.ProxyHTTPConnect:
 					kind = sshconn.ProxyHTTPConnect
+				case sessionimport.ProxyDirect:
+					kind = sshconn.ProxyNone
 				}
-				host.Proxy = &outboundProxy{kind: kind, address: proxy.Address, user: proxy.User}
+				host.Proxy = &outboundProxy{kind: kind, address: proxy.Address, user: proxy.User, bypass: strings.Join(proxy.Bypass, ", ")}
 			}
 		}
 		builder.plan.hosts = append(builder.plan.hosts, host)

@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"path/filepath"
 
+	"octays/internal/configstore"
+
 	"github.com/vivaui/viva/components"
 	"github.com/vivaui/viva/gfx"
 	"github.com/vivaui/viva/ui"
@@ -18,6 +20,9 @@ const stateNoticeLine float32 = 21
 // say, built when it is painted, in the language then in use.
 type stateNotice struct {
 	tooNew       bool
+	busy         bool
+	busyError    string // why the saved state database could not be opened or read
+	openError    string // non-busy error returned when retrying profile load
 	updateError  string // why an update did not finish, when that is what this says
 	workspaceErr string // why the development workspace could not be restored
 	crashReport  string // the report the previous run left when it ended abnormally
@@ -36,6 +41,17 @@ func (state *State) explainStateFile(report loadReport) {
 		state.saveBlocked = true
 		state.stateNotice = stateNotice{
 			tooNew: true, file: filepath.Base(state.options.StatePath), found: report.found, supported: report.supported,
+		}
+	case loadBusy:
+		// Until the store can be read, nothing here may be saved: this window
+		// holds no saved state, and a save would write the empty one over it.
+		state.saveBlocked = true
+		reason := ""
+		if report.err != nil {
+			reason = report.err.Error()
+		}
+		state.stateNotice = stateNotice{
+			busy: true, file: filepath.Base(state.options.StatePath), busyError: reason,
 		}
 	case loadUnreadable:
 		state.stateNotice = stateNotice{file: filepath.Base(report.kept)}
@@ -67,6 +83,16 @@ func (state *State) buildStateNotice() {
 		notice.body = fmt.Sprintf(messages.Tools.UpdateFailedBodyFmt, notice.updateError)
 		return
 	}
+	if notice.busy {
+		notice.title = messages.StateBusyTitle
+		notice.body = fmt.Sprintf(messages.StateBusyBodyFmt, notice.file, notice.busyError)
+		return
+	}
+	if notice.openError != "" {
+		notice.title = messages.StateUnreadableTitle
+		notice.body = notice.openError
+		return
+	}
 	if notice.tooNew {
 		notice.title = messages.StateTooNewTitle
 		notice.body = fmt.Sprintf(messages.StateTooNewBodyFmt, notice.file, notice.found, notice.supported)
@@ -85,9 +111,13 @@ func (state *State) declareStateNoticeDialog(c ui.C) {
 	lines := min(wrappedLines(canvas, state.stateNotice.body, metrics.FontSizeM, bodyWidth), stateNoticeLines)
 	viewport := dialogViewport(c)
 	height := dialogContentHeight(canvas, *c.Theme(), viewport, contentWidth, "", float32(lines)*stateNoticeLine)
+	initialFocus := hitStateNoticeOK
+	if state.stateNotice.busy {
+		initialFocus = hitStateNoticeRetry
+	}
 	dialog := ui.Dialog(c, ui.DialogSpec{
 		Title: state.stateNotice.title, Width: contentWidth, Height: height, Layer: dialogLayer,
-		Scope: dialogScope, DismissID: hitStateNoticeDismiss, CloseID: hitStateNoticeClose, InitialFocusID: hitStateNoticeOK,
+		Scope: dialogScope, DismissID: hitStateNoticeDismiss, CloseID: hitStateNoticeClose, InitialFocusID: initialFocus,
 	})
 	// The dialog's own description is a single line; this text is longer.
 	dialog.Body(func() {
@@ -103,7 +133,19 @@ func (state *State) declareStateNoticeDialog(c ui.C) {
 				Variant: components.ButtonSecondary, Disabled: state.revealBusy,
 			})
 		}
-		actions = append(actions, components.ButtonAction{ID: hitStateNoticeOK, Label: state.messages.StateNoticeOK})
+		if state.stateNotice.busy {
+			// Closing the dialog keeps the saved state protected; only a retry
+			// that succeeded lifts that.
+			actions = append(actions, components.ButtonAction{
+				ID: hitStateNoticeOK, Label: state.messages.StateNoticeOK,
+				Variant: components.ButtonSecondary,
+			})
+			actions = append(actions, components.ButtonAction{
+				ID: hitStateNoticeRetry, Label: state.messages.StateBusyRetry, Disabled: state.profileRetry != nil,
+			})
+		} else {
+			actions = append(actions, components.ButtonAction{ID: hitStateNoticeOK, Label: state.messages.StateNoticeOK})
+		}
 		state.dialogActionFooter(c, actions...)
 	})
 }
@@ -115,6 +157,9 @@ func (state *State) clickStateNotice(id gfx.ID) {
 		// step as mentioning it there, so the dialog stays up to be read.
 		state.revealCrashReport()
 		return
+	case hitStateNoticeRetry:
+		state.retryLoadProfile()
+		return
 	case hitStateNoticeDismiss, hitStateNoticeClose, hitStateNoticeOK:
 	default:
 		return
@@ -122,6 +167,74 @@ func (state *State) clickStateNotice(id gfx.ID) {
 	state.closeModal()
 	state.offerDevelopmentImport()
 	state.showNextPrompt()
+}
+
+// retryLoadProfile opens the saved state again, off the window thread: the
+// store may still be locked, and waiting for it here would freeze the window
+// for as long as the lock lasts. The result is applied by Wake.
+func (state *State) retryLoadProfile() {
+	if !state.stateNotice.busy || state.profileRetry != nil || state.closed {
+		return
+	}
+	path, id := state.options.StatePath, state.windowID
+	result := make(chan *profileLoad, 1)
+	state.profileRetry = result
+	go func() {
+		var load profileLoad
+		load.store, load.saved, load.base, load.report, load.err = openConfig(path, id)
+		result <- &load
+		state.postWake()
+	}()
+}
+
+// abandonProfileRetry is called when nothing will apply the result of a retry
+// any more: dismissing the notice or closing the window must not block on a
+// SQLite lock. The worker may already have sent a successful result before its
+// Wake runs.
+func (state *State) abandonProfileRetry() {
+	if result := state.profileRetry; result != nil {
+		state.profileRetry = nil
+		go func() {
+			if load := <-result; load.store != nil {
+				load.store.Close()
+			}
+		}()
+	}
+}
+
+// receiveProfileRetry applies the result of a retry that has arrived. Only the
+// window thread calls it.
+func (state *State) receiveProfileRetry() {
+	var load *profileLoad
+	select {
+	case load = <-state.profileRetry:
+		state.profileRetry = nil
+	default:
+		return
+	}
+	if state.modal != modalStateNotice || !state.stateNotice.busy || state.closed {
+		if load.store != nil {
+			load.store.Close()
+		}
+		return
+	}
+	if load.err != nil {
+		state.status = fmt.Sprintf(state.messages.StatusSaveFailedFmt, load.err)
+		if load.report.outcome == loadBusy {
+			state.explainStateFile(load.report)
+		} else {
+			state.stateFileOutcome = "open failed"
+			state.stateNotice = stateNotice{openError: load.err.Error()}
+		}
+		return
+	}
+	state.starting = true
+	state.stateNotice = stateNotice{}
+	state.closeModal()
+	state.finishProfileLoad(load.store, load.saved, load.base, load.report, nil)
+	if state.modal == modalNone {
+		state.showNextPrompt()
+	}
 }
 
 // revealCrashReport shows the crash report the dialog names in the system's
@@ -159,4 +272,15 @@ func (state *State) explainFailedUpdate() {
 	}
 	state.stateNotice = stateNotice{updateError: reason}
 	state.modal = modalStateNotice
+}
+
+// profileLoad is the result of opening the saved state off the window thread.
+// A retry owns one shared store reference until the window either applies the
+// result or discards it.
+type profileLoad struct {
+	store  *configstore.Store
+	saved  savedState
+	base   *configBase
+	report loadReport
+	err    error
 }

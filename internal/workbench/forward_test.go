@@ -1479,7 +1479,7 @@ func TestForwardPagePaintsRowsDialogAndHostOptions(t *testing.T) {
 	}
 	forward := state.forwards[0]
 	for _, id := range []gfx.ID{
-		hitForwardRowList.At(0), hitForwardRowEditList.At(int(forward.ID)),
+		state.forwardList.RowID(0), hitForwardRowEditList.At(int(forward.ID)),
 		hitForwardRowToggleList.At(int(forward.ID)), hitForwardRowRemoveList.At(int(forward.ID)),
 	} {
 		if !hasHit(canvas, id) {
@@ -1526,7 +1526,7 @@ func TestForwardNarrowWindowRowActionsRemainReachable(t *testing.T) {
 	canvas = gfx.Canvas{}
 	state.Paint(&canvas, size)
 
-	row, ok := hitByID(&canvas, hitForwardRowList.At(0))
+	row, ok := hitByID(&canvas, state.forwardList.RowID(0))
 	if !ok || row.Bounds.Width <= 0 {
 		t.Fatalf("a forward row is not painted at 960 pixels: %+v", row.Bounds)
 	}

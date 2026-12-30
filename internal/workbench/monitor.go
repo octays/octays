@@ -119,7 +119,8 @@ type monitorGPUText struct {
 	memoryValue, utilValue, powerValue, temperatureValue float64
 	processes                                            []monitorGPUProcessText
 	// processesKnown is false for a card whose vendor the monitor does not
-	// collect processes for: the section is left out rather than claiming none.
+	// collect processes for, or whose process query failed: the section is left
+	// out rather than claiming none.
 	processesKnown bool
 }
 
@@ -674,7 +675,10 @@ func (state *State) formatMonitor(v *remoteStatsView) {
 			powerValue:       -1,
 			temperature:      "—",
 			temperatureValue: -1,
-			processesKnown:   gpu.Vendor == "NVIDIA" && gpu.UUID != "",
+			// The Linux probe prints no marker for NVIDIA's process query, so
+			// a card with a UUID stands for an answered one there. ixsmi's
+			// process table says whether it was read to its end.
+			processesKnown: gpu.ProcessesKnown || gpu.Vendor == "NVIDIA" && gpu.UUID != "",
 		}
 		if gpu.UtilPercent >= 0 {
 			row.util = fmt.Sprintf("%.0f%%", gpu.UtilPercent)

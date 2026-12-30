@@ -1,11 +1,15 @@
 package workbench
 
 import (
+	"errors"
 	"runtime"
 	"strings"
 	"testing"
 	"time"
 	"weak"
+
+	"github.com/vivaui/viva/app"
+	"github.com/vivaui/viva/gfx"
 
 	"octays/internal/sftpclient"
 )
@@ -149,5 +153,77 @@ func TestClosingATabTrimsMemory(t *testing.T) {
 	case <-trimmed:
 	case <-time.After(5 * time.Second):
 		t.Fatal("closing a tab did not trim memory")
+	}
+}
+
+// A system icon can arrive after the user closed the listing, even while the
+// window is idle. The reply must not keep the old listing alive until it runs.
+func TestFileIconReplyDoesNotRetainListing(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		bundle bool
+		err    error
+	}{
+		{name: "type"},
+		{name: "missing", err: errors.New("no icon")},
+		{name: "unsupported", err: app.ErrUnsupported},
+		{name: "bundle", bundle: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			state := &State{}
+			posted := make(chan func(), 1)
+			state.SetPost(func(fn func()) { posted <- fn })
+			state.options.FileIcon = func(string, int) (gfx.Bitmap, error) {
+				return gfx.Bitmap{Width: 1}, tc.err
+			}
+			view := &sftpView{}
+			ref := weak.Make(view)
+			slot := &fileIconSlot{path: "test"}
+			if tc.bundle {
+				state.loadAppIcons(view, nil, []sftpRow{{appIcon: slot}})
+			} else {
+				slot.loading = true
+				state.loadTypeIconSlots(view, []*fileIconSlot{slot})
+			}
+			select {
+			case reply := <-posted:
+				if !collected(ref) {
+					t.Error("pending icon reply kept the listing alive")
+				}
+				reply()
+				if slot.loading || slot.failed != (tc.err != nil) || slot.ready() != (tc.err == nil) {
+					t.Errorf("icon cache did not settle: %+v", slot)
+				}
+			case <-time.After(waitBudget()):
+				t.Fatal("no icon reply")
+			}
+		})
+	}
+}
+
+// A listing that is still open in a window of its own is repainted when its
+// icon arrives.
+func TestFileIconReplyRefreshesDetachedListing(t *testing.T) {
+	state := &State{}
+	posted := make(chan func(), 1)
+	state.SetPost(func(fn func()) { posted <- fn })
+	state.options.FileIcon = func(string, int) (gfx.Bitmap, error) {
+		return gfx.Bitmap{Width: 1}, nil
+	}
+	wakes := 0
+	view := &sftpView{detached: &sftpWindow{owner: state}}
+	state.loadTypeIconSlots(view, []*fileIconSlot{{path: "test", loading: true}})
+	// Only the listing's own window answers here: the window the load was
+	// asked from has no invalidator.
+	state.options.Invalidate = func() { wakes++ }
+	select {
+	case reply := <-posted:
+		reply()
+		runtime.KeepAlive(view)
+		if wakes != 1 {
+			t.Errorf("open window got %d refreshes, want one", wakes)
+		}
+	case <-time.After(waitBudget()):
+		t.Fatal("no icon reply")
 	}
 }

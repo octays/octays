@@ -23,6 +23,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -626,6 +627,9 @@ func buildToolsListFor(specs []tools.Spec) (json.RawMessage, error) {
 		Annotations annotations     `json:"annotations"`
 	}
 	yes, no := true, false
+	// Use the final catalog: a client allowlist may exclude uploads even
+	// when the user has authorized a local transfer folder.
+	upload := slices.ContainsFunc(specs, func(sp tools.Spec) bool { return sp.Name == tools.NameSFTPUpload })
 	list := make([]entry, 0, len(specs))
 	for _, sp := range specs {
 		a := annotations{ReadOnlyHint: sp.Kind == tools.Read, DestructiveHint: &yes}
@@ -637,6 +641,14 @@ func buildToolsListFor(specs []tools.Spec) (json.RawMessage, error) {
 		schema := sp.Schema
 		if len(schema) == 0 || string(schema) == "null" {
 			schema = json.RawMessage(`{"type":"object"}`)
+		}
+		if sp.Name == tools.NameSFTPWrite {
+			sp.Description += " UTF-8 text only. Base64 is written literally."
+			if upload {
+				sp.Description += " Use sftp_upload for binary files."
+			} else {
+				sp.Description += " Binary uploads are unavailable to this client. Check Local folders for file transfer and Permissions in Octays Settings > MCP."
+			}
 		}
 		list = append(list, entry{sp.Name, sp.Description, schema, a})
 	}

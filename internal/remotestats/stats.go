@@ -83,6 +83,9 @@ func linuxShellCommand(script string) string {
 // figures appear almost immediately. It reads only Linux procfs and sums the
 // non-loopback interfaces. The loop ends when its output is closed. Process
 // rows are bounded by what MaxGPUs cards at MaxGPUProcesses each can carry.
+// The GPU probes run one after another, each under its own timeout, and a
+// sample that waits out every one is slow rather than stalled:
+// linuxProbeBudget in worker.go is worked out from these two numbers.
 const command = `# octays-stats-v2
 LC_ALL=C
 export LC_ALL
@@ -131,6 +134,68 @@ gpu_probe() {
 			done
 			printf 'gop-gpu-sysfs %s %s %s %s %s\n' "$c" "$b" "$u" "$m" "$t"
 		done
+	fi
+	# Iluvatar reports through ixsmi, whose query has no UUID, power limit or
+	# fan fields; power is gpu.power.draw on current releases and power.draw on
+	# older ones. Its plain table lists each process with the GPU index, which
+	# is the only identity the process has. A non-interactive SSH PATH usually
+	# lacks /usr/local/corex/bin, so the install directories are searched too.
+	ixsmi=$(command -v ixsmi 2>/dev/null)
+	if [ -z "$ixsmi" ]; then
+		for ix in /usr/local/corex/bin/ixsmi /usr/local/corex-*/bin/ixsmi /opt/corex/bin/ixsmi; do
+			if [ -x "$ix" ]; then ixsmi=$ix; break; fi
+		done
+	fi
+	if [ -n "$ixsmi" ]; then
+		ixroot=${ixsmi%/bin/ixsmi}
+		ixlib=${LD_LIBRARY_PATH:-}
+		if [ -d "$ixroot/lib" ] || [ -d "$ixroot/lib64" ]; then
+			ixlib=$ixroot/lib:$ixroot/lib64${ixlib:+:$ixlib}
+		fi
+		iluvatar=$(LD_LIBRARY_PATH=$ixlib $gpu_timeout "$ixsmi" --query-gpu=index,name,utilization.gpu,memory.used,memory.total,temperature.gpu,gpu.power.draw --format=csv,noheader,nounits 2>/dev/null)
+		case $iluvatar in [0-9]*) ;; *)
+			iluvatar=$(LD_LIBRARY_PATH=$ixlib $gpu_timeout "$ixsmi" --query-gpu=index,name,utilization.gpu,memory.used,memory.total,temperature.gpu,power.draw --format=csv,noheader,nounits 2>/dev/null)
+		;; esac
+		case $iluvatar in
+		[0-9]*)
+			printf '%s\n' "$iluvatar" | head -n 16 | while IFS= read -r row; do
+				printf 'gop-gpu-iluvatar %s\n' "$row"
+			done
+			iproc=$(LD_LIBRARY_PATH=$ixlib $gpu_proc_timeout "$ixsmi" 2>/dev/null)
+			iproc_status=$?
+			if [ "$iproc_status" -eq 0 ] && [ -n "$iproc" ]; then
+				# Only a complete table can distinguish an idle card from a failed probe.
+				printf '%s\n' "$iproc" | IX_CARDS="$iluvatar" awk '
+				BEGIN {
+					n=split(ENVIRON["IX_CARDS"], cards, "\n")
+					for (i=1; i<=n && i<=16; i++) {
+						split(cards[i], fields, ",")
+						seen[fields[1]]=0
+					}
+				}
+				/^\|[[:space:]]*Processes:/ { proc=1; next }
+				proc && $2=="GPU" && $3=="PID" && $4=="Process" && $5=="name" && $6=="Usage(MiB)" { columns=1; next }
+				columns && /^\|=+\|[[:space:]]*$/ { ready=1; next }
+				ready && /^\+-+\+[[:space:]]*$/ {
+					for (i=1; i<=count; i++) print rows[i]
+					print "gop-gpu-iluvatar-proc-ok"
+					exit
+				}
+				ready && /^\|[[:space:]]*No running processes found[[:space:]]*\|[[:space:]]*$/ { next }
+				ready {
+					if ($0 !~ /^\|.*\|[[:space:]]*$/) exit
+					sub(/^\|/, "")
+					sub(/\|[[:space:]]*$/, "")
+					sub(/\[Not Supported\][[:space:]]*$/, "N/A")
+					if (NF<4 || $1 !~ /^[0-9]+$/ || $2 !~ /^[0-9]+$/ || $2==0) exit
+					if ($NF !~ /^([0-9]+|N\/A|\[N\/A\]|-)$/) exit
+					if (!($1 in seen) || ++seen[$1] > 64) next
+					name=$3
+					for (i=4; i<NF; i++) name=name " " $i
+					rows[++count]="gop-gpu-iluvatar-proc " $1 " " $2 " " name " " $NF
+				}'
+			fi
+		;; esac
 	fi
 }
 # gpu-probe-end

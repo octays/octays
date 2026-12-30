@@ -407,6 +407,41 @@ func TestCommandPrintsReadingsOnThisHost(t *testing.T) {
 	}
 }
 
+// A slow GPU tool under load makes each probe wait out its timeout before the
+// sample finishes. The watchdog must outlast the longest such sample, or a
+// working command is declared stalled on every reading. The budget follows
+// the timeouts the script sets, so the two cannot drift apart.
+func TestLinuxWatchdogOutlastsSlowGPUProbes(t *testing.T) {
+	query := regexp.MustCompile(`gpu_timeout='timeout ([0-9]+)'`).FindStringSubmatch(command)
+	process := regexp.MustCompile(`gpu_proc_timeout='timeout ([0-9]+)'`).FindStringSubmatch(command)
+	if query == nil || process == nil {
+		t.Fatal("the sampler script does not set GPU probe timeouts")
+	}
+	querySeconds, queryErr := strconv.Atoi(query[1])
+	processSeconds, processErr := strconv.Atoi(process[1])
+	if queryErr != nil || processErr != nil || querySeconds <= 0 || processSeconds <= 0 {
+		t.Fatalf("GPU probe timeouts %q and %q", query[1], process[1])
+	}
+	// One sample runs the NVIDIA, ROCm and Iluvatar queries (the Iluvatar query
+	// is retried when its power field name does not match) under gpu_timeout
+	// and the NVIDIA and Iluvatar process queries under gpu_proc_timeout, in
+	// sequence, each waiting out its timeout.
+	probes := time.Duration(4*querySeconds+2*processSeconds) * time.Second
+	if linuxProbeBudget != probes {
+		t.Fatalf("probe budget %v does not match the script's timeouts, which allow %v", linuxProbeBudget, probes)
+	}
+	for _, seconds := range []int{1, 2, 5, 10, 30, 60} {
+		interval := time.Duration(seconds) * time.Second
+		first, next := linuxWatchdog(interval)
+		if next <= interval+probes {
+			t.Fatalf("interval %ds: watchdog %v does not outlast %v of sleep and probes", seconds, next, interval+probes)
+		}
+		if first <= probes {
+			t.Fatalf("interval %ds: first watchdog %v does not outlast %v of probes", seconds, first, probes)
+		}
+	}
+}
+
 // A slow WMI service can make every query in a Windows sample wait out its
 // timeout, and the first query of a fresh shell can also wait for WMI itself
 // to start. The watchdog must outlast a full loop of timed queries plus the

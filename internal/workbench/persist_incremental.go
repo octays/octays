@@ -8,6 +8,7 @@ import (
 	"reflect"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 
 	"octays/internal/buildinfo"
@@ -223,6 +224,59 @@ func entityByField(name string) (entityField, bool) {
 	return entityField{}, false
 }
 
+// The UI allows named rules with identical endpoints. Match the suffixes
+// used by the record writer when looking up their positions.
+func nextEntityID(used map[string]bool, id string) string {
+	unique := id
+	for number := 2; used[unique]; number++ {
+		unique = fmt.Sprintf("%s#%d", id, number)
+	}
+	used[unique] = true
+	return unique
+}
+
+// savedForwardRecordID is the configuration record id of a saved forward: the
+// key the "forwards" entity encoder derives from its fields.
+func savedForwardRecordID(entry savedForward) string {
+	destinationPort := ""
+	if entry.DestinationPort != 0 {
+		destinationPort = strconv.Itoa(int(entry.DestinationPort))
+	}
+	return joinKey(entry.Mode, entry.HostAddress, entry.HostUser, strconv.Itoa(int(entry.HostPort)),
+		strconv.Itoa(int(entry.LocalPort)), entry.DestinationHost, destinationPort)
+}
+
+// A forward's record key includes its ports, so an edit can replace the
+// key in the middle of the list. Assign existing and fresh positions in
+// display order, retaining gaps left by deleted rules.
+func (base *configBase) forwardPositions(forwards []savedForward, nextOrd int64) (map[string]int64, int64) {
+	used := make(map[string]bool, len(forwards))
+	keys := make([]string, len(forwards))
+	positions := make([]int64, len(forwards))
+	for i, forward := range forwards {
+		keys[i] = nextEntityID(used, savedForwardRecordID(forward))
+		key := configstore.Key{Kind: "forward", ID: keys[i]}
+		ord, known := base.ords[key]
+		if !known {
+			nextOrd++
+			ord = nextOrd
+		}
+		positions[i] = ord
+	}
+	slices.Sort(positions)
+	for i := 1; i < len(positions); i++ {
+		if positions[i] <= positions[i-1] {
+			positions[i] = positions[i-1] + 1
+			nextOrd = max(nextOrd, positions[i])
+		}
+	}
+	desired := make(map[string]int64, len(keys))
+	for i, id := range keys {
+		desired[id] = positions[i]
+	}
+	return desired, nextOrd
+}
+
 // appendEntityEntries appends the current records of one changed list to
 // entries. It uses the same id, ordering, default and delete rules as
 // splitState.
@@ -246,6 +300,7 @@ func appendEntityEntries(entries []configstore.Entry, base *configBase, defaults
 			return appendNoteFolderEntries(entries, nil, base, defaults, folders, nextOrd)
 		}
 	}
+	var desired map[string]int64
 	raw, err := json.Marshal(value)
 	if err != nil {
 		return nil, nextOrd, err
@@ -257,6 +312,9 @@ func appendEntityEntries(entries []configstore.Entry, base *configBase, defaults
 		}
 	} else if err := json.Unmarshal(raw, &items); err != nil {
 		return nil, nextOrd, err
+	}
+	if forwards, ok := value.([]savedForward); ok && entity.kind == "forward" {
+		desired, nextOrd = base.forwardPositions(forwards, nextOrd)
 	}
 	used := map[string]bool{}
 	for _, item := range items {
@@ -271,17 +329,15 @@ func appendEntityEntries(entries []configstore.Entry, base *configBase, defaults
 		if id == "" {
 			continue // nothing names it, so nothing can be synced about it
 		}
-		unique := id
-		for number := 2; used[unique]; number++ {
-			unique = fmt.Sprintf("%s#%d", id, number)
-		}
-		id = unique
-		used[id] = true
+		id = nextEntityID(used, id)
 		key := configstore.Key{Kind: entity.kind, ID: id}
 		if _, held := base.payloads[key]; !held && defaults[key] == string(item) {
 			continue
 		}
 		ord, known := base.ords[key]
+		if want, reassigned := desired[key.ID]; reassigned {
+			ord, known = want, true
+		}
 		if !known {
 			nextOrd++
 			ord = nextOrd

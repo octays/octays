@@ -64,9 +64,7 @@ func (state *State) preparePassword(session *Session) {
 	state.passwordBaseIndex = passwordIndex
 	state.updatePasswordCanSave(session)
 	if session.round > 1 {
-		// The server accepted the earlier round and moved on, so an autofilled
-		// password from round 1 was not refused and must not be forgotten if a
-		// later round in the exchange fails.
+		// A later round is no longer asking about the autofilled password.
 		session.filledSecret = ""
 	}
 	if session.round > 1 && session.passwordSaveChoice &&
@@ -84,8 +82,22 @@ func (state *State) preparePassword(session *Session) {
 		// Only a round that asks for the password alone can blame it. A round
 		// that still carries a one-time code may have refused either factor.
 		state.passwordError = state.messages.PasswordRetry
-		if state.forgetRefusedSecret(session, state.passwordName(session)) {
-			state.passwordError = state.messages.PasswordSavedRefused
+		if session.takeFilledSecret(passwordName) {
+			switch {
+			case vncCredentials:
+				// A VNC server has no other method to fall back to: a second
+				// question means it refused these credentials. A stale account
+				// password kept here would leave the next login two accounts to
+				// choose from.
+				_ = state.secrets.vault.Delete(passwordName)
+				state.passwordError = state.messages.PasswordSavedRefused
+			case state.passwordShared(session):
+				state.status = state.messages.Credentials.StatusRefused
+			default:
+				// SSH can fall back to another method after a disconnect. A
+				// second prompt alone does not mean the saved password was wrong.
+				state.passwordError = state.messages.PasswordRetryAutofill
+			}
 		}
 	case session.attempt > 1 && session.round <= 1 && passwordIndex >= 0:
 		// A round that only asks for a later factor keeps the dialog quiet: the

@@ -38,8 +38,9 @@ func paintHostCardTexts(t *testing.T, state *State, host Host, width float32) []
 }
 
 // A card names the account and the destination once, whatever the protocol: a
-// tunneled desktop already carries the account inside its target, a desktop
-// target spells its own protocol, and a serial line has no account to show.
+// tunneled desktop already carries the account inside its target, a desktop or
+// Telnet destination leaves its scheme to the protocol badge, and a serial line
+// has no account to show.
 func TestHostCardConnectionLineNamesEachPartOnce(t *testing.T) {
 	state := manyHostsState(t, 1)
 	cases := []struct {
@@ -49,9 +50,11 @@ func TestHostCardConnectionLineNamesEachPartOnce(t *testing.T) {
 	}{
 		{"ssh", Host{Label: "prod", Address: "10.0.0.1", User: "ops", Port: 2222}, "ops · 10.0.0.1:2222"},
 		{"vnc-over-ssh", Host{Label: "desk", Protocol: protocolVNC, ViaSSH: true, Address: "10.0.0.9", User: "ops", Port: 5901}, "vnc+ssh://ops@10.0.0.9:5901"},
-		{"vnc", Host{Label: "desk", Protocol: protocolVNC, Address: "10.0.0.9", Port: 5901}, "vnc://10.0.0.9:5901"},
-		{"rdp-user", Host{Label: "win", Protocol: protocolRDP, Address: "win.example", User: "admin", Port: 3389}, "admin · rdp://win.example"},
-		{"rdp", Host{Label: "win", Protocol: protocolRDP, Address: "win.example", Port: 3389}, "rdp://win.example"},
+		{"vnc", Host{Label: "desk", Protocol: protocolVNC, Address: "10.0.0.9", Port: 5901}, "10.0.0.9:5901"},
+		{"vnc-default-port", Host{Label: "desk", Protocol: protocolVNC, Address: "10.0.0.9"}, "10.0.0.9"},
+		{"rdp-user", Host{Label: "win", Protocol: protocolRDP, Address: "win.example", User: "admin", Port: 3389}, "admin · win.example"},
+		{"rdp", Host{Label: "win", Protocol: protocolRDP, Address: "win.example", Port: 3389}, "win.example"},
+		{"telnet", Host{Label: "switch", Protocol: protocolTelnet, Address: "switch.example", User: "ops", Port: 23}, "ops · switch.example"},
 	}
 	for _, test := range cases {
 		t.Run(test.name, func(t *testing.T) {
@@ -78,8 +81,8 @@ func TestHostCardConnectionLineNamesEachPartOnce(t *testing.T) {
 	}
 }
 
-// A destination too long for the card ends in an ellipsis instead of running
-// under the checkbox.
+// A destination too long for the card is elided instead of running under the
+// checkbox, and the port at its end stays: it is what tells the host apart.
 func TestHostCardTruncatesALongConnectionLine(t *testing.T) {
 	state := manyHostsState(t, 1)
 	host := state.hosts[0]
@@ -96,15 +99,15 @@ func TestHostCardTruncatesALongConnectionLine(t *testing.T) {
 	if !found {
 		t.Fatal("the card has no connection line")
 	}
-	if !strings.HasSuffix(line.Value, "…") {
-		t.Fatalf("the connection line %q does not end in an ellipsis", line.Value)
+	if !strings.Contains(line.Value, "…") || !strings.HasSuffix(line.Value, ":2222") {
+		t.Fatalf("the connection line %q is not elided before its port", line.Value)
 	}
 	if line.HasClip {
 		t.Fatalf("the ellipsized connection line is clipped too: %+v", line.ClipOf)
 	}
 }
 
-func TestHostCardShowsConnectionAndCentersCheckbox(t *testing.T) {
+func TestHostCardShowsConnectionAndKeepsCheckboxClear(t *testing.T) {
 	for _, scale := range []float64{1, 1.5, 2} {
 		for _, test := range []struct {
 			name  string
@@ -156,13 +159,25 @@ func TestHostCardShowsConnectionAndCentersCheckbox(t *testing.T) {
 				if !ok {
 					t.Fatal("card is missing its checkbox")
 				}
-				for _, text := range canvas.Texts() {
-					if text.Bounds.X+text.Bounds.Width > check.Bounds.X+0.01 {
-						t.Errorf("card text overlaps the checkbox: text=%+v checkbox=%+v", text.Bounds, check.Bounds)
-					}
+				// The checkbox owns the card's bottom-right corner. The protocol
+				// badge ends the title row above it, in the same column, and no
+				// other line reaches that column.
+				if delta := check.Bounds.X + check.Bounds.Width - (card.X + card.Width - 12); math.Abs(float64(delta)) > 0.01 {
+					t.Errorf("checkbox right edge is %g pixels from the card's trailing margin", delta)
 				}
-				if delta := check.Bounds.Y + check.Bounds.Height/2 - (card.Y + card.Height/2); math.Abs(float64(delta)) > 0.01 {
-					t.Errorf("checkbox is %g pixels from the card's vertical center", delta)
+				if delta := check.Bounds.Y + check.Bounds.Height - (card.Y + card.Height); math.Abs(float64(delta)) > 0.01 {
+					t.Errorf("checkbox bottom edge is %g pixels from the card's bottom", delta)
+				}
+				for _, text := range canvas.Texts() {
+					if text.Value == state.hostProtocolTagLabel(host) {
+						if text.Bounds.Y+text.Bounds.Height > check.Bounds.Y+0.01 {
+							t.Errorf("protocol badge runs under the checkbox: text=%+v checkbox=%+v", text.Bounds, check.Bounds)
+						}
+						continue
+					}
+					if text.Bounds.X+text.Bounds.Width > check.Bounds.X+0.01 {
+						t.Errorf("card text overlaps the checkbox's column: text=%q %+v checkbox=%+v", text.Value, text.Bounds, check.Bounds)
+					}
 				}
 			})
 		}

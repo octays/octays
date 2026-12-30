@@ -154,7 +154,11 @@ func TestAWrongPasswordIsNeverSaved(t *testing.T) {
 	}
 }
 
-func TestASavedPasswordTheServerRefusesIsForgottenAndTheUserIsAsked(t *testing.T) {
+// A second prompt alone does not mean the saved password was wrong: SSH can
+// fall back to another method after a disconnect. The password stays in the
+// vault, the retry is the user's to type in a blank field, and the dialog says
+// so.
+func TestASavedPasswordTheServerRefusesIsKeptForAManualRetry(t *testing.T) {
 	world, options := newWorld(t)
 	state := newTestState(t, options)
 	signInSavingThePassword(t, state, world, "old password")
@@ -166,15 +170,80 @@ func TestASavedPasswordTheServerRefusesIsForgottenAndTheUserIsAsked(t *testing.T
 	if len(second.passwords) != 1 {
 		t.Fatalf("the saved password was not tried: %v", second.passwords)
 	}
-	askForPassword(state, second, 2) // the account's password has changed
-	if state.modal != modalPassword || state.passwordError != state.messages.PasswordSavedRefused {
-		t.Fatalf("modal %d, error %q", state.modal, state.passwordError)
+	askForPassword(state, second, 2) // refused
+	if state.modal != modalPassword || state.passwordError != state.messages.PasswordRetryAutofill || state.passwordFields[0].String() != "" {
+		t.Fatalf("modal %d, error %q, field %q", state.modal, state.passwordError, state.passwordFields[0].String())
 	}
-	if _, found, _ := state.secrets.vault.Get(prodPasswordName); found {
-		t.Fatal("a refused saved password was kept")
+	if got, found, _ := state.secrets.vault.Get(prodPasswordName); !found || got != "old password" {
+		t.Fatalf("the refused saved password was dropped: %q, %v", got, found)
 	}
 	if len(second.passwords) != 1 {
 		t.Fatalf("the refused password was tried again: %v", second.passwords)
+	}
+	// The next connection still has the saved password to try.
+	state.Click(hitPasswordCancel)
+	state.Click(hitHosts)
+	state.startupReuse = false
+	third := connect(t, state, world)
+	askForPassword(state, third, 1)
+	if len(third.passwords) != 1 || third.passwords[0] != "old password" {
+		t.Fatalf("the kept password did not answer the next connection: %v", third.passwords)
+	}
+}
+
+func TestCancelPasswordFallbackKeepsSavedPassword(t *testing.T) {
+	world, options := newWorld(t)
+	state := newTestState(t, options)
+	if err := state.secrets.vault.Set(prodPasswordName, "original"); err != nil {
+		t.Fatal(err)
+	}
+	fake := connect(t, state, world)
+	// SSH can fall back from keyboard-interactive to password after a disconnect.
+	fake.set(func(s *sshconn.Status) {
+		s.Phase, s.Attempt, s.Round = sshconn.PhasePasswordPrompt, 1, 1
+		s.Questions = []sshconn.Question{{Text: "Password: ", Secret: true}}
+		s.Endpoint = sshconn.Endpoint{Host: "prod.example.com", Port: 22, User: "deploy"}
+	})
+	state.Wake()
+	if len(fake.passwords) != 1 || fake.passwords[0] != "original" {
+		t.Fatal("the first prompt did not use the saved password")
+	}
+	fake.set(func(s *sshconn.Status) {
+		s.Attempt = 2
+		s.Questions = []sshconn.Question{{Secret: true}}
+	})
+	state.Wake()
+	if state.modal != modalPassword || len(fake.passwords) != 1 || state.passwordFields[0].String() != "" {
+		t.Fatal("the fallback should wait for a password in a blank field")
+	}
+	if state.passwordError != state.messages.PasswordRetryAutofill {
+		t.Fatalf("password fallback message = %q, want %q", state.passwordError, state.messages.PasswordRetryAutofill)
+	}
+	state.Click(hitPasswordCancel)
+	if got, found, err := state.secrets.vault.Get(prodPasswordName); err != nil || !found || got != "original" {
+		t.Fatalf("original password missing after cancellation: found=%v err=%v", found, err)
+	}
+}
+
+func TestPasswordRetryOnlyReplacesSavedPasswordOnSuccess(t *testing.T) {
+	world, options := newWorld(t)
+	state := newTestState(t, options)
+	if err := state.secrets.vault.Set(prodPasswordName, "original"); err != nil {
+		t.Fatal(err)
+	}
+	fake := connect(t, state, world)
+	askForPassword(state, fake, 1)
+	askForPassword(state, fake, 2)
+	state.Click(hitPasswordSave)
+	typeInto(state, hitPasswordField, "replacement")
+	state.Click(hitPasswordSubmit)
+	if got, found, err := state.secrets.vault.Get(prodPasswordName); err != nil || !found || got != "original" {
+		t.Fatalf("original password lost before sign-in: found=%v err=%v", found, err)
+	}
+	fake.set(func(s *sshconn.Status) { s.Phase = sshconn.PhaseConnected })
+	state.Wake()
+	if got, found, err := state.secrets.vault.Get(prodPasswordName); err != nil || !found || got != "replacement" {
+		t.Fatalf("accepted replacement was not saved: found=%v err=%v", found, err)
 	}
 }
 

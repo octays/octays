@@ -8,6 +8,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"time"
+	"weak"
 
 	"github.com/vivaui/viva/app"
 	"github.com/vivaui/viva/gfx"
@@ -106,6 +107,8 @@ func (state *State) loadAppIcons(view *sftpView, previous, rows []sftpRow) {
 		return
 	}
 	load := state.options.FileIcon
+	// The icon cache outlives the listing, so a reply holds it weakly.
+	listing := weak.Make(view)
 	go func() {
 		for _, slot := range pending {
 			bitmap, err := load(slot.path, appIconPixels)
@@ -118,7 +121,7 @@ func (state *State) loadAppIcons(view *sftpView, previous, rows []sftpRow) {
 			bitmap.ID = 1<<60 | appIconIDs.Add(1)
 			if !state.aiPost(func(*State) {
 				slot.bitmap = bitmap
-				view.invalidateDetached()
+				listing.Value().invalidateDetached()
 			}) {
 				return
 			}

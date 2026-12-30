@@ -35,10 +35,10 @@ func hostProtocolTagColor(pal *palette, protocol hostProtocol) gfx.Color {
 	return gfx.RGB(c[0], c[1], c[2])
 }
 
-// paintHostProtocolTag paints a protocol's pill. The caller sizes the pill; the
-// text keeps the inset the user tags beside it use.
+// paintHostProtocolTag paints the protocol pill at the end of a card's title
+// row, with its label centered in the pill the caller sized.
 func paintHostProtocolTag(canvas *gfx.Canvas, bounds gfx.Rect, label string, color gfx.Color) {
-	canvas.Rounded(bounds, bounds.Height/2, withAlpha(color, 0.14))
-	canvas.Label(label, gfx.Rect{X: bounds.X + 7, Y: bounds.Y, Width: max(bounds.Width-14, 0), Height: bounds.Height},
+	canvas.Rounded(bounds, bounds.Height/2, withAlpha(color, 0.10))
+	canvas.LabelCenter(label, bounds,
 		gfx.TextStyle{Size: metrics.FontSizeS, Weight: gfx.WeightMedium, Color: color})
 }

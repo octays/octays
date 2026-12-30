@@ -971,7 +971,11 @@ func (t *Terminal) growHistory() {
 func (t *Terminal) pushHistory(l *line) {
 	t.scrolled++
 	if t.histMax == 0 {
-		// Nothing is retained, so the line is dropped as it leaves the screen.
+		// Nothing is retained, so the line is dropped as it leaves the screen,
+		// pictures and all.
+		if t.images != nil {
+			t.images.dropLine(l.id)
+		}
 		t.noteDropped(l)
 		return
 	}
@@ -1111,11 +1115,17 @@ func (t *Terminal) rotate(top, bottom, n int, up, toHistory bool) {
 			l := lines[top]
 			if toHistory {
 				t.pushHistory(l)
+			} else if t.images != nil {
+				// The row is recycled, not kept: its pictures leave with it.
+				t.images.dropLine(l.id)
 			}
 			copy(lines[top:bottom], lines[top+1:bottom+1])
 			lines[bottom] = t.recycle(l)
 		} else {
 			l := lines[bottom]
+			if t.images != nil {
+				t.images.dropLine(l.id)
+			}
 			copy(lines[top+1:bottom+1], lines[top:bottom])
 			lines[top] = t.recycle(l)
 		}

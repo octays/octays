@@ -36,11 +36,11 @@ func TestCatalogPagesScrollLongLists(t *testing.T) {
 		if scroll == nil {
 			t.Fatal("the forwards page has no scroll area")
 		}
-		first, ok := findSnapshotHit(view.Snapshot(), hitForwardRowList.At(0))
+		first, ok := findSnapshotHit(view.Snapshot(), state.forwardList.RowID(0))
 		if !ok {
 			t.Fatal("the first row is not painted")
 		}
-		if _, ok := findSnapshotHit(view.Snapshot(), hitForwardRowList.At(count-1)); ok {
+		if _, ok := findSnapshotHit(view.Snapshot(), state.forwardList.RowID(count-1)); ok {
 			t.Fatal("the list fits every row without scrolling")
 		}
 		if _, ok := findSnapshotHit(view.Snapshot(), hitForwardScrollThumb); ok {
@@ -66,10 +66,10 @@ func TestCatalogPagesScrollLongLists(t *testing.T) {
 		if scroll.Offset <= 0 {
 			t.Fatalf("wheel left the list at offset %v", scroll.Offset)
 		}
-		if _, ok := findSnapshotHit(view.Snapshot(), hitForwardRowList.At(count-1)); !ok {
+		if _, ok := findSnapshotHit(view.Snapshot(), state.forwardList.RowID(count-1)); !ok {
 			t.Fatal("the last row is unreachable at the end of the list")
 		}
-		if _, ok := findSnapshotHit(view.Snapshot(), hitForwardRowList.At(0)); ok {
+		if _, ok := findSnapshotHit(view.Snapshot(), state.forwardList.RowID(0)); ok {
 			t.Fatal("the first row is still painted at the end of the list")
 		}
 		if err := view.Scroll(gfx.ScrollEvent{X: at.X, Y: at.Y, DeltaY: -10000, Precise: true}); err != nil {
@@ -92,7 +92,7 @@ func TestCatalogPagesScrollLongLists(t *testing.T) {
 		if maximum := scroll.Max(); scroll.Offset != maximum {
 			t.Fatalf("End left the list at %v of %v", scroll.Offset, maximum)
 		}
-		if _, ok := findSnapshotHit(view.Snapshot(), hitForwardRowList.At(count-1)); !ok {
+		if _, ok := findSnapshotHit(view.Snapshot(), state.forwardList.RowID(count-1)); !ok {
 			t.Fatal("End did not reveal the last row")
 		}
 		if state.selectedForwardID != state.forwards[count-1].ID {

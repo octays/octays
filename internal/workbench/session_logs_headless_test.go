@@ -3,7 +3,9 @@
 package workbench
 
 import (
+	"errors"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"strings"
@@ -704,4 +706,115 @@ func TestSessionLogsNativePaintIsInert(t *testing.T) {
 		t.Fatal(err)
 	}
 	windowHitsInside(t, view, size)
+}
+
+// TestSessionLogsPinnedHeaderOpaque: the date heading stays pinned over the rows
+// that scroll beneath it, so it paints an opaque background of its own in both
+// themes. A selected row passes right behind it, selection fill and cell text
+// alike.
+func TestSessionLogsPinnedHeaderOpaque(t *testing.T) {
+	for _, mode := range []appearance{appearanceDark, appearanceLight} {
+		t.Run(fmt.Sprint(mode), func(t *testing.T) {
+			state := newTestState(t, sessionLogsTestOptions(t))
+			state.setAppearance(mode)
+			base := sessionLogsTestNow.Add(-72 * time.Hour)
+			const total = 30
+			for i := 0; i < total; i++ {
+				record := sessionlog.Record{
+					ID: fmt.Sprintf("opaque-%02d", i), RunID: "run-test",
+					Host: "WWWWWWWWWWWWWWWWWWWW", Address: "10.0.0.1", Account: "root", Port: 22,
+					Protocol: sessionlog.ProtocolSSH, StartedAt: base.Add(-time.Duration(i) * time.Minute),
+				}
+				sessionLogsInsert(t, state, record, sessionlog.StatusEnded, sessionlog.ReasonUserClosed, record.StartedAt.Add(30*time.Second))
+			}
+			state.openSessionLogs()
+			sessionLogsWait(t, state)
+			if len(state.sessionLogs.view.page) < total {
+				t.Fatalf("expected %d loaded session log records, got %d", total, len(state.sessionLogs.view.page))
+			}
+			view := openSessionLogsWindow(t, state, gfx.Size{Width: 1253, Height: 727})
+
+			m := state.messages.SessionLogs
+			var whenBounds, dateBounds gfx.Rect
+			for _, text := range view.Snapshot().Texts {
+				if text.Value == m.ColumnWhen && whenBounds.Width == 0 {
+					whenBounds = text.Bounds
+				}
+				if text.Value == m.DateEarlier && dateBounds.Width == 0 {
+					dateBounds = text.Bounds
+				}
+			}
+			if whenBounds.Width == 0 || dateBounds.Width == 0 {
+				t.Fatalf("missing header texts: when=%v date=%v", whenBounds, dateBounds)
+			}
+
+			// Keep a scrolled-under record selected so even blank gaps between
+			// its cells carry a color distinct from pal.workspace.
+			state.sessionLogs.view.selected = state.sessionLogs.view.page[3].id
+			state.sessionLogs.view.detailOpen = false
+			// Scroll down so the date heading is pinned and row 3 passes
+			// directly behind it.
+			rowHeight := state.Theme().Metrics.ControlHeight + 4
+			targetOffset := sessionLogGroupHeight + 3*rowHeight + rowHeight/2
+			if err := view.Scroll(gfx.ScrollEvent{
+				X:      whenBounds.X + 20,
+				Y:      whenBounds.Y + whenBounds.Height + 60,
+				DeltaY: targetOffset,
+			}); err != nil {
+				t.Fatal(err)
+			}
+			if err := view.Rest(); err != nil {
+				t.Fatal(err)
+			}
+			if state.sessionLogs.view.scrollRows < sessionLogGroupHeight {
+				t.Fatalf("list did not scroll enough to pin header: offset=%g", state.sessionLogs.view.scrollRows)
+			}
+
+			img, err := view.Image()
+			if errors.Is(err, headless.ErrNoRenderer) {
+				t.Skip("headless offscreen renderer unavailable on this platform")
+			}
+			if err != nil {
+				t.Fatalf("capture image: %v", err)
+			}
+
+			// Sample across the pinned heading band to the right of the heading
+			// label (spanning the scrolled record's target and when cells).
+			want := state.pal.workspace
+			wantR := int(math.Round(float64(want.Red) * 255))
+			wantG := int(math.Round(float64(want.Green) * 255))
+			wantB := int(math.Round(float64(want.Blue) * 255))
+
+			bandTop := int(math.Ceil(float64(whenBounds.Y+whenBounds.Height))) + 2
+			bandBottom := int(math.Floor(float64(whenBounds.Y+whenBounds.Height+sessionLogGroupHeight))) - 2
+			xStart := int(math.Ceil(float64(dateBounds.X+dateBounds.Width))) + 24
+			xEnd := int(math.Floor(float64(whenBounds.X + 80)))
+			if xEnd <= xStart || bandBottom <= bandTop {
+				t.Fatalf("invalid sample rect: x=[%d,%d] y=[%d,%d] (when=%v date=%v)", xStart, xEnd, bandTop, bandBottom, whenBounds, dateBounds)
+			}
+
+			mismatches := 0
+			var sampleX, sampleY int
+			var sampleR, sampleG, sampleB uint8
+			for y := bandTop; y <= bandBottom; y++ {
+				for x := xStart; x <= xEnd; x++ {
+					c := img.RGBAAt(x, y)
+					dr := int(c.R) - wantR
+					dg := int(c.G) - wantG
+					db := int(c.B) - wantB
+					if dr < -2 || dr > 2 || dg < -2 || dg > 2 || db < -2 || db > 2 {
+						if mismatches == 0 {
+							sampleX, sampleY = x, y
+							sampleR, sampleG, sampleB = c.R, c.G, c.B
+						}
+						mismatches++
+					}
+				}
+			}
+			if mismatches > 0 {
+				t.Fatalf("pinned heading leaked %d non-workspace pixels (first at %d,%d: got rgb(%d,%d,%d), want rgb(%d,%d,%d))",
+					mismatches, sampleX, sampleY, sampleR, sampleG, sampleB, wantR, wantG, wantB)
+			}
+		})
+	}
 }
