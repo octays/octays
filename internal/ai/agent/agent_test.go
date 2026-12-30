@@ -674,6 +674,8 @@ func TestEmptyAnswerIsAnError(t *testing.T) {
 // An answer the provider cut off at its output limit before any prose arrived
 // is a truncation, not the model answering nothing: the panel turns the stop
 // reason into its notice, and the returned history is the unanswered round.
+// The turn reports no usage, so nothing says how much room it had and the
+// limit is left to the provider.
 func TestEmptyTruncatedAnswerFinishesWithoutError(t *testing.T) {
 	for _, reason := range []string{"length", "max_tokens", "max_output_tokens"} {
 		t.Run(reason, func(t *testing.T) {
@@ -689,6 +691,9 @@ func TestEmptyTruncatedAnswerFinishesWithoutError(t *testing.T) {
 			}
 			if len(got) != 1 || got[0].Role != llm.RoleUser || got[0].Text != "hi" {
 				t.Fatalf("new messages = %+v, want the unanswered user message", got)
+			}
+			if limits := limits(p.reqs); !reflect.DeepEqual(limits, []int{0}) {
+				t.Fatalf("requests asked for limits %v, want the provider's own", limits)
 			}
 		})
 	}
@@ -726,11 +731,523 @@ func TestTruncatedAnswerContinuesWithinBudget(t *testing.T) {
 					t.Fatalf("continuation request = %+v", req)
 				}
 			}
+			if want := []int{0, minOutputRoom, maxOutputRoom}; !reflect.DeepEqual(limits(p.reqs), want) {
+				t.Fatalf("requests asked for limits %v, want %v", limits(p.reqs), want)
+			}
 			last := (*evs)[len(*evs)-1]
 			if last.Kind != EventDone || last.StopReason != reason || last.Usage.OutputTokens != 2*len(p.reqs) {
 				t.Fatalf("completion = %+v", last)
 			}
 		})
+	}
+}
+
+// cutOff is a turn the provider ended at its output limit after producing out
+// tokens.
+func cutOff(reason string, out int) llm.Event {
+	return llm.Event{Kind: llm.EventDone, StopReason: reason, Usage: llm.Usage{OutputTokens: out}}
+}
+
+// limits lists the output limit each request asked for; zero leaves it to the
+// provider.
+func limits(reqs []llm.Request) []int {
+	out := make([]int, len(reqs))
+	for i, req := range reqs {
+		out[i] = req.MaxTokens
+	}
+	return out
+}
+
+// A continuation used to start under the same limit as the turn it continues.
+// It now asks for twice what the cut turn produced, within the bounds, and
+// never less than the limit the cut turn already ran under.
+func TestContinuationRoomFollowsTheCutTurn(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		out  []int // what each cut turn reports
+		want []int
+	}{
+		{name: "small limit", out: []int{4096, 16384, 32768}, want: []int{0, minOutputRoom, maxOutputRoom}},
+		{name: "thinking spent most of it", out: []int{12288, 24576, 32768}, want: []int{0, 24576, maxOutputRoom}},
+		{name: "already above the cap", out: []int{40000, 40000, 40000}, want: []int{0, 0, 0}},
+		{name: "no usage reported", out: []int{0, 0, 0}, want: []int{0, 0, 0}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			p := &fakeProvider{}
+			for _, out := range tc.out {
+				p.turns = append(p.turns, turn{events: []llm.Event{text("abc"), cutOff("length", out)}})
+			}
+			evs, emit := collect()
+			got, err := Run(context.Background(), newCfg(p, &fakeBackend{}, true), nil, "hi", emit)
+			if err != nil {
+				t.Fatal(err)
+			}
+			last := (*evs)[len(*evs)-1]
+			if last.Kind != EventDone || last.StopReason != "length" || len(got) != 2 || got[1].Text != strings.Repeat("abc", len(p.reqs)) {
+				t.Fatalf("completion = %+v, history = %+v", last, got)
+			}
+			if got := limits(p.reqs); !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("requests asked for limits %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
+
+// A limit the caller set itself is not raised, with or without prose.
+func TestCallersOutputLimitStands(t *testing.T) {
+	for _, empty := range []bool{false, true} {
+		t.Run(fmt.Sprint("empty=", empty), func(t *testing.T) {
+			p := &fakeProvider{}
+			cuts := 1
+			if !empty {
+				cuts += maxAnswerContinuations
+			}
+			for range cuts {
+				p.turns = append(p.turns, turn{events: []llm.Event{cutOff("length", 1000)}})
+				if !empty {
+					p.turns[len(p.turns)-1].events = append([]llm.Event{text("abc")}, p.turns[len(p.turns)-1].events...)
+				}
+			}
+			cfg := newCfg(p, &fakeBackend{}, true)
+			cfg.MaxTokens = 1000
+			_, err := Run(context.Background(), cfg, nil, "hi", nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := make([]int, cuts)
+			for i := range want {
+				want[i] = 1000
+			}
+			if got := limits(p.reqs); !reflect.DeepEqual(got, want) {
+				t.Fatalf("requests asked for limits %v, want %v", got, want)
+			}
+		})
+	}
+}
+
+// A thinking model can spend the whole output limit before any prose arrives.
+// The same turn is then asked again with more room before the cut-off counts
+// as a truncation, and only once.
+func TestEmptyCutOffIsAskedAgainWithMoreRoom(t *testing.T) {
+	for _, reason := range []string{"length", "max_tokens", "max_output_tokens"} {
+		t.Run(reason, func(t *testing.T) {
+			p := &fakeProvider{turns: []turn{
+				{events: []llm.Event{cutOff(reason, 12288)}},
+				{events: []llm.Event{text("answer"), done(3, 40)}},
+			}}
+			evs, emit := collect()
+			got, err := Run(context.Background(), newCfg(p, &fakeBackend{}, true), nil, "hi", emit)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if want := []int{0, 2 * 12288}; !reflect.DeepEqual(limits(p.reqs), want) {
+				t.Fatalf("requests asked for limits %v, want %v", limits(p.reqs), want)
+			}
+			// It is the question again, not a continuation of nothing.
+			if second := p.reqs[1]; len(second.Messages) != 1 || len(second.Tools) == 0 || second.Messages[0].Text != "hi" {
+				t.Fatalf("second request = %+v", second)
+			}
+			last := (*evs)[len(*evs)-1]
+			if last.Kind != EventDone || last.StopReason != "" || last.Usage.OutputTokens != 12288+40 {
+				t.Fatalf("completion = %+v, want the finished answer", last)
+			}
+			if len(got) != 2 || got[1].Text != "answer" {
+				t.Fatalf("history = %+v", got)
+			}
+		})
+	}
+}
+
+// A continuation that comes back empty at the limit is asked again the same
+// way, and still appends to the one answer.
+func TestEmptyContinuationIsAskedAgainWithMoreRoom(t *testing.T) {
+	p := &fakeProvider{turns: []turn{
+		{events: []llm.Event{text("a"), cutOff("length", 12288)}},
+		{events: []llm.Event{cutOff("length", 24576)}},
+		{events: []llm.Event{text("b"), done(1, 1)}},
+	}}
+	evs, emit := collect()
+	got, err := Run(context.Background(), newCfg(p, &fakeBackend{}, true), nil, "hi", emit)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []int{0, 24576, maxOutputRoom}; !reflect.DeepEqual(limits(p.reqs), want) {
+		t.Fatalf("requests asked for limits %v, want %v", limits(p.reqs), want)
+	}
+	if last := p.reqs[len(p.reqs)-1]; len(last.Tools) != 0 || len(last.Messages) != 3 {
+		t.Fatalf("last request = %+v, want the continuation again", last)
+	}
+	if last := (*evs)[len(*evs)-1]; last.Kind != EventDone || last.StopReason != "" || len(got) != 2 || got[1].Text != "ab" {
+		t.Fatalf("completion = %+v, history = %+v", last, got)
+	}
+}
+
+// Asked twice and still nothing to show: the cut-off is reported, and the run
+// does not go on asking.
+func TestEmptyCutOffTwiceIsReported(t *testing.T) {
+	p := &fakeProvider{turns: []turn{
+		{events: []llm.Event{cutOff("length", 12288)}},
+		{events: []llm.Event{cutOff("length", 24576)}},
+		{events: []llm.Event{text("too late"), done(1, 1)}},
+	}}
+	var last Event
+	got, err := Run(context.Background(), newCfg(p, &fakeBackend{}, true), nil, "hi", func(ev Event) { last = ev })
+	if err != nil {
+		t.Fatalf("err = %v", err)
+	}
+	if last.Kind != EventDone || last.StopReason != "length" {
+		t.Fatalf("last event = %+v", last)
+	}
+	if want := []int{0, 24576}; !reflect.DeepEqual(limits(p.reqs), want) {
+		t.Fatalf("requests asked for limits %v, want %v", limits(p.reqs), want)
+	}
+	if len(got) != 1 || got[0].Role != llm.RoleUser || got[0].Text != "hi" {
+		t.Fatalf("new messages = %+v, want the unanswered user message", got)
+	}
+}
+
+// A tool call cut off before any prose is asked again the same way, and the
+// cut-off call itself never runs.
+func TestCutOffToolCallWithoutProseIsAskedAgainWithMoreRoom(t *testing.T) {
+	p := &fakeProvider{turns: []turn{
+		{events: []llm.Event{call("1", tools.NameTerminalExec, `{"command":"pw`), cutOff("length", 8192)}},
+		{events: []llm.Event{call("2", tools.NameTerminalExec, lsArgs), done(1, 1)}},
+		{events: []llm.Event{text("answer"), done(1, 1)}},
+	}}
+	backend := &fakeBackend{}
+	evs, emit := collect()
+	got, err := Run(context.Background(), newCfg(p, backend, true), nil, "hi", emit)
+	if err != nil || len(got) != 4 || got[3].Text != "answer" {
+		t.Fatalf("history = %+v, err = %v", got, err)
+	}
+	if len(backend.execs) != 1 || backend.execs[0] != "ls" {
+		t.Fatalf("commands = %v, want only the complete call", backend.execs)
+	}
+	if want := []int{0, minOutputRoom, minOutputRoom}; !reflect.DeepEqual(limits(p.reqs), want) {
+		t.Fatalf("requests asked for limits %v, want %v", limits(p.reqs), want)
+	}
+	if last := (*evs)[len(*evs)-1]; last.Kind != EventDone || last.StopReason != "" {
+		t.Fatalf("completion = %+v, want a finished answer", last)
+	}
+}
+
+// A request that asked for room can fail because of it: a provider rejects a
+// limit above what the model allows, with a status or inside the stream. The
+// turn is then asked again under the provider's own limit, the failure never
+// reaches the caller, and no later request of the run asks for room.
+func TestFailedRoomIsDropped(t *testing.T) {
+	status := func(code int) error {
+		return &llm.HTTPError{StatusCode: code, Status: http.StatusText(code), Body: "max_tokens is too large"}
+	}
+	for _, failure := range []struct {
+		name string
+		err  error
+	}{
+		{name: "bad request", err: status(http.StatusBadRequest)},
+		{name: "unprocessable", err: status(http.StatusUnprocessableEntity)},
+		{name: "unavailable", err: status(http.StatusServiceUnavailable)},
+		{name: "inside the stream", err: errors.New("llm: provider error: max_tokens is too large")},
+	} {
+		for _, shape := range []struct {
+			name  string
+			turns []turn
+			want  []int
+			reply string
+		}{
+			{name: "continuation", reply: "abc", want: []int{0, minOutputRoom, 0, 0}, turns: []turn{
+				{events: []llm.Event{text("a"), cutOff("length", 8192)}},
+				{events: []llm.Event{text("b"), cutOff("length", 8192)}},
+				{events: []llm.Event{text("c"), done(1, 1)}},
+			}},
+			{name: "empty cut-off", reply: "answer", want: []int{0, 2 * 12288, 0}, turns: []turn{
+				{events: []llm.Event{cutOff("length", 12288)}},
+				{events: []llm.Event{text("answer"), done(1, 1)}},
+			}},
+		} {
+			t.Run(failure.name+"/"+shape.name, func(t *testing.T) {
+				p := &fakeProvider{turns: append([]turn{shape.turns[0], {err: failure.err}}, shape.turns[1:]...)}
+				evs, emit := collect()
+				got, err := Run(context.Background(), newCfg(p, &fakeBackend{}, true), nil, "hi", emit)
+				if err != nil || len(got) != 2 || got[1].Text != shape.reply {
+					t.Fatalf("history = %+v, err = %v", got, err)
+				}
+				if got := limits(p.reqs); !reflect.DeepEqual(got, shape.want) {
+					t.Fatalf("requests asked for limits %v, want %v", got, shape.want)
+				}
+				for _, ev := range *evs {
+					if ev.Kind == EventError {
+						t.Fatalf("the failure reached the caller: %+v", ev)
+					}
+				}
+				if last := (*evs)[len(*evs)-1]; last.Kind != EventDone || last.StopReason != "" {
+					t.Fatalf("completion = %+v, want a finished answer", last)
+				}
+			})
+		}
+	}
+}
+
+// The turn is asked again once: when the provider's own limit fails it too,
+// that failure is reported.
+func TestFailedRoomIsAskedOnceMoreOnly(t *testing.T) {
+	failure := errors.New("llm: provider error: no")
+	p := &fakeProvider{turns: []turn{
+		{events: []llm.Event{text("a"), cutOff("length", 8192)}},
+		{err: failure},
+		{err: failure},
+		{events: []llm.Event{text("never asked"), done(1, 1)}},
+	}}
+	_, err := Run(context.Background(), newCfg(p, &fakeBackend{}, true), nil, "hi", nil)
+	if !errors.Is(err, failure) {
+		t.Fatalf("err = %v, want the provider's failure", err)
+	}
+	if want := []int{0, minOutputRoom, 0}; !reflect.DeepEqual(limits(p.reqs), want) {
+		t.Fatalf("requests asked for limits %v, want %v", limits(p.reqs), want)
+	}
+}
+
+// A request under the provider's own limit that fails is not asked again.
+func TestFailedRequestWithoutRoomIsNotRetried(t *testing.T) {
+	for _, code := range []int{http.StatusBadRequest, http.StatusServiceUnavailable} {
+		failure := &llm.HTTPError{StatusCode: code, Status: http.StatusText(code), Body: "no"}
+		p := &fakeProvider{turns: []turn{{err: failure}}}
+		_, err := Run(context.Background(), newCfg(p, &fakeBackend{}, true), nil, "hi", nil)
+		if !errors.Is(err, failure) || len(p.reqs) != 1 {
+			t.Fatalf("err = %v, %d requests, want the provider's failure after one", err, len(p.reqs))
+		}
+	}
+}
+
+// Once something of the request reached the caller it is not asked again: the
+// turn would show its text twice.
+func TestFailedRoomAfterOutputIsNotRetried(t *testing.T) {
+	failure := errors.New("llm: provider error: the stream broke")
+	p := &fakeProvider{turns: []turn{
+		{events: []llm.Event{text("a"), cutOff("length", 8192)}},
+		{events: []llm.Event{text("b"), {Kind: llm.EventError, Err: failure}}},
+		{events: []llm.Event{text("b"), done(1, 1)}},
+	}}
+	evs, emit := collect()
+	_, err := Run(context.Background(), newCfg(p, &fakeBackend{}, true), nil, "hi", emit)
+	if !errors.Is(err, failure) {
+		t.Fatalf("err = %v, want the provider's failure", err)
+	}
+	if want := []int{0, minOutputRoom}; !reflect.DeepEqual(limits(p.reqs), want) {
+		t.Fatalf("requests asked for limits %v, want %v", limits(p.reqs), want)
+	}
+	shown := ""
+	for _, ev := range *evs {
+		if ev.Kind == EventText {
+			shown += ev.Text
+		}
+	}
+	if shown != "ab" {
+		t.Fatalf("text shown = %q, want each part once", shown)
+	}
+}
+
+// announceProvider closes open the moment its nth request arrives.
+type announceProvider struct {
+	llm.Provider
+	n    int
+	open chan struct{}
+	seen atomic.Int32
+}
+
+func (p *announceProvider) Stream(ctx context.Context, req llm.Request) (<-chan llm.Event, error) {
+	if int(p.seen.Add(1)) == p.n {
+		close(p.open)
+	}
+	return p.Provider.Stream(ctx, req)
+}
+
+// A cancelled request is not asked again either.
+func TestCancelledRoomRequestIsNotRetried(t *testing.T) {
+	p := &fakeProvider{turns: []turn{
+		{events: []llm.Event{text("a"), cutOff("length", 8192)}},
+		{block: true},
+		{events: []llm.Event{text("never asked"), done(1, 1)}},
+	}}
+	cfg := newCfg(p, &fakeBackend{}, true)
+	cfg.Provider = &announceProvider{Provider: p, n: 2, open: make(chan struct{})}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	go func() {
+		<-cfg.Provider.(*announceProvider).open
+		cancel()
+	}()
+	_, err := Run(ctx, cfg, nil, "hi", nil)
+	if !errors.Is(err, context.Canceled) || len(p.reqs) != 2 {
+		t.Fatalf("err = %v, %d requests, want a cancelled run after two", err, len(p.reqs))
+	}
+}
+
+// wireProtocol is one wire protocol the assistant speaks, with the scripted
+// replies of a server: one answer cut off after wireCut output tokens, one
+// finished, and a refusal of a limit inside a stream that answered 200, the
+// way some gateways report an invalid parameter.
+type wireProtocol struct {
+	name     string
+	provider func(base string) llm.Provider
+	field    string
+	first    int // the limit a request carries when none is asked for
+	cut      string
+	answer   string
+
+	streamedRejection string
+}
+
+const wireCut = 12288
+
+func wireProtocols() []wireProtocol {
+	anReply := func(text, reason string, out int) string {
+		ev := func(event, data string) string { return "event: " + event + "\ndata: " + data + "\n\n" }
+		return ev("message_start", `{"type":"message_start","message":{"usage":{"input_tokens":11,"output_tokens":1}}}`) +
+			ev("content_block_start", `{"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}}`) +
+			ev("content_block_delta", fmt.Sprintf(`{"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":%q}}`, text)) +
+			ev("content_block_stop", `{"type":"content_block_stop","index":0}`) +
+			ev("message_delta", fmt.Sprintf(`{"type":"message_delta","delta":{"stop_reason":%q},"usage":{"output_tokens":%d}}`, reason, out)) +
+			ev("message_stop", `{"type":"message_stop"}`)
+	}
+	oaReply := func(text, reason string, out int) string {
+		return fmt.Sprintf("data: {\"choices\":[{\"delta\":{\"content\":%q}}]}\n\n", text) +
+			fmt.Sprintf("data: {\"choices\":[{\"delta\":{},\"finish_reason\":%q}]}\n\n", reason) +
+			fmt.Sprintf("data: {\"choices\":[],\"usage\":{\"prompt_tokens\":7,\"completion_tokens\":%d}}\n\ndata: [DONE]\n\n", out)
+	}
+	rsReply := func(text, last, response string) string {
+		return "event: response.created\ndata: {\"type\":\"response.created\",\"response\":{\"status\":\"in_progress\"}}\n\n" +
+			fmt.Sprintf("event: response.output_text.delta\ndata: {\"type\":\"response.output_text.delta\",\"item_id\":\"msg_1\",\"output_index\":0,\"delta\":%q}\n\n", text) +
+			"event: " + last + "\ndata: {\"type\":\"" + last + "\",\"response\":" + response + "}\n\n"
+	}
+	return []wireProtocol{
+		{
+			name: "chat completions", provider: func(base string) llm.Provider { return llm.NewOpenAI(llm.Config{BaseURL: base}) },
+			field: "max_tokens", first: 0,
+			cut:    oaReply("a", "length", wireCut),
+			answer: oaReply("b", "stop", 3),
+
+			streamedRejection: "data: {\"error\":{\"message\":\"max_tokens is too large\",\"type\":\"invalid_request_error\"}}\n\n",
+		},
+		{
+			name: "anthropic messages", provider: func(base string) llm.Provider { return llm.NewAnthropic(llm.Config{BaseURL: base}) },
+			field: "max_tokens", first: 4096,
+			cut:    anReply("a", "max_tokens", wireCut),
+			answer: anReply("b", "end_turn", 3),
+
+			streamedRejection: "event: error\ndata: {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"max_tokens: above the limit of the model\"}}\n\n",
+		},
+		{
+			name: "responses", provider: func(base string) llm.Provider { return llm.NewOpenAIResponses(llm.Config{BaseURL: base}) },
+			field: "max_output_tokens", first: 0,
+			cut:    rsReply("a", "response.incomplete", `{"status":"incomplete","incomplete_details":{"reason":"max_output_tokens"},"usage":{"input_tokens":7,"output_tokens":12288}}`),
+			answer: rsReply("b", "response.completed", `{"status":"completed","usage":{"input_tokens":7,"output_tokens":3}}`),
+
+			streamedRejection: "event: error\ndata: {\"type\":\"error\",\"code\":\"invalid_value\",\"param\":\"max_output_tokens\",\"message\":\"max_output_tokens is too large\"}\n\n",
+		},
+	}
+}
+
+// sse streams a scripted reply.
+func sse(body string) func(http.ResponseWriter) {
+	return func(w http.ResponseWriter) {
+		w.Header().Set("Content-Type", "text/event-stream")
+		fmt.Fprint(w, body)
+	}
+}
+
+// reject refuses a request the way a provider refuses a limit above what the
+// model allows.
+func reject(w http.ResponseWriter) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusBadRequest)
+	fmt.Fprint(w, `{"error":{"type":"invalid_request_error","message":"max_tokens is too large"}}`)
+}
+
+// wireServer answers the assistant's requests with the replies in order, as
+// many as there are, and reports the output limit each request carried.
+func wireServer(t *testing.T, protocol wireProtocol, replies ...func(http.ResponseWriter)) (srv *httptest.Server, carried func() []int) {
+	t.Helper()
+	var (
+		mu   sync.Mutex
+		wire []int
+	)
+	srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body map[string]json.RawMessage
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Errorf("decode request: %v", err)
+			return
+		}
+		limit := 0
+		if raw, ok := body[protocol.field]; ok {
+			_ = json.Unmarshal(raw, &limit)
+		}
+		mu.Lock()
+		index := len(wire)
+		wire = append(wire, limit)
+		mu.Unlock()
+		if index >= len(replies) {
+			t.Errorf("request %d has no scripted reply", index+1)
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+		replies[index](w)
+	}))
+	t.Cleanup(srv.Close)
+	return srv, func() []int {
+		mu.Lock()
+		defer mu.Unlock()
+		return append([]int(nil), wire...)
+	}
+}
+
+// runWire asks one question over a wire protocol and wants the answer "ab".
+func runWire(t *testing.T, protocol wireProtocol, base string) {
+	t.Helper()
+	cfg := Config{
+		Provider: protocol.provider(base), Model: "m", System: "sys", Mode: ModeAgent,
+		Gate: gate.Gate{Backend: &fakeBackend{}, Policy: risk.Policy{Enabled: true, AutoUpTo: risk.Low},
+			Approver: func(context.Context, gate.Request) (bool, string, error) { return true, "", nil }},
+	}
+	got, err := Run(context.Background(), cfg, nil, "hi", nil)
+	if err != nil || len(got) != 2 || got[1].Text != "ab" {
+		t.Fatalf("history = %+v, err = %v", got, err)
+	}
+}
+
+// The room a continuation asks for reaches the wire under each protocol's own
+// name for the output limit, and only after a cut-off.
+func TestOutputRoomReachesTheWire(t *testing.T) {
+	for _, protocol := range wireProtocols() {
+		t.Run(protocol.name, func(t *testing.T) {
+			srv, carried := wireServer(t, protocol, sse(protocol.cut), sse(protocol.answer))
+			runWire(t, protocol, srv.URL)
+			if want := []int{protocol.first, 2 * wireCut}; !reflect.DeepEqual(carried(), want) {
+				t.Fatalf("the wire carried output limits %v, want %v", carried(), want)
+			}
+		})
+	}
+}
+
+// A provider that refuses the room, with a status or inside the stream, gets
+// the same request again under its own limit. The refusal never reaches the
+// user, and no later request asks for room.
+func TestRefusedRoomIsDroppedOnTheWire(t *testing.T) {
+	for _, protocol := range wireProtocols() {
+		for _, refusal := range []struct {
+			name  string
+			reply func(http.ResponseWriter)
+		}{
+			{name: "http status", reply: reject},
+			{name: "in the stream", reply: sse(protocol.streamedRejection)},
+		} {
+			t.Run(protocol.name+"/"+refusal.name, func(t *testing.T) {
+				srv, carried := wireServer(t, protocol, sse(protocol.cut), refusal.reply, sse(protocol.answer))
+				runWire(t, protocol, srv.URL)
+				if want := []int{protocol.first, 2 * wireCut, protocol.first}; !reflect.DeepEqual(carried(), want) {
+					t.Fatalf("the wire carried output limits %v, want %v", carried(), want)
+				}
+			})
+		}
 	}
 }
 

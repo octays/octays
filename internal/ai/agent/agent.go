@@ -80,7 +80,10 @@ type Config struct {
 	MaxSteps int
 	// StepTimeout is the deadline of one tool call, approval time included
 	// (default 90s).
-	StepTimeout     time.Duration
+	StepTimeout time.Duration
+	// MaxTokens caps the output of one model turn, thinking included. Zero
+	// leaves the limit to the provider, except that a turn cut off at that
+	// limit gives the next request of the run more room (see minOutputRoom).
 	MaxTokens       int
 	ReasoningEffort string
 	// SessionID names the conversation every request of the run belongs to,
@@ -116,12 +119,20 @@ func Steerable(provider llm.Provider) bool {
 
 const (
 	maxAnswerContinuations = 2
-	defaultMaxSteps        = 12
-	defaultStepTimeout     = 90 * time.Second
-	defaultMaxResult       = 32 << 10
-	defaultMaxHistory      = 256 << 10
-	stuckLimit             = 3
-	summariseNote          = "\n\nThe step limit for this task has been reached and no more tools are available. Summarise what was done, what was found, and what remains, in plain text."
+	// A turn the provider cut off at its output limit gives the next request
+	// of the run more output room: twice what the cut turn produced, but at
+	// least minOutputRoom and at most maxOutputRoom.
+	minOutputRoom = 16384
+	maxOutputRoom = 32768
+	// maxEmptyRetries is how often a turn that ran out of room before any
+	// prose arrived is asked again with more room.
+	maxEmptyRetries    = 1
+	defaultMaxSteps    = 12
+	defaultStepTimeout = 90 * time.Second
+	defaultMaxResult   = 32 << 10
+	defaultMaxHistory  = 256 << 10
+	stuckLimit         = 3
+	summariseNote      = "\n\nThe step limit for this task has been reached and no more tools are available. Summarise what was done, what was found, and what remains, in plain text."
 	// askNote overrides the system prompt's description of running commands:
 	// a model told it can run them, with no tool definitions in the request, emits
 	// its native call markup as plain text (DeepSeek's DSML).
@@ -216,10 +227,12 @@ func messageBytes(message llm.Message) int {
 // It returns the NEW messages of this run (the user message, assistant
 // messages with their tool calls, RoleTool results, the final answer) for the
 // caller to append to its history. They always form a valid history: on
-// failure or cancellation only the complete rounds are returned, and a turn cut
-// off at the output limit before any prose ends the run without an assistant
-// message, leaving an unanswered round. On cancellation the error is ctx.Err()
-// and no event is emitted.
+// failure or cancellation only the complete rounds are returned. A turn cut
+// off at the output limit is continued with more output room; when no prose
+// arrived before the cut, the turn is asked once more the same way, and a
+// turn that is still cut off ends the run without an assistant message,
+// leaving an unanswered round. On cancellation the error is ctx.Err() and no
+// event is emitted.
 func Run(ctx context.Context, cfg Config, history []llm.Message, userText string, emit func(Event)) ([]llm.Message, error) {
 	if emit == nil {
 		emit = func(Event) {}
@@ -291,6 +304,12 @@ func Run(ctx context.Context, cfg Config, history []llm.Message, userText string
 		toolSteps       int
 		continuations   int
 		limitReason     string
+		// room is the output limit asked of a request after the provider cut
+		// a turn off; zero leaves the limit to the provider. roomRefused is
+		// set when a request that asked for one failed.
+		room         int
+		roomRefused  bool
+		emptyRetries int
 	)
 	// What Run returns goes into the conversation's history for later
 	// questions, where a screenshot is long out of date: it keeps the words.
@@ -298,6 +317,25 @@ func Run(ctx context.Context, cfg Config, history []llm.Message, userText string
 		out := append([]llm.Message(nil), msgs[base:safe]...)
 		dropOldToolImages(out, 0)
 		return out
+	}
+	// growRoom raises the output limit of the next request after a turn the
+	// provider cut off, and reports whether it could. Without it every
+	// continuation starts under the same limit again, and a thinking model that
+	// spent most of it before the answer began spends most of it again. The
+	// room is sized from what the cut turn produced, so a turn that reports no
+	// usage leaves the limit alone. A limit the caller set itself stands, and
+	// so does the provider's own once a request for room failed.
+	growRoom := func(produced int) bool {
+		if cfg.MaxTokens > 0 || roomRefused || produced <= 0 {
+			return false
+		}
+		next := min(max(2*max(produced, room), minOutputRoom), maxOutputRoom)
+		if next <= produced {
+			// No room over the limit the cut turn ran under.
+			return false
+		}
+		room = next
+		return true
 	}
 
 	for turn := 1; ; turn++ {
@@ -331,7 +369,31 @@ func Run(ctx context.Context, cfg Config, history []llm.Message, userText string
 				Text: "Continue the interrupted answer from its exact stopping point. Provide only the remaining text, without repeating the previous part or calling tools.",
 			})
 		}
-		text, calls, thinking, u, stop, err := stream(ctx, cfg.Provider, req, turn, continuations == 0, emit)
+		if cfg.MaxTokens <= 0 && room > 0 {
+			req.MaxTokens = room
+		}
+		// shown is set as soon as anything of the request in progress reached
+		// the caller.
+		var shown bool
+		ask := func(request llm.Request) (string, []llm.ToolCall, []llm.ThinkingBlock, llm.Usage, string, error) {
+			shown = false
+			return stream(ctx, cfg.Provider, request, turn, continuations == 0, func(event Event) {
+				shown = true
+				emit(event)
+			})
+		}
+		text, calls, thinking, u, stop, err := ask(req)
+		if err != nil && req.MaxTokens > 0 && cfg.MaxTokens <= 0 && !roomRefused && !shown && ctx.Err() == nil {
+			// The request that asked for room failed before anything of it
+			// reached the caller. The room is the likely reason: a provider
+			// rejects a limit above what the model allows, with a status or
+			// inside the stream. The turn is asked again under the provider's
+			// limit, as every request before the first cut-off was, and no
+			// limit is asked for again in this run.
+			roomRefused, room = true, 0
+			req.MaxTokens = 0
+			text, calls, thinking, u, stop, err = ask(req)
+		}
 		usage = usage.Add(u)
 		usageIncomplete = usageIncomplete || u == (llm.Usage{})
 		if ctx.Err() != nil {
@@ -390,9 +452,17 @@ func Run(ctx context.Context, cfg Config, history []llm.Message, userText string
 				continuations = 0
 				continue
 			}
+			if !hasText && llm.StopsAtLimit(stop) && emptyRetries < maxEmptyRetries && growRoom(u.OutputTokens) {
+				// The provider ran out of room before any prose arrived: a
+				// thinking model spent it all. The same turn is asked again
+				// with more room before the cut-off is reported.
+				emptyRetries++
+				continue
+			}
 			if llm.StopsAtLimit(stop) && hasText && !hadCalls && continuations < maxAnswerContinuations {
 				limitReason = stop
 				continuations++
+				growRoom(u.OutputTokens)
 				continue
 			}
 			if continuations > 0 && (!hasText || hadCalls) {
